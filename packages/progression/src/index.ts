@@ -24,6 +24,14 @@ export interface ProgressionRules {
     /** Garmin activity type (upper case) → attributes it feeds; unknown types feed none. */
     attributes: Record<string, Attribute[]>;
   };
+  habit: {
+    cycleDays: number;
+    disciplineXp: number;
+    athleteXp: number;
+    multiplierFromDay: number;
+    multiplier: number;
+    maxActive: number;
+  };
   ranks: Rank[];
 }
 
@@ -427,4 +435,96 @@ export function isActivityLinked(
     if (to > from) overlap += to - from;
   }
   return 2 * overlap > activity.durationSeconds * 1000;
+}
+
+/** A day a habit was marked (`local_date`, "YYYY-MM-DD"). */
+export interface HabitCheckDay {
+  habitId: string;
+  localDate: string;
+}
+
+/** A closed cycle: the habit reached a multiple of `cycleDays` consecutive days on `localDate`. */
+export interface HabitCycle {
+  habitId: string;
+  localDate: string;
+  disciplineXp: number;
+  athleteXp: number;
+}
+
+export interface HabitXp {
+  cycles: HabitCycle[];
+  disciplineXp: number;
+  athleteXp: number;
+}
+
+/** Distinct dates in ascending order, split into runs of consecutive days. */
+function consecutiveRuns(dates: string[]): string[][] {
+  const runs: string[][] = [];
+  let previous: number | null = null;
+  for (const date of [...new Set(dates)].sort()) {
+    const day = dayNumber(date);
+    const last = runs[runs.length - 1];
+    if (last && previous !== null && day === previous + 1) last.push(date);
+    else runs.push([date]);
+    previous = day;
+  }
+  return runs;
+}
+
+/**
+ * DIS and athlete XP of habit checks (docs/decisions/0039). In each run of consecutive marked days of a habit,
+ * day n closes a cycle when n is a multiple of `cycleDays`; from `multiplierFromDay` a cycle is worth
+ * `multiplier` times. Cycles are ordered by date, then habit.
+ */
+export function habitXp(checks: HabitCheckDay[], r: ProgressionRules = rules): HabitXp {
+  const byHabit = new Map<string, string[]>();
+  for (const check of checks) {
+    const dates = byHabit.get(check.habitId) ?? [];
+    dates.push(check.localDate);
+    byHabit.set(check.habitId, dates);
+  }
+  const { cycleDays, multiplierFromDay, multiplier } = r.habit;
+  const cycles: HabitCycle[] = [];
+  for (const [habitId, dates] of byHabit) {
+    for (const run of consecutiveRuns(dates)) {
+      run.forEach((localDate, index) => {
+        const n = index + 1;
+        if (n % cycleDays !== 0) return;
+        const factor = n >= multiplierFromDay ? multiplier : 1;
+        cycles.push({
+          habitId,
+          localDate,
+          disciplineXp: r.habit.disciplineXp * factor,
+          athleteXp: r.habit.athleteXp * factor,
+        });
+      });
+    }
+  }
+  cycles.sort(
+    (a, b) => a.localDate.localeCompare(b.localDate) || a.habitId.localeCompare(b.habitId),
+  );
+  return {
+    cycles,
+    disciplineXp: cycles.reduce((sum, c) => sum + c.disciplineXp, 0),
+    athleteXp: cycles.reduce((sum, c) => sum + c.athleteXp, 0),
+  };
+}
+
+export interface HabitStreak {
+  current: number;
+  best: number;
+}
+
+/**
+ * Streak of one habit: consecutive marked days ending today or yesterday (today unmarked does not break it),
+ * and the best run in the history.
+ */
+export function habitStreak(dates: string[], today: string): HabitStreak {
+  const runs = consecutiveRuns(dates);
+  const best = runs.reduce((max, run) => Math.max(max, run.length), 0);
+  const last = runs[runs.length - 1];
+  const lastDate = last?.[last.length - 1];
+  const current =
+    last && lastDate !== undefined && dayNumber(today) - dayNumber(lastDate) <= 1 ? last.length : 0;
+  return { current, best };
 }

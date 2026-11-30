@@ -70,6 +70,15 @@
       "MIXED_MARTIAL_ARTS": ["conditioning", "core"]
     }
   },
+  "habit": {
+    "note": "Hábitos diários (spec 2026-11-29): a cada 7 dias seguidos o hábito dá XP de DIS e um pouco de XP do atleta; a partir do dia 30 da sequência o ciclo vale ×2.",
+    "cycleDays": 7,
+    "disciplineXp": 70,
+    "athleteXp": 15,
+    "multiplierFromDay": 30,
+    "multiplier": 2,
+    "maxActive": 5
+  },
   "ranks": [
     {
       "id": "E",

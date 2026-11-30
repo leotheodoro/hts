@@ -29,9 +29,20 @@ public struct ProgressionRules: Sendable, Decodable {
         public let attributes: [String: [Attribute]]
     }
 
+    /// Daily habits: DIS and athlete XP every `cycleDays` consecutive days, multiplied from `multiplierFromDay`.
+    public struct Habit: Sendable, Decodable {
+        public let cycleDays: Int
+        public let disciplineXp: Int
+        public let athleteXp: Int
+        public let multiplierFromDay: Int
+        public let multiplier: Int
+        public let maxActive: Int
+    }
+
     public let xp: XP
     public let level: Level
     public let activity: Activity
+    public let habit: Habit
     public let ranks: [Rank]
 
     /// The bundled rules. A missing or invalid file is a build error, so this traps.

@@ -69,7 +69,7 @@ struct RankOutput: Decodable, Sendable { let id: String, name: String }
         let names = Set(urls.map { $0.deletingPathExtension().lastPathComponent })
         #expect(
             names == [
-                "activity-link", "activity-xp", "attribute-levels", "level-for-xp", "normalize-exercise-name",
+                "activity-link", "activity-xp", "attribute-levels", "habit-streak", "habit-xp", "level-for-xp", "normalize-exercise-name",
                 "progress-history", "rank-for-level",
                 "streak", "target-notation",
                 "titles", "xp-for-session",
@@ -204,5 +204,24 @@ struct ActivityLinkOutput: Decodable, Sendable { let linked: Bool }
             startedAt: date(c.input.activity.startedAt), durationSeconds: c.input.activity.durationSeconds,
             sessions: c.input.sessions.map { (startedAt: date($0.startedAt), finishedAt: date($0.finishedAt)) })
         #expect(linked == c.expected.linked)
+    }
+}
+
+struct HabitXPCase: Decodable, Sendable { let checks: [HabitCheckDay] }
+
+struct HabitStreakCase: Decodable, Sendable {
+    let dates: [LocalDate]
+    let today: LocalDate
+}
+
+@Suite struct HabitFixtureTests {
+    @Test(arguments: Fixture<HabitXPCase, HabitXP>.load("habit-xp"))
+    func habitXP(_ c: Fixture<HabitXPCase, HabitXP>.Case) {
+        #expect(Progression().habitXP(c.input.checks) == c.expected)
+    }
+
+    @Test(arguments: Fixture<HabitStreakCase, HabitStreak>.load("habit-streak"))
+    func habitStreak(_ c: Fixture<HabitStreakCase, HabitStreak>.Case) {
+        #expect(Progression().habitStreak(c.input.dates, today: c.input.today) == c.expected)
     }
 }

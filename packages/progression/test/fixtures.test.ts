@@ -6,8 +6,13 @@ import {
   type AttributeSet,
   activityXp,
   attributeLevels,
+  type HabitCheckDay,
+  type HabitStreak,
+  type HabitXp,
   type HistoryActivity,
   type HistorySession,
+  habitStreak,
+  habitXp,
   isActivityLinked,
   levelForXp,
   type PauseInterval,
@@ -115,5 +120,19 @@ describe("isActivityLinked", () => {
   >("activity-link.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
     expect(isActivityLinked(input.activity, input.sessions)).toBe(expected.linked);
+  });
+});
+
+describe("habitXp", () => {
+  const fixture = load<{ checks: HabitCheckDay[] }, HabitXp>("habit-xp.json");
+  it.each(fixture.cases)("$name", ({ input, expected }) => {
+    expect(habitXp(input.checks)).toEqual(expected);
+  });
+});
+
+describe("habitStreak", () => {
+  const fixture = load<{ dates: string[]; today: string }, HabitStreak>("habit-streak.json");
+  it.each(fixture.cases)("$name", ({ input, expected }) => {
+    expect(habitStreak(input.dates, input.today)).toEqual(expected);
   });
 });
