@@ -167,6 +167,21 @@ public final class AppDatabase: Sendable {
             }
             try db.execute(sql: "CREATE INDEX arc_pause_arc_id_idx ON arc_pause(arc_id)")
         }
+        // Mirrors apps/api/drizzle/0016: habits and their daily checks (#228).
+        migrator.registerMigration("v17_habits") { db in
+            try db.create(table: "habit") { t in
+                owned(t)
+                t.column("name", .text).notNull()
+                timestamps(t)
+            }
+            try db.create(table: "habit_check") { t in
+                owned(t)
+                t.column("habit_id", .text).notNull().references("habit")
+                t.column("local_date", .text).notNull()
+                timestamps(t)
+            }
+            try db.execute(sql: "CREATE INDEX habit_check_habit_id_local_date_idx ON habit_check(habit_id, local_date)")
+        }
         return migrator
     }
 

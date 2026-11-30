@@ -13,4 +13,6 @@ extension LoggedSet: HTSRecord { public static let databaseTableName = "logged_s
 extension LoggedRound: HTSRecord { public static let databaseTableName = "logged_round" }
 extension Battle: HTSRecord { public static let databaseTableName = "battle" }
 extension ArcPause: HTSRecord { public static let databaseTableName = "arc_pause" }
+extension Habit: HTSRecord { public static let databaseTableName = "habit" }
+extension HabitCheck: HTSRecord { public static let databaseTableName = "habit_check" }
 extension ImportedActivity: HTSRecord { public static let databaseTableName = "imported_activity" }

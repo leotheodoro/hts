@@ -154,6 +154,32 @@ actor FakeSyncServer: SyncTransport {
         #expect(pulled.first?.arcId == arc.id)
     }
 
+    /// A habit and its check leave in the push, parent before child.
+    @Test func habitsAndChecksAreSentInThePush() async throws {
+        let server = FakeSyncServer()
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let habit = Habit(id: UUIDv7.make(), athleteId: athlete.id, name: "Beber água", createdAt: .now)
+        let check = HabitCheck(
+            id: UUIDv7.make(), athleteId: athlete.id, habitId: habit.id, localDate: LocalDate("2026-11-29")!,
+            createdAt: .now)
+        try await database.writer.write { db in
+            try habit.insert(db)
+            try check.insert(db)
+        }
+        try await SyncService(database, transport: server).sync(athleteId: athlete.id)
+
+        let pushed = await server.pushed.flatMap { $0 }
+        #expect(pushed.first { $0.key == "habit" }?.value.count == 1)
+        #expect(pushed.first { $0.key == "habit_check" }?.value.count == 1)
+
+        let other = try AppDatabase.inMemory()
+        try await SyncService(other, transport: server).sync(athleteId: athlete.id)
+        let pulled = try await other.writer.read { db in try HabitCheck.fetchAll(db) }
+        #expect(pulled.map(\.habitId) == [habit.id])
+        #expect(pulled.first?.localDate == LocalDate("2026-11-29"))
+    }
+
     @Test func anOlderRemoteRowDoesNotOverwriteANewerLocalOne() async throws {
         let database = try AppDatabase.inMemory()
         let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Novo")
