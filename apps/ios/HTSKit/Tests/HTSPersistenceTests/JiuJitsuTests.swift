@@ -91,6 +91,7 @@ extension ProgressServiceTests {
         #expect(completion.before.totalXp == 450)
         #expect(completion.after.totalXp - completion.before.totalXp == completion.progress.xp)
         #expect((completion.attributesBefore[.conditioning]?.xp ?? 0) == 360)
+        #expect(completion.attributesAfter[.conditioning]?.xp == completion.attributesBefore[.conditioning]?.xp)
         #expect(!completion.attributeGains.contains(.conditioning))
     }
 }

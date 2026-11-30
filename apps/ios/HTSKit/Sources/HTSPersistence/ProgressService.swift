@@ -179,7 +179,7 @@ public struct ProgressService: Sendable {
                 attributesBefore: progression.attributeLevels(
                     attributeSets.dropLast().flatMap { $0 }, activities: Self.attributeXP(earlier) + conditioning(jiu)),
                 attributesAfter: progression.attributeLevels(
-                    attributeSets.flatMap { $0 }, activities: Self.attributeXP(earlier)))
+                    attributeSets.flatMap { $0 }, activities: Self.attributeXP(earlier) + conditioning(jiu)))
         }
     }
 
