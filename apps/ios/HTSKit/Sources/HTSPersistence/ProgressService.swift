@@ -53,11 +53,14 @@ public struct ProgressService: Sendable {
             let sessions = try Self.completedSessions(athleteId: athleteId, db)
             let activities = try entries(athleteId: athleteId, sessions: sessions, db)
             let habitXP = try habitCycles(athleteId: athleteId, db).reduce(0) { $0 + $1.athleteXP }
+            let jiuXP = try JiuJitsuRepository.trainings(athleteId: athleteId, db).reduce(0) {
+                $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp
+            }
             return (
                 sessions,
                 progression.history(
                     try sessions.map { try Self.historySession($0, db) },
-                    activities: activities.map(Self.historyActivity), extraXP: habitXP)
+                    activities: activities.map(Self.historyActivity), extraXP: habitXP + jiuXP)
             )
         }
     }
@@ -74,6 +77,25 @@ public struct ProgressService: Sendable {
                 .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
             let xp = cycles.reduce(0) { $0 + $1.disciplineXP }
             return AttributeLevel(xp: xp, level: progression.level(forXP: xp))
+        }
+    }
+
+    /// Technique (TÉC): the XP of the jiu-jitsu logs whose day started before `asOf` (all of them when nil).
+    public func technique(athleteId: UUID, asOf: Date? = nil) async throws -> AttributeLevel {
+        try await database.writer.read { db in
+            let xp = try JiuJitsuRepository.trainings(athleteId: athleteId, db)
+                .filter { training in asOf.map { training.localDate.startOfDay() < $0 } ?? true }
+                .reduce(0) { $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).techniqueXP }
+            return AttributeLevel(xp: xp, level: progression.level(forXP: xp))
+        }
+    }
+
+    /// The GÁS each jiu-jitsu log feeds.
+    private func conditioning(_ trainings: [JiuJitsuTraining]) -> [ActivityAttributeXP] {
+        trainings.map {
+            ActivityAttributeXP(
+                attributes: [.conditioning],
+                attributeXP: progression.jiuJitsuXP(minutes: $0.durationMinutes).conditioningXP)
         }
     }
 
@@ -133,10 +155,14 @@ public struct ProgressService: Sendable {
             let habitXP = try habitCycles(athleteId: session.athleteId, db)
                 .filter { $0.localDate.startOfDay() < session.startedAt }
                 .reduce(0) { $0 + $1.athleteXP }
+            // Jiu-jitsu logged before this workout counts in both too.
+            let jiu = try JiuJitsuRepository.trainings(athleteId: session.athleteId, db)
+                .filter { $0.createdAt < session.startedAt }
+            let jiuXP = jiu.reduce(0) { $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp }
             let after = progression.history(
-                Array(sets[...index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP)
+                Array(sets[...index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP + jiuXP)
             let before = progression.history(
-                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP)
+                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP + jiuXP)
             let progress = after.sessions[index]
             let names = Dictionary(
                 session.planSnapshot.blocks.flatMap(\.exercises).map { ($0.exerciseId.sql, $0.name) },
@@ -151,7 +177,7 @@ public struct ProgressService: Sendable {
                 session: session, progress: progress, before: before, after: after,
                 recordNames: progress.records.compactMap { names[$0] }, newTitles: newTitles,
                 attributesBefore: progression.attributeLevels(
-                    attributeSets.dropLast().flatMap { $0 }, activities: Self.attributeXP(earlier)),
+                    attributeSets.dropLast().flatMap { $0 }, activities: Self.attributeXP(earlier) + conditioning(jiu)),
                 attributesAfter: progression.attributeLevels(
                     attributeSets.flatMap { $0 }, activities: Self.attributeXP(earlier)))
         }
@@ -166,7 +192,10 @@ public struct ProgressService: Sendable {
             let sets = try sessions.flatMap { try Self.attributeSets($0, db) }
             let activities = try entries(athleteId: athleteId, sessions: sessions, db)
                 .filter { entry in asOf.map { entry.activity.startedAt < $0 } ?? true }
-            return progression.attributeLevels(sets, activities: Self.attributeXP(activities))
+            let jiu = try JiuJitsuRepository.trainings(athleteId: athleteId, db)
+                .filter { training in asOf.map { training.localDate.startOfDay() < $0 } ?? true }
+            return progression.attributeLevels(
+                sets, activities: Self.attributeXP(activities) + conditioning(jiu))
         }
     }
 
