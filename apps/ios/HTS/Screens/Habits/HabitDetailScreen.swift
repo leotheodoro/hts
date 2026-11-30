@@ -14,6 +14,8 @@ struct HabitDetailScreen: View {
     @State private var renaming = false
     @State private var confirmDelete = false
     @State private var failed = false
+    /// Set once the habit is deleted, so the reload it triggers does not dismiss a second time.
+    @State private var leaving = false
 
     private static let gridDays = 30
     private static let columns = 10
@@ -100,10 +102,10 @@ struct HabitDetailScreen: View {
                 // Hit area of at least 44 pt: wider and taller than the square, with the same layout size.
                 square.overlay(Rectangle().strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair))
                     .padding(.vertical, HTSSpacing.space2)
-                    .padding(day == today ? .trailing : .leading, HTSSpacing.space4)
+                    .padding(.trailing, day == today ? HTSSpacing.space4 : 0)
                     .contentShape(Rectangle())
                     .padding(.vertical, -HTSSpacing.space2)
-                    .padding(day == today ? .trailing : .leading, -HTSSpacing.space4)
+                    .padding(.trailing, day == today ? -HTSSpacing.space4 : 0)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(day == today ? "Hoje" : "Ontem"))
@@ -120,7 +122,7 @@ struct HabitDetailScreen: View {
         guard let all = try? await repository.active(athleteId: athlete.id, today: .today) else { return }
         summary = all.first { $0.id == habitId }
         days = (try? await repository.days(habitId: habitId)) ?? days
-        if summary == nil { dismiss() }
+        if summary == nil, !leaving { dismiss() }
     }
 
     private func set(_ day: LocalDate, done: Bool, today: LocalDate) async {
@@ -138,6 +140,7 @@ struct HabitDetailScreen: View {
         guard let database = app.database else { return }
         do {
             try await HabitRepository(database).delete(habitId)
+            leaving = true
             app.noteLocalChange()
             dismiss()
         } catch {

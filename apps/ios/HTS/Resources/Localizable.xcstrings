@@ -58,9 +58,6 @@
     "Adicionar hábito" : {
 
     },
-    "Limite de 5 hábitos." : {
-
-    },
     "Use de 1 a 40 caracteres." : {
 
     },
@@ -149,6 +146,9 @@
 
     },
     "Salvar" : {
+
+    },
+    "multiplicador 2" : {
 
     }
   },

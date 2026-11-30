@@ -18,8 +18,6 @@ struct HabitNameSheet: View {
     }
 
     let target: Target
-    /// Runs after a successful save, with the database already written.
-    var onSaved: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var app
@@ -56,6 +54,7 @@ struct HabitNameSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onChange(of: name) { error = nil }
         .presentationDetents([.medium])
         .onAppear {
             if case .rename(let habit) = target { name = habit.name }
@@ -76,10 +75,9 @@ struct HabitNameSheet: View {
             case .rename(let habit): try await HabitRepository(database).rename(habit.id, name: name)
             }
             app.noteLocalChange()
-            onSaved()
             dismiss()
         } catch HabitError.limitReached {
-            error = "Limite de 5 hábitos."
+            error = "Limite de \(Progression().rules.habit.maxActive) hábitos."
         } catch HabitError.invalidName {
             error = "Use de 1 a 40 caracteres."
         } catch {

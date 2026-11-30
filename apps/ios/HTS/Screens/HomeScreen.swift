@@ -205,7 +205,7 @@ struct HomeScreen: View {
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: summary.habit.name))
-                    .accessibilityValue(Text(summary.doneToday ? "Feito hoje" : "Não feito hoje"))
+                    .accessibilityValue(habitAccessibilityValue(summary))
                     .accessibilityAddTraits(.isButton)
                 }
                 if model.habitError {
@@ -214,6 +214,15 @@ struct HomeScreen: View {
                 }
             }
         }
+    }
+
+    private func habitAccessibilityValue(_ summary: HabitSummary) -> Text {
+        let state = summary.doneToday ? String(localized: "Feito hoje") : String(localized: "Não feito hoje")
+        let count = summary.streak.current
+        let days = count == 1 ? String(localized: "1 dia") : String(localized: "\(count) dias")
+        var parts = [state, days]
+        if summary.multiplied { parts.append(String(localized: "multiplicador 2")) }
+        return Text(verbatim: parts.joined(separator: ", "))
     }
 
     private func habitRow(_ summary: HabitSummary) -> some View {
