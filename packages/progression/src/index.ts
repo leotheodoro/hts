@@ -500,9 +500,12 @@ export function habitXp(checks: HabitCheckDay[], r: ProgressionRules = rules): H
       });
     }
   }
-  cycles.sort(
-    (a, b) => a.localDate.localeCompare(b.localDate) || a.habitId.localeCompare(b.habitId),
-  );
+  cycles.sort((a, b) => {
+    if (a.localDate !== b.localDate) return a.localDate < b.localDate ? -1 : 1;
+    const x = a.habitId.toLowerCase();
+    const y = b.habitId.toLowerCase();
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
   return {
     cycles,
     disciplineXp: cycles.reduce((sum, c) => sum + c.disciplineXp, 0),

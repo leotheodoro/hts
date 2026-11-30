@@ -68,7 +68,7 @@ extension Progression {
     /// ordered by date, then habit. Must match `habitXp` in packages/progression; both run
     /// packages/fixtures/habit-xp.json.
     public func habitXP(_ checks: [HabitCheckDay]) -> HabitXP {
-        let rules = rules.habit
+        let habit = rules.habit
         var byHabit: [UUID: [LocalDate]] = [:]
         for check in checks { byHabit[check.habitId, default: []].append(check.localDate) }
         var cycles: [HabitCycle] = []
@@ -76,12 +76,12 @@ extension Progression {
             for run in Self.consecutiveRuns(dates) {
                 for (index, localDate) in run.enumerated() {
                     let n = index + 1
-                    guard n % rules.cycleDays == 0 else { continue }
-                    let factor = n >= rules.multiplierFromDay ? rules.multiplier : 1
+                    guard n % habit.cycleDays == 0 else { continue }
+                    let factor = n >= habit.multiplierFromDay ? habit.multiplier : 1
                     cycles.append(
                         HabitCycle(
                             habitId: habitId, localDate: localDate,
-                            disciplineXP: rules.disciplineXp * factor, athleteXP: rules.athleteXp * factor))
+                            disciplineXP: habit.disciplineXp * factor, athleteXP: habit.athleteXp * factor))
                 }
             }
         }
