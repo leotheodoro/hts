@@ -7,6 +7,7 @@ struct HomeScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model: HomeModel?
     @Environment(\.scenePhase) private var scenePhase
+    @State private var recordingJiuJitsu = false
 
     var body: some View {
         ScreenScaffold(title: "Home") {
@@ -16,6 +17,8 @@ struct HomeScreen: View {
                 workoutCard(model)
                 weekCard(model)
                 if !model.habits.isEmpty { habitsCard(model) }
+                // Bone, never blood: the workout card keeps the main action (spec 2026-11-30).
+                HTSButton("Registrar jiu-jitsu", kind: .ghost) { recordingJiuJitsu = true }
             }
         }
         .task(
@@ -26,6 +29,9 @@ struct HomeScreen: View {
             let model = self.model ?? HomeModel(database: database, athleteId: athlete.id)
             await model.load()
             self.model = model
+        }
+        .sheet(isPresented: $recordingJiuJitsu) {
+            if let model { JiuJitsuSheet(model: model) }
         }
     }
 

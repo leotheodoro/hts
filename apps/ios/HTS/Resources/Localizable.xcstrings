@@ -150,6 +150,66 @@
     },
     "multiplicador 2" : {
 
+    },
+    "Registrar jiu-jitsu" : {
+
+    },
+    "Treino de jiu-jitsu" : {
+
+    },
+    "DURAÇÃO" : {
+
+    },
+    "DIA" : {
+
+    },
+    "+%lld XP · GÁS +%lld · TÉC +%lld" : {
+
+    },
+    "Registrar treino" : {
+
+    },
+    "Não foi possível registrar o treino." : {
+
+    },
+    "NÍVEL %lld" : {
+
+    },
+    "Fechar" : {
+
+    },
+    "Jiu-jitsu" : {
+
+    },
+    "Dia" : {
+
+    },
+    "Duração" : {
+
+    },
+    "XP" : {
+
+    },
+    "GÁS" : {
+
+    },
+    "TÉC" : {
+
+    },
+    "Excluir registro" : {
+
+    },
+    "Excluir este registro?" : {
+
+    },
+    "O XP deste treino sai da sua progressão." : {
+
+    },
+    "Não foi possível excluir o registro." : {
+
+    },
+    "Técnica" : {
+
     }
   },
   "version" : "1.0"

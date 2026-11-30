@@ -408,11 +408,12 @@ struct TitlesScreen: View {
     }
 }
 
-/// FOR, EXP, GÁS, COR, MOB, each with its own level (docs/decisions/0023).
+/// FOR, EXP, GÁS, COR, MOB, each with its own level (docs/decisions/0023), then DIS and TÉC.
 struct AttributesScreen: View {
     @Environment(AppModel.self) private var app
     @State private var attributes: [Attribute: AttributeLevel] = [:]
     @State private var discipline = AttributeLevel(xp: 0, level: 1)
+    @State private var technique = AttributeLevel(xp: 0, level: 1)
 
     var body: some View {
         DetailScaffold {
@@ -434,17 +435,8 @@ struct AttributesScreen: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    let progress = Progression().levelProgress(xp: discipline.xp)
-                    VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(verbatim: "DIS").htsTextStyle(.data).frame(width: 64, alignment: .leading)
-                            Text("Disciplina").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
-                            Spacer()
-                            Text(verbatim: "NÍVEL \(discipline.level)").htsTextStyle(.label)
-                        }
-                        ProgressBar(value: progress.fraction)
-                    }
-                    .accessibilityElement(children: .combine)
+                    extraRow("DIS", label: "Disciplina", level: discipline)
+                    extraRow("TÉC", label: "Técnica", level: technique)
                 }
             }
         }
@@ -454,7 +446,24 @@ struct AttributesScreen: View {
             discipline =
                 (try? await ProgressService(database).discipline(athleteId: athlete.id))
                 ?? AttributeLevel(xp: 0, level: 1)
+            technique =
+                (try? await ProgressService(database).technique(athleteId: athlete.id))
+                ?? AttributeLevel(xp: 0, level: 1)
         }
+    }
+
+    /// DIS and TÉC are not `Attribute`s (habits and jiu-jitsu feed them), but show like one.
+    private func extraRow(_ abbreviation: String, label: LocalizedStringKey, level: AttributeLevel) -> some View {
+        VStack(alignment: .leading, spacing: HTSSpacing.space2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: abbreviation).htsTextStyle(.data).frame(width: 64, alignment: .leading)
+                Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Spacer()
+                Text(verbatim: "NÍVEL \(level.level)").htsTextStyle(.label)
+            }
+            ProgressBar(value: Progression().levelProgress(xp: level.xp).fraction)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
