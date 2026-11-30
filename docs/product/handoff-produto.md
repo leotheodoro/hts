@@ -31,7 +31,7 @@ Referências: [canvas de design](https://claude.ai/artifact/KzHW9r1MKGRutmzu1niX
 | Ativação | Bloco de aquecimento e mobilidade. |
 | Limite Quebrado | Recorde pessoal: nova carga máxima num exercício. |
 | Patente | O rank do atleta, de E (Recruta) a S (Comandante). |
-| Atributos | FOR (força), EXP (explosão), GÁS (resistência), NÚC (núcleo/core), MOB (mobilidade). |
+| Atributos | FOR (força), EXP (explosão), GÁS (resistência), NÚC (núcleo/core), MOB (mobilidade). DIS (disciplina) vem só dos hábitos. |
 | Sequência | Semanas seguidas batendo a meta semanal de treinos (antes "Chama"). |
 | A Batalha | Competição com data cadastrada; o chefe final da temporada. |
 | A Véspera | Arco especial de 2 treinos na semana da competição. |
@@ -112,7 +112,7 @@ A tela de treino ativo é a mais usada e a mais crítica. A tabela de séries se
 
 ## Progressão
 
-Toda a progressão vem só de treinar de verdade. Séries concluídas geram XP, o XP define nível e patente, e o tipo de exercício molda os atributos.
+Toda a progressão vem de treinar de verdade e de manter os hábitos. Séries concluídas geram XP, o XP define nível e patente, e o tipo de exercício molda os atributos.
 
 | Ação | XP |
 | --- | --- |
@@ -121,9 +121,11 @@ Toda a progressão vem só de treinar de verdade. Séries concluídas geram XP, 
 | Limite Quebrado (nova carga máxima num exercício) | +25 cada |
 | Volume do treino | +1 a cada 500 kg, máx. +60 |
 
+**Hábitos:** o atleta marca até 5 hábitos diários (sim ou não, como beber 4 L de água ou tomar creatina). Cada 7 dias seguidos de um hábito dão 70 de DIS (Disciplina) e 15 de XP do atleta; a partir do dia 30 da sequência, o ciclo vale o dobro. Subida de nível ou de patente vinda de hábito é silenciosa. Regras e valores na ADR 0039.
+
 - **Nível:** a curva fica mais lenta com o tempo, ou seja, cada nível pede um pouco mais de XP. A fórmula exata está em aberto. No mockup, o nível 7 vai até 2 000 XP.
 - **Patentes:** E Recruta (nível 1 a 4), D Soldado (5 a 9), C Cabo (10 a 14), B Sargento (15 a 21), A Tenente (22 a 29), S Comandante (30+). Subir de patente tem tela própria, diferente de subir de nível.
-- **Atributos:** cada bloco ou exercício tem um atributo, e as séries concluídas alimentam esse atributo. São 5 eixos (FOR, EXP, GÁS, NÚC, MOB), mostrados como barras ou radar. A escala (0 a 100? relativa?) está em aberto.
+- **Atributos:** cada bloco ou exercício tem um atributo, e as séries concluídas alimentam esse atributo. São 5 eixos de treino (FOR, EXP, GÁS, NÚC, MOB), mostrados como barras ou radar; DIS é um 6º eixo, alimentado só pelos hábitos. A escala (0 a 100? relativa?) está em aberto.
 - **Sequência:** a meta é o número de treinos do arco atual por semana (segunda a domingo). Conta semanas seguidas com a meta batida. Não existe sequência diária. Treino de Manutenção conta. Uma semana em que o arco ficou pausado em algum dia não zera a sequência; se a meta for batida, soma (ADR 0038).
 - **Limite Quebrado:** maior kg já registrado num exercício do catálogo. Fica salvo como recorde com data e sessão.
 - **Títulos (catálogo fixo):** Primeiro Treino (1º treino) · Recrutamento Concluído (fechar o arco I) · Semana Perfeita (meta da semana batida) · Sequência Acesa (4 semanas seguidas) · Limite Quebrado x10 (10 recordes) · Cem Barras (100 séries de barra fixa) · Pronto para a Batalha (os 2 treinos da Véspera).
@@ -139,7 +141,7 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Tela | O que mostra | Dados que lê / escreve |
 | --- | --- | --- |
 | Login | 不屈, wordmark, username ou e-mail, senha, Entrar | Cria a sessão e puxa os dados da conta |
-| Home | Nome, patente, nível, barra de XP, próximo treino com "Ver treino", progresso do arco (4/6), dias até a Batalha, semana atual e sequência | Lê atleta, arco atual, última sessão, Batalha |
+| Home | Nome, patente, nível, barra de XP, próximo treino com "Ver treino", progresso do arco (4/6), dias até a Batalha, semana atual e sequência; cartão "HÁBITOS DE HOJE" (só com hábitos ativos), com toque para marcar o dia | Lê atleta, arco atual, última sessão, Batalha, hábitos; escreve marcação de hábito |
 | Arcos | Temporadas com seus arcos e os arcos livres; kanji, nome, "3 treinos × 2 semanas", progresso. Tocar abre o arco | Lê temporadas e arcos |
 | Arco | Kanji, nome, situação e os treinos; tocar abre o treino | Lê o arco |
 | Treino | Somente leitura: blocos, exercícios, séries × alvo, descanso. "Iniciar treino" só no arco atual e nos arcos livres; é o único lugar que inicia treino | Lê o treino-modelo |
@@ -151,12 +153,14 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Rank up / abertura de arco | Telas de momento: nova patente; novo arco com kanji | Lê eventos da conclusão |
 | Diário | Totais (treinos, séries, volume), recordes por exercício, lista de treinos mais recentes primeiro | Lê sessões, recordes |
 | Detalhe do treino | Todas as séries feitas, excluir | Lê/exclui sessão |
-| Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · patente · nível; lista: Minha conta, Configurações de treino, A Batalha, Conquistas, Atributos; última sincronização e Sair por último | Lê conta, atleta e progresso |
+| Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · patente · nível; lista: Minha conta, Configurações de treino, Hábitos, A Batalha, Conquistas, Atributos; última sincronização e Sair por último | Lê conta, atleta e progresso |
+| Hábitos | Cartão "ATIVOS" com `n/5` e um hábito por linha; "Adicionar hábito" (some com 5 ativos). Tocar abre o detalhe | Lê e escreve hábitos |
+| Detalhe do hábito | Nome; cartões SEQUÊNCIA (atual e melhor), MULTIPLICADOR e PRÓXIMO XP; grade dos últimos 30 dias (ontem e hoje tocáveis); "Editar nome" e "Excluir hábito" com confirmação | Lê marcações; escreve marcação de ontem e hoje, hábito e exclusão |
 | Minha conta | Nome, username, e-mail (únicos) e troca de senha com a atual | Escreve a conta na API |
 | Configurações de treino | Descanso padrão e orientações de carga | Escreve atleta |
 | A Batalha | Nome, data e resultado da competição | Escreve Batalha |
 | Conquistas | Títulos desbloqueados e bloqueados | Lê títulos |
-| Atributos | FOR, EXP, GÁS, COR, MOB com nível e barra | Lê atributos |
+| Atributos | FOR, EXP, GÁS, COR, MOB com nível e barra; DIS com nível e barra | Lê atributos |
 
 Orientações de carga mostradas no Perfil e como dica em cada exercício: 1 a 3 reps = 90 a 100% RM; 4 a 6 = 70 a 85%; 8 a 12 = 60 a 75%; acima de 12 = moderada a leve. A dica de cada exercício sai da faixa de reps do alvo.
 

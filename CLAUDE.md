@@ -3,7 +3,7 @@
 ## Produto
 
 - App iOS nativo para registrar treinos de preparação física para jiu-jitsu, série por série, com timer de descanso.
-- Camada de progressão: cada série concluída vira XP, nível, patente (E a S) e atributos (FOR, EXP, GÁS, COR, MOB).
+- Camada de progressão: cada série concluída vira XP, nível, patente (E a S) e atributos (FOR, EXP, GÁS, COR, MOB). Hábitos diários (até 5) dão XP e o atributo DIS (ADR 0039).
 - O atleta organiza os arcos em temporadas (uma ativa por vez, arcos liberados em ordem; arcos mensais abrem juntos depois dos iniciais, ADR 0035); a Manutenção fica fora delas, sempre disponível. Cada arco tem treinos-modelo e uma duração em semanas.
 - Offline-first: o app grava no SQLite local e sincroniza com a API (Postgres) depois.
 - Só entra quem tem conta (login por username ou e-mail; contas criadas pelo seed, sem cadastro no app). Hoje é uma conta só, mas todo dado já é multiusuário (`athlete_id`) e a API só serve o atleta da sessão (ADR 0031).
@@ -27,9 +27,11 @@ Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/desi
 | Batalha | `Battle` |
 | Título | `Title` |
 | Patente | `Rank` |
-| Atributo | `Attribute`: FOR=`strength`, EXP=`power`, GÁS=`conditioning`, COR=`core`, MOB=`mobility` |
+| Atributo | `Attribute`: FOR=`strength`, EXP=`power`, GÁS=`conditioning`, COR=`core`, MOB=`mobility`. DIS=`discipline` fica fora do enum (só hábitos) |
 | Sequência | `Streak` |
 | Atleta | `Athlete` |
+| Hábito | `Habit` |
+| Marcação de hábito | `HabitCheck` |
 
 Código, tabelas e identificadores em inglês. Textos de interface em pt-BR, no String Catalog (`apps/ios/HTS/Resources/Localizable.xcstrings`).
 
