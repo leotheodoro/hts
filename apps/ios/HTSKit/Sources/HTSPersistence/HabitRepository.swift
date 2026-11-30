@@ -121,11 +121,13 @@ public struct HabitRepository: Sendable {
 
     /// Every live mark of the athlete, including those of deleted habits (the XP keeps them).
     public func allCheckDays(athleteId: UUID) async throws -> [HabitCheckDay] {
-        try await database.writer.read { db in
-            try HabitCheck.filter(Columns.athleteId == athleteId.sql).filter(Columns.deletedAt == nil)
-                .order(Column("local_date"), Columns.id).fetchAll(db)
-                .map { HabitCheckDay(habitId: $0.habitId, localDate: $0.localDate) }
-        }
+        try await database.writer.read { db in try Self.checkDays(athleteId: athleteId, db) }
+    }
+
+    static func checkDays(athleteId: UUID, _ db: Database) throws -> [HabitCheckDay] {
+        try HabitCheck.filter(Columns.athleteId == athleteId.sql).filter(Columns.deletedAt == nil)
+            .order(Column("local_date"), Columns.id).fetchAll(db)
+            .map { HabitCheckDay(habitId: $0.habitId, localDate: $0.localDate) }
     }
 
     private static func validName(_ name: String) throws -> String {

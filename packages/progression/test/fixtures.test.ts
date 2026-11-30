@@ -63,11 +63,13 @@ describe("xpForSession", () => {
 
 describe("progressHistory", () => {
   const fixture = load<
-    { sessions: HistorySession[]; activities?: HistoryActivity[] },
+    { sessions: HistorySession[]; activities?: HistoryActivity[]; habitXp?: number },
     ProgressHistory
   >("progress-history.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
-    expect(progressHistory(input.sessions, input.activities)).toEqual(expected);
+    expect(
+      progressHistory(input.sessions, input.activities, undefined, input.habitXp ?? 0),
+    ).toEqual(expected);
   });
 });
 

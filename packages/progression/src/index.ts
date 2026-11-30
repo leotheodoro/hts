@@ -147,6 +147,7 @@ export function progressHistory(
   sessions: HistorySession[],
   activities: HistoryActivity[] = [],
   r: ProgressionRules = rules,
+  habitXp = 0,
 ): ProgressHistory {
   const best = new Map<string, bigint>();
   const result: SessionProgress[] = [];
@@ -185,6 +186,7 @@ export function progressHistory(
   for (const activity of activities) {
     if (!activity.linked) totalXp += activityXp(activity, r).xp;
   }
+  totalXp += habitXp;
   const level = levelForXp(totalXp, r);
   return { sessions: result, totalXp, level, rank: rankForLevel(level, r).id };
 }

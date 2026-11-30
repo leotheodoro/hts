@@ -255,6 +255,38 @@
         "level": 2,
         "rank": "E"
       }
+    },
+    {
+      "name": "habit XP adds to the total",
+      "input": {
+        "sessions": [
+          {
+            "sets": [
+              {
+                "exerciseId": "a",
+                "unit": "reps",
+                "completed": true,
+                "weightKg": "50",
+                "reps": 10
+              }
+            ]
+          }
+        ],
+        "habitXp": 200
+      },
+      "expected": {
+        "sessions": [
+          {
+            "completedSets": 1,
+            "volumeKg": "500",
+            "records": [],
+            "xp": 51
+          }
+        ],
+        "totalXp": 251,
+        "level": 2,
+        "rank": "E"
+      }
     }
   ]
 }

@@ -88,6 +88,7 @@ struct NotationOutput: Decodable, Sendable, Equatable {
 struct HistoryInput: Decodable, Sendable {
     let sessions: [HistorySession]
     let activities: [HistoryActivity]?
+    let habitXp: Int?
 }
 
 struct HistoryOutput: Decodable, Sendable {
@@ -106,7 +107,8 @@ struct HistoryOutput: Decodable, Sendable {
 @Suite struct ProgressHistoryFixtureTests {
     @Test(arguments: Fixture<HistoryInput, HistoryOutput>.load("progress-history"))
     func progressHistory(_ c: Fixture<HistoryInput, HistoryOutput>.Case) {
-        let history = Progression().history(c.input.sessions, activities: c.input.activities ?? [])
+        let history = Progression().history(
+            c.input.sessions, activities: c.input.activities ?? [], habitXP: c.input.habitXp ?? 0)
         #expect(history.totalXp == c.expected.totalXp)
         #expect(history.level == c.expected.level)
         #expect(history.rank.id.rawValue == c.expected.rank)
