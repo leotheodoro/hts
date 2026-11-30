@@ -8,6 +8,7 @@ struct JournalScreen: View {
     @State private var model: JournalModel?
     @State private var selected: JournalModel.Entry?
     @State private var selectedActivity: ProgressService.ActivityEntry?
+    @State private var selectedJiuJitsu: JiuJitsuTraining?
 
     var body: some View {
         ScreenScaffold(title: "Diário") {
@@ -25,6 +26,9 @@ struct JournalScreen: View {
             self.model = model
         }
         .sheet(item: $selectedActivity) { entry in ActivityDetailSheet(entry: entry) }
+        .sheet(item: $selectedJiuJitsu) { training in
+            if let model { JiuJitsuDetailSheet(model: model, training: training) }
+        }
         .sheet(item: $selected) { entry in
             if let model {
                 SessionDetailSheet(model: model, entry: entry)
@@ -68,6 +72,13 @@ struct JournalScreen: View {
                         selectedActivity = entry
                     } label: {
                         ActivityRow(entry: entry)
+                    }
+                    .buttonStyle(.plain)
+                case .jiuJitsu(let training):
+                    Button {
+                        selectedJiuJitsu = training
+                    } label: {
+                        JiuJitsuRow(training: training)
                     }
                     .buttonStyle(.plain)
                 }
@@ -127,6 +138,32 @@ private struct ActivityRow: View {
                 Text(verbatim: entry.activity.summary()).htsTextStyle(.caption).monospacedDigit()
                     .foregroundStyle(Color.hts.greyApp)
                 if !entry.xp.attributes.isEmpty { AttributeBadges(attributes: entry.xp.attributes) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A jiu-jitsu log (spec 2026-11-30): day, name and duration.
+private struct JiuJitsuRow: View {
+    let training: JiuJitsuTraining
+
+    var body: some View {
+        let xp = Progression().jiuJitsuXP(minutes: training.durationMinutes)
+        NotchCard {
+            VStack(alignment: .leading, spacing: HTSSpacing.space2) {
+                HStack {
+                    Text(verbatim: training.localDate.short).htsTextStyle(.dataSm).monospacedDigit()
+                        .foregroundStyle(Color.hts.grey)
+                    Spacer()
+                    Text(verbatim: "+\(xp.xp) XP").htsTextStyle(.dataSm).monospacedDigit()
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Jiu-jitsu").htsTextStyle(.uiSection)
+                    Spacer()
+                    Text(verbatim: JiuJitsuDuration.label(training.durationMinutes)).htsTextStyle(.dataSm)
+                        .monospacedDigit().foregroundStyle(Color.hts.greyApp)
+                }
             }
         }
         .accessibilityElement(children: .combine)

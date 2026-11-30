@@ -111,6 +111,9 @@ struct ProgressScreen: View {
                 attributeLine(
                     abbreviation: "DIS", label: "Disciplina", level: model.discipline.level,
                     change: model.discipline.change, fraction: model.discipline.fraction)
+                attributeLine(
+                    abbreviation: "TÉC", label: "Técnica", level: model.technique.level,
+                    change: model.technique.change, fraction: model.technique.fraction)
             }
         }
     }

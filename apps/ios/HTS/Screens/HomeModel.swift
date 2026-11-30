@@ -59,6 +59,29 @@ final class HomeModel {
         return true
     }
 
+    /// The last jiu-jitsu log failed to save (the sheet shows an error line).
+    private(set) var jiuJitsuError = false
+
+    /// Logs a jiu-jitsu class and refreshes the level. Returns the new level (and the new rank, if it changed) when
+    /// the log made the athlete level up; nil when it did not or when the save failed (see `jiuJitsuError`).
+    func recordJiuJitsu(minutes: Int, on day: LocalDate, today: LocalDate = .today) async -> JiuJitsuLevelUp? {
+        jiuJitsuError = false
+        let service = ProgressService(database)
+        let before = try? await service.history(athleteId: athleteId).history
+        do {
+            _ = try await JiuJitsuRepository(database).record(
+                athleteId: athleteId, on: day, minutes: minutes, today: today)
+        } catch {
+            jiuJitsuError = true
+            return nil
+        }
+        // The log is saved; a failed read only skips the level-up.
+        guard let before, let after = try? await service.history(athleteId: athleteId).history else { return nil }
+        history = after
+        guard after.level > before.level else { return nil }
+        return JiuJitsuLevelUp(level: after.level, rank: after.rank == before.rank ? nil : after.rank)
+    }
+
     var levelProgress: Progression.LevelProgress? {
         history.map { Progression().levelProgress(xp: $0.totalXp) }
     }
@@ -101,4 +124,11 @@ final class HomeModel {
             next = nil
         }
     }
+}
+
+/// A level (and maybe a rank) reached by logging jiu-jitsu.
+struct JiuJitsuLevelUp: Hashable {
+    let level: Int
+    /// Only when the rank changed.
+    let rank: Rank?
 }

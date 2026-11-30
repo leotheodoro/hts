@@ -1,0 +1,97 @@
+import Foundation
+import HTSDomain
+import Testing
+
+@testable import HTSPersistence
+
+/// Manual jiu-jitsu logs and what they give (docs/decisions/0040).
+extension ProgressServiceTests {
+    var today: LocalDate { LocalDate(t0, in: utc) }
+
+    @Test func recordsValidDurations() async throws {
+        let (database, athlete, _, _) = try await setUp()
+        let repository = JiuJitsuRepository(database)
+        for minutes in [30, 90, 180] {
+            let training = try await repository.record(
+                athleteId: athlete.id, on: today, minutes: minutes, today: today, now: t0)
+            #expect(training.durationMinutes == minutes)
+        }
+        for minutes in [0, 45, 210] {
+            await #expect(throws: JiuJitsuError.invalidDuration) {
+                try await repository.record(athleteId: athlete.id, on: today, minutes: minutes, today: today, now: t0)
+            }
+        }
+        #expect(try await repository.trainings(athleteId: athlete.id).count == 3)
+    }
+
+    @Test func recordsWithinWindow() async throws {
+        let (database, athlete, _, _) = try await setUp()
+        let repository = JiuJitsuRepository(database)
+        for day in [today, today.adding(days: -7)] {
+            _ = try await repository.record(athleteId: athlete.id, on: day, minutes: 60, today: today, now: t0)
+        }
+        for day in [today.adding(days: -8), today.adding(days: 1)] {
+            await #expect(throws: JiuJitsuError.invalidDay) {
+                try await repository.record(athleteId: athlete.id, on: day, minutes: 60, today: today, now: t0)
+            }
+        }
+    }
+
+    @Test func progressCountsJiu() async throws {
+        let (database, athlete, _, _) = try await setUp()
+        let service = ProgressService(database)
+        let xp = try await service.history(athleteId: athlete.id).history.totalXp
+        let conditioning = try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp ?? 0
+        _ = try await JiuJitsuRepository(database).record(
+            athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0)
+        #expect(try await service.history(athleteId: athlete.id).history.totalXp == xp + 450)
+        #expect(try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp == conditioning + 360)
+        #expect(try await service.technique(athleteId: athlete.id).xp == 225)
+    }
+
+    @Test func sameDaySums() async throws {
+        let (database, athlete, _, _) = try await setUp()
+        let repository = JiuJitsuRepository(database)
+        for _ in 0..<2 {
+            _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 60, today: today, now: t0)
+        }
+        #expect(try await ProgressService(database).technique(athleteId: athlete.id).xp == 300)
+    }
+
+    @Test func deleteRestores() async throws {
+        let (database, athlete, _, _) = try await setUp()
+        let service = ProgressService(database)
+        let repository = JiuJitsuRepository(database)
+        let xp = try await service.history(athleteId: athlete.id).history.totalXp
+        let conditioning = try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp
+        let training = try await repository.record(
+            athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0)
+        try await repository.delete(training.id, now: t0)
+        #expect(try await service.history(athleteId: athlete.id).history.totalXp == xp)
+        #expect(try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp == conditioning)
+        #expect(try await service.technique(athleteId: athlete.id).xp == 0)
+        #expect(try await repository.trainings(athleteId: athlete.id).isEmpty)
+    }
+
+    @Test func techniqueAsOf() async throws {
+        let (database, athlete, _, _) = try await setUp()
+        _ = try await JiuJitsuRepository(database).record(
+            athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0)
+        let service = ProgressService(database)
+        #expect(try await service.technique(athleteId: athlete.id, asOf: startOfDay(today)).xp == 0)
+        #expect(try await service.technique(athleteId: athlete.id, asOf: startOfDay(today.adding(days: 1))).xp == 225)
+    }
+
+    @Test func completionKeepsJiuSilent() async throws {
+        let (database, athlete, _, plans) = try await setUp()
+        _ = try await JiuJitsuRepository(database).record(
+            athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0.addingTimeInterval(-60))
+        let session = try await workout(database, plans[0], kg: 60, day: 0)
+        let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
+        #expect(completion.before.totalXp == 450)
+        #expect(completion.after.totalXp - completion.before.totalXp == completion.progress.xp)
+        #expect((completion.attributesBefore[.conditioning]?.xp ?? 0) == 360)
+        #expect(completion.attributesAfter[.conditioning]?.xp == completion.attributesBefore[.conditioning]?.xp)
+        #expect(!completion.attributeGains.contains(.conditioning))
+    }
+}

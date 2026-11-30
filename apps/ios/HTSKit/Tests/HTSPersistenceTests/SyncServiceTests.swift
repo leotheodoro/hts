@@ -180,6 +180,27 @@ actor FakeSyncServer: SyncTransport {
         #expect(pulled.first?.localDate == LocalDate("2026-11-29"))
     }
 
+    /// A jiu-jitsu training leaves in the push and comes back on another device.
+    @Test func jiuJitsuTrainingsAreSentInThePush() async throws {
+        let server = FakeSyncServer()
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let training = JiuJitsuTraining(
+            id: UUIDv7.make(), athleteId: athlete.id, localDate: LocalDate("2026-11-30")!, durationMinutes: 90,
+            createdAt: .now)
+        try await database.writer.write { db in try training.insert(db) }
+        try await SyncService(database, transport: server).sync(athleteId: athlete.id)
+
+        let pushed = await server.pushed.flatMap { $0 }
+        #expect(pushed.first { $0.key == "jiu_jitsu_training" }?.value.count == 1)
+
+        let other = try AppDatabase.inMemory()
+        try await SyncService(other, transport: server).sync(athleteId: athlete.id)
+        let pulled = try await other.writer.read { db in try JiuJitsuTraining.fetchAll(db) }
+        #expect(pulled.map(\.durationMinutes) == [90])
+        #expect(pulled.first?.localDate == LocalDate("2026-11-30"))
+    }
+
     @Test func anOlderRemoteRowDoesNotOverwriteANewerLocalOne() async throws {
         let database = try AppDatabase.inMemory()
         let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Novo")

@@ -22,7 +22,7 @@ public struct SyncService: Sendable {
         "athlete", "imported_activity", "season", "arc", "arc_pause", "workout_template", "block", "exercise",
         "prescribed_exercise",
         "session",
-        "logged_set", "logged_round", "battle", "habit", "habit_check",
+        "logged_set", "logged_round", "battle", "habit", "habit_check", "jiu_jitsu_training",
     ]
     /// SQLite stores these as 0/1; the API expects booleans.
     /// Born on the server and read-only here (docs/decisions/0033): pulled, never pushed.

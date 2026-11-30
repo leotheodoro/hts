@@ -164,4 +164,22 @@ import Testing
         #expect(Set((model.linkedActivities[order[3]] ?? []).map(\.id)) == [linked, warmUp.id])
         #expect(!model.items.map(\.id).contains(warmUp.id))
     }
+
+    /// Jiu-jitsu logs (spec 2026-11-30) are journal items; deleting one takes it out.
+    @Test func listsJiuJitsuLogsAndDeletesThem() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let today = LocalDate.today
+        let repository = JiuJitsuRepository(database)
+        let older = try await repository.record(
+            athleteId: athlete.id, on: today.adding(days: -2), minutes: 60, today: today)
+        let newer = try await repository.record(athleteId: athlete.id, on: today, minutes: 90, today: today)
+
+        let model = JournalModel(database: database, athleteId: athlete.id)
+        await model.load()
+        #expect(model.items.map(\.id) == [newer.id, older.id])
+
+        #expect(await model.delete(newer))
+        #expect(model.items.map(\.id) == [older.id])
+    }
 }

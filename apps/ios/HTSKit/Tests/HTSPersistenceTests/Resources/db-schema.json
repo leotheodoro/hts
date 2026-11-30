@@ -398,6 +398,39 @@
       ]
     },
     {
+      "name": "jiu_jitsu_training",
+      "columns": [
+        {
+          "name": "id",
+          "notNull": true
+        },
+        {
+          "name": "athlete_id",
+          "notNull": true
+        },
+        {
+          "name": "local_date",
+          "notNull": true
+        },
+        {
+          "name": "duration_minutes",
+          "notNull": true
+        },
+        {
+          "name": "created_at",
+          "notNull": true
+        },
+        {
+          "name": "updated_at",
+          "notNull": true
+        },
+        {
+          "name": "deleted_at",
+          "notNull": false
+        }
+      ]
+    },
+    {
       "name": "logged_round",
       "columns": [
         {

@@ -15,15 +15,18 @@ final class JournalModel {
         var id: UUID { session.id }
     }
 
-    /// One line of the journal: a workout or an activity imported from Garmin (spec 2026-10-31).
+    /// One line of the journal: a workout, an activity imported from Garmin (spec 2026-10-31) or a jiu-jitsu log
+    /// (spec 2026-11-30).
     enum Item: Identifiable {
         case session(Entry)
         case activity(ProgressService.ActivityEntry)
+        case jiuJitsu(JiuJitsuTraining)
 
         var id: UUID {
             switch self {
             case .session(let entry): entry.session.id
             case .activity(let entry): entry.activity.id
+            case .jiuJitsu(let training): training.id
             }
         }
 
@@ -31,6 +34,8 @@ final class JournalModel {
             switch self {
             case .session(let entry): entry.session.startedAt
             case .activity(let entry): entry.activity.startedAt
+            // A log has a day, not a time: it sorts at the local midnight of that day.
+            case .jiuJitsu(let training): training.localDate.date
             }
         }
     }
@@ -63,8 +68,17 @@ final class JournalModel {
         linkedActivities = Dictionary(
             grouping: activities.filter { $0.linkedSessionId != nil }, by: { $0.linkedSessionId! }
         ).mapValues { $0.map(\.activity) }
-        items = (entries.map(Item.session) + activities.filter { $0.linkedSessionId == nil }.map(Item.activity))
-            .sorted { $0.startedAt > $1.startedAt }
+        let jiuJitsu = (try? await JiuJitsuRepository(database).trainings(athleteId: athleteId)) ?? []
+        let merged =
+            entries.map(Item.session) + activities.filter { $0.linkedSessionId == nil }.map(Item.activity)
+            + jiuJitsu.map(Item.jiuJitsu)
+        // Stable: two logs of the same day keep the repository's newest-first order.
+        items = merged.enumerated()
+            .sorted {
+                $0.element.startedAt != $1.element.startedAt
+                    ? $0.element.startedAt > $1.element.startedAt : $0.offset < $1.offset
+            }
+            .map(\.element)
         // The totals stay about the HTS workouts.
         totalSets = history.sessions.reduce(0) { $0 + $1.completedSets }
         totalVolume = history.sessions.reduce(0) { $0 + $1.volumeKg }
@@ -76,6 +90,17 @@ final class JournalModel {
     func correct(_ set: LoggedSet, weightKg: Decimal?, reps: Int?) async {
         try? await SessionRepository(database).correct(setId: set.id, weightKg: weightKg, reps: reps)
         await load()
+    }
+
+    /// Soft-deletes a jiu-jitsu log and reloads. Returns whether it was deleted.
+    func delete(_ training: JiuJitsuTraining) async -> Bool {
+        do {
+            try await JiuJitsuRepository(database).delete(training.id)
+        } catch {
+            return false
+        }
+        await load()
+        return true
     }
 
     func delete(_ session: Session) async {

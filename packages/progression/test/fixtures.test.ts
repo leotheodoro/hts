@@ -14,6 +14,8 @@ import {
   habitStreak,
   habitXp,
   isActivityLinked,
+  type JiuJitsuXp,
+  jiuJitsuXp,
   levelForXp,
   type PauseInterval,
   type ProgressHistory,
@@ -63,12 +65,12 @@ describe("xpForSession", () => {
 
 describe("progressHistory", () => {
   const fixture = load<
-    { sessions: HistorySession[]; activities?: HistoryActivity[]; habitXp?: number },
+    { sessions: HistorySession[]; activities?: HistoryActivity[]; extraXp?: number },
     ProgressHistory
   >("progress-history.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
     expect(
-      progressHistory(input.sessions, input.activities, undefined, input.habitXp ?? 0),
+      progressHistory(input.sessions, input.activities, undefined, input.extraXp ?? 0),
     ).toEqual(expected);
   });
 });
@@ -136,5 +138,12 @@ describe("habitStreak", () => {
   const fixture = load<{ dates: string[]; today: string }, HabitStreak>("habit-streak.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
     expect(habitStreak(input.dates, input.today)).toEqual(expected);
+  });
+});
+
+describe("jiuJitsuXp", () => {
+  const fixture = load<{ minutes: number }, JiuJitsuXp>("jiu-jitsu-xp.json");
+  it.each(fixture.cases)("$name", ({ input, expected }) => {
+    expect(jiuJitsuXp(input.minutes)).toEqual(expected);
   });
 });

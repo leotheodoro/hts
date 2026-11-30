@@ -140,4 +140,48 @@ import Testing
         await model.load(today: LocalDate("2026-11-04")!)
         #expect(model.habits.isEmpty)
     }
+
+    /// Jiu-jitsu (ADR 0040): 30 min from zero (150 XP) closes level 1 (108 XP); the rank stays Recruta.
+    @Test func recordingJiuJitsuThatCrossesALevelReturnsIt() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        let today = LocalDate("2026-11-30")!
+        await model.load(today: today)
+
+        let levelUp = await model.recordJiuJitsu(minutes: 30, on: today, today: today)
+        #expect(levelUp == JiuJitsuLevelUp(level: 2, rank: nil))
+        #expect(model.jiuJitsuError == false)
+        #expect(model.history?.totalXp == 150)
+        #expect(try await JiuJitsuRepository(database).trainings(athleteId: athlete.id).count == 1)
+    }
+
+    /// 3 h from zero (900 XP) reaches level 5 and the rank Soldado; 1 h more (1200 XP) stays below level 6 (1207 XP).
+    @Test func recordingJiuJitsuWithoutALevelReturnsNil() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        let today = LocalDate("2026-11-30")!
+
+        let first = await model.recordJiuJitsu(minutes: 180, on: today.adding(days: -1), today: today)
+        #expect(first?.level == 5)
+        #expect(first?.rank?.name == "Soldado")
+
+        let second = await model.recordJiuJitsu(minutes: 60, on: today, today: today)
+        #expect(second == nil)
+        #expect(model.jiuJitsuError == false)
+        #expect(model.history?.totalXp == 1200)
+    }
+
+    @Test func aRejectedJiuJitsuLogSetsTheError() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        let today = LocalDate("2026-11-30")!
+
+        let levelUp = await model.recordJiuJitsu(minutes: 30, on: today.adding(days: -8), today: today)
+        #expect(levelUp == nil)
+        #expect(model.jiuJitsuError == true)
+        #expect(try await JiuJitsuRepository(database).trainings(athleteId: athlete.id).isEmpty)
+    }
 }
