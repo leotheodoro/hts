@@ -69,7 +69,8 @@ struct RankOutput: Decodable, Sendable { let id: String, name: String }
         let names = Set(urls.map { $0.deletingPathExtension().lastPathComponent })
         #expect(
             names == [
-                "activity-link", "activity-xp", "attribute-levels", "habit-streak", "habit-xp", "jiu-jitsu-xp", "level-for-xp",
+                "activity-link", "activity-xp", "attribute-levels", "habit-streak", "habit-xp", "jiu-jitsu-xp",
+                "level-for-xp",
                 "normalize-exercise-name", "progress-history", "rank-for-level",
                 "streak", "target-notation",
                 "titles", "xp-for-session",

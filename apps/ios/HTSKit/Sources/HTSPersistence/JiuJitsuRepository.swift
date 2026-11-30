@@ -38,8 +38,9 @@ public struct JiuJitsuRepository: Sendable {
     /// Soft-deletes the log; a missing one is ignored.
     public func delete(_ id: UUID, now: Date = .now) async throws {
         try await database.writer.write { db in
-            guard var training = try JiuJitsuTraining.filter(Columns.id == id.sql).filter(Columns.deletedAt == nil)
-                .fetchOne(db)
+            guard
+                var training = try JiuJitsuTraining.filter(Columns.id == id.sql).filter(Columns.deletedAt == nil)
+                    .fetchOne(db)
             else { return }
             training.deletedAt = now.roundedToMilliseconds
             training.updatedAt = now.roundedToMilliseconds
