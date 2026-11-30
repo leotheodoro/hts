@@ -424,6 +424,23 @@ export const habitCheck = pgTable(
 );
 
 /**
+ * A jiu-jitsu class the athlete logged by hand (docs/superpowers/specs/2026-11-30-jiu-jitsu-design.md). Not unique per
+ * day: two classes on the same day both count.
+ */
+export const jiuJitsuTraining = pgTable(
+  "jiu_jitsu_training",
+  {
+    ...owned(),
+    /** Local calendar date of the class. */
+    localDate: date("local_date").notNull(),
+    /** Length of the class in minutes: a multiple of 30, checked in the app. */
+    durationMinutes: integer("duration_minutes").notNull(),
+    ...timestamps,
+  },
+  (t) => [index("jiu_jitsu_training_athlete_id_local_date_idx").on(t.athleteId, t.localDate)],
+);
+
+/**
  * An activity recorded on another platform (Garmin) and pushed to the server (docs/decisions/0033). The row is
  * born on the server, so its id is generated there; the app only reads it. XP, attributes and the link to an HTS
  * workout are derived, never stored.

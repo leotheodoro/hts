@@ -182,6 +182,19 @@ public final class AppDatabase: Sendable {
             }
             try db.execute(sql: "CREATE INDEX habit_check_habit_id_local_date_idx ON habit_check(habit_id, local_date)")
         }
+        // Mirrors apps/api/drizzle/0017: hand-logged jiu-jitsu classes (#230).
+        migrator.registerMigration("v18_jiu_jitsu") { db in
+            try db.create(table: "jiu_jitsu_training") { t in
+                owned(t)
+                t.column("local_date", .text).notNull()
+                t.column("duration_minutes", .integer).notNull()
+                timestamps(t)
+            }
+            try db.execute(
+                sql:
+                    "CREATE INDEX jiu_jitsu_training_athlete_id_local_date_idx ON jiu_jitsu_training(athlete_id, local_date)"
+            )
+        }
         return migrator
     }
 

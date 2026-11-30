@@ -11,6 +11,7 @@ import {
   habit,
   habitCheck,
   importedActivity,
+  jiuJitsuTraining,
   loggedSet,
   prescribedExercise,
   season,
@@ -39,6 +40,7 @@ afterAll(async () => {
   await removeAccounts(db, athletes);
   if (athletes.length > 0) {
     for (const table of [
+      jiuJitsuTraining,
       habitCheck,
       habit,
       arcPause,
@@ -293,6 +295,39 @@ describe("sync", () => {
     const theirs = await pullSince(other.token, other.athleteId);
     expect(theirs.changes.habit ?? []).toEqual([]);
     expect(theirs.changes.habit_check ?? []).toEqual([]);
+  });
+
+  it("syncs jiu-jitsu trainings to the same athlete only", async () => {
+    const leo = await signedIn();
+    const other = await signedIn();
+    const t = Date.now();
+    const id = uuidv7();
+    const changes = {
+      jiu_jitsu_training: [
+        {
+          id,
+          athlete_id: leo.athleteId,
+          local_date: "2026-11-30",
+          duration_minutes: 90,
+          created_at: iso(t),
+          updated_at: iso(t),
+          deleted_at: null,
+        },
+      ],
+    };
+    expect((await pushChanges(leo.token, changes)).status).toBe(200);
+
+    const mine = await pullSince(leo.token, leo.athleteId);
+    expect(
+      (mine.changes.jiu_jitsu_training ?? []).map((row) => [
+        row.id,
+        row.local_date,
+        row.duration_minutes,
+      ]),
+    ).toEqual([[id, "2026-11-30", 90]]);
+
+    const theirs = await pullSince(other.token, other.athleteId);
+    expect(theirs.changes.jiu_jitsu_training ?? []).toEqual([]);
   });
 
   it("keeps the newer row: last write wins by updated_at", async () => {
