@@ -39,10 +39,20 @@ public struct ProgressionRules: Sendable, Decodable {
         public let maxActive: Int
     }
 
+    /// Manual jiu-jitsu logs: athlete, GÁS and TÉC XP per complete block of `blockMinutes`, up to `maxMinutes`.
+    public struct JiuJitsu: Sendable, Decodable {
+        public let blockMinutes: Int
+        public let maxMinutes: Int
+        public let athleteXp: Int
+        public let conditioningXp: Int
+        public let techniqueXp: Int
+    }
+
     public let xp: XP
     public let level: Level
     public let activity: Activity
     public let habit: Habit
+    public let jiuJitsu: JiuJitsu
     public let ranks: [Rank]
 
     /// The bundled rules. A missing or invalid file is a build error, so this traps.

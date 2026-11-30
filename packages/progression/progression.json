@@ -79,6 +79,14 @@
     "multiplier": 2,
     "maxActive": 5
   },
+  "jiuJitsu": {
+    "note": "Treino de jiu-jitsu registrado à mão (spec 2026-11-30): cada bloco de 30 minutos completos dá XP do atleta, GÁS e TÉC; o registro vale até 180 minutos.",
+    "blockMinutes": 30,
+    "maxMinutes": 180,
+    "athleteXp": 150,
+    "conditioningXp": 120,
+    "techniqueXp": 75
+  },
   "ranks": [
     {
       "id": "E",

@@ -57,7 +57,7 @@ public struct ProgressService: Sendable {
                 sessions,
                 progression.history(
                     try sessions.map { try Self.historySession($0, db) },
-                    activities: activities.map(Self.historyActivity), habitXP: habitXP)
+                    activities: activities.map(Self.historyActivity), extraXP: habitXP)
             )
         }
     }
@@ -134,9 +134,9 @@ public struct ProgressService: Sendable {
                 .filter { $0.localDate.startOfDay() < session.startedAt }
                 .reduce(0) { $0 + $1.athleteXP }
             let after = progression.history(
-                Array(sets[...index]), activities: earlier.map(Self.historyActivity), habitXP: habitXP)
+                Array(sets[...index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP)
             let before = progression.history(
-                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), habitXP: habitXP)
+                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP)
             let progress = after.sessions[index]
             let names = Dictionary(
                 session.planSnapshot.blocks.flatMap(\.exercises).map { ($0.exerciseId.sql, $0.name) },

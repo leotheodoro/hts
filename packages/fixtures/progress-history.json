@@ -168,7 +168,7 @@
       }
     },
     {
-      "name": "fight rounds count as sets and add kg × rounds to the volume, without records",
+      "name": "fight rounds count as sets and add kg \u00d7 rounds to the volume, without records",
       "input": {
         "sessions": [
           {
@@ -272,7 +272,7 @@
             ]
           }
         ],
-        "habitXp": 200
+        "extraXp": 200
       },
       "expected": {
         "sessions": [
@@ -285,6 +285,39 @@
         ],
         "totalXp": 251,
         "level": 2,
+        "rank": "E"
+      }
+    },
+    {
+      "name": "jiu-jitsu XP adds to the total",
+      "input": {
+        "sessions": [
+          {
+            "sets": [
+              {
+                "exerciseId": "a",
+                "unit": "reps",
+                "completed": true,
+                "weightKg": "50",
+                "reps": 10
+              }
+            ]
+          }
+        ],
+        "habitXp": 200,
+        "extraXp": 300
+      },
+      "expected": {
+        "sessions": [
+          {
+            "completedSets": 1,
+            "volumeKg": "500",
+            "records": [],
+            "xp": 51
+          }
+        ],
+        "totalXp": 351,
+        "level": 3,
         "rank": "E"
       }
     }

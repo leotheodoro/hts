@@ -32,6 +32,13 @@ export interface ProgressionRules {
     multiplier: number;
     maxActive: number;
   };
+  jiuJitsu: {
+    blockMinutes: number;
+    maxMinutes: number;
+    athleteXp: number;
+    conditioningXp: number;
+    techniqueXp: number;
+  };
   ranks: Rank[];
 }
 
@@ -147,7 +154,7 @@ export function progressHistory(
   sessions: HistorySession[],
   activities: HistoryActivity[] = [],
   r: ProgressionRules = rules,
-  habitXp = 0,
+  extraXp = 0,
 ): ProgressHistory {
   const best = new Map<string, bigint>();
   const result: SessionProgress[] = [];
@@ -186,7 +193,7 @@ export function progressHistory(
   for (const activity of activities) {
     if (!activity.linked) totalXp += activityXp(activity, r).xp;
   }
-  totalXp += habitXp;
+  totalXp += extraXp;
   const level = levelForXp(totalXp, r);
   return { sessions: result, totalXp, level, rank: rankForLevel(level, r).id };
 }
@@ -532,4 +539,24 @@ export function habitStreak(dates: string[], today: string): HabitStreak {
   const current =
     last && lastDate !== undefined && dayNumber(today) - dayNumber(lastDate) <= 1 ? last.length : 0;
   return { current, best };
+}
+
+/** What a manual jiu-jitsu log gives: athlete XP, GÁS (`conditioning`) and TÉC (`technique`, outside `Attribute`). */
+export interface JiuJitsuXp {
+  xp: number;
+  conditioningXp: number;
+  techniqueXp: number;
+}
+
+/**
+ * XP of a jiu-jitsu log (docs/decisions/0040). Only complete blocks of `blockMinutes` count, up to `maxMinutes`.
+ */
+export function jiuJitsuXp(minutes: number, r: ProgressionRules = rules): JiuJitsuXp {
+  const j = r.jiuJitsu;
+  const blocks = Math.floor(Math.min(Math.max(minutes, 0), j.maxMinutes) / j.blockMinutes);
+  return {
+    xp: blocks * j.athleteXp,
+    conditioningXp: blocks * j.conditioningXp,
+    techniqueXp: blocks * j.techniqueXp,
+  };
 }

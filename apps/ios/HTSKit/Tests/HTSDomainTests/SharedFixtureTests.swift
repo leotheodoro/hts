@@ -69,7 +69,7 @@ struct RankOutput: Decodable, Sendable { let id: String, name: String }
         let names = Set(urls.map { $0.deletingPathExtension().lastPathComponent })
         #expect(
             names == [
-                "activity-link", "activity-xp", "attribute-levels", "habit-streak", "habit-xp", "level-for-xp",
+                "activity-link", "activity-xp", "attribute-levels", "habit-streak", "habit-xp", "jiu-jitsu-xp", "level-for-xp",
                 "normalize-exercise-name", "progress-history", "rank-for-level",
                 "streak", "target-notation",
                 "titles", "xp-for-session",
@@ -88,7 +88,7 @@ struct NotationOutput: Decodable, Sendable, Equatable {
 struct HistoryInput: Decodable, Sendable {
     let sessions: [HistorySession]
     let activities: [HistoryActivity]?
-    let habitXp: Int?
+    let extraXp: Int?
 }
 
 struct HistoryOutput: Decodable, Sendable {
@@ -108,7 +108,7 @@ struct HistoryOutput: Decodable, Sendable {
     @Test(arguments: Fixture<HistoryInput, HistoryOutput>.load("progress-history"))
     func progressHistory(_ c: Fixture<HistoryInput, HistoryOutput>.Case) {
         let history = Progression().history(
-            c.input.sessions, activities: c.input.activities ?? [], habitXP: c.input.habitXp ?? 0)
+            c.input.sessions, activities: c.input.activities ?? [], extraXP: c.input.extraXp ?? 0)
         #expect(history.totalXp == c.expected.totalXp)
         #expect(history.level == c.expected.level)
         #expect(history.rank.id.rawValue == c.expected.rank)
@@ -225,5 +225,14 @@ struct HabitStreakCase: Decodable, Sendable {
     @Test(arguments: Fixture<HabitStreakCase, HabitStreak>.load("habit-streak"))
     func habitStreak(_ c: Fixture<HabitStreakCase, HabitStreak>.Case) {
         #expect(Progression().habitStreak(c.input.dates, today: c.input.today) == c.expected)
+    }
+}
+
+struct JiuJitsuXPCase: Decodable, Sendable { let minutes: Int }
+
+@Suite struct JiuJitsuFixtureTests {
+    @Test(arguments: Fixture<JiuJitsuXPCase, JiuJitsuXP>.load("jiu-jitsu-xp"))
+    func jiuJitsuXP(_ c: Fixture<JiuJitsuXPCase, JiuJitsuXP>.Case) {
+        #expect(Progression().jiuJitsuXP(minutes: c.input.minutes) == c.expected)
     }
 }

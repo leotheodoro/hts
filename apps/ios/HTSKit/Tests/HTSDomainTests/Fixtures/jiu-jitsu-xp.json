@@ -1,0 +1,93 @@
+{
+  "function": "jiuJitsuXp",
+  "cases": [
+    {
+      "name": "30 minutes",
+      "input": {
+        "minutes": 30
+      },
+      "expected": {
+        "xp": 150,
+        "conditioningXp": 120,
+        "techniqueXp": 75
+      }
+    },
+    {
+      "name": "60 minutes",
+      "input": {
+        "minutes": 60
+      },
+      "expected": {
+        "xp": 300,
+        "conditioningXp": 240,
+        "techniqueXp": 150
+      }
+    },
+    {
+      "name": "90 minutes",
+      "input": {
+        "minutes": 90
+      },
+      "expected": {
+        "xp": 450,
+        "conditioningXp": 360,
+        "techniqueXp": 225
+      }
+    },
+    {
+      "name": "180 minutes",
+      "input": {
+        "minutes": 180
+      },
+      "expected": {
+        "xp": 900,
+        "conditioningXp": 720,
+        "techniqueXp": 450
+      }
+    },
+    {
+      "name": "incomplete block does not count",
+      "input": {
+        "minutes": 45
+      },
+      "expected": {
+        "xp": 150,
+        "conditioningXp": 120,
+        "techniqueXp": 75
+      }
+    },
+    {
+      "name": "capped at the limit",
+      "input": {
+        "minutes": 240
+      },
+      "expected": {
+        "xp": 900,
+        "conditioningXp": 720,
+        "techniqueXp": 450
+      }
+    },
+    {
+      "name": "zero minutes",
+      "input": {
+        "minutes": 0
+      },
+      "expected": {
+        "xp": 0,
+        "conditioningXp": 0,
+        "techniqueXp": 0
+      }
+    },
+    {
+      "name": "negative minutes",
+      "input": {
+        "minutes": -30
+      },
+      "expected": {
+        "xp": 0,
+        "conditioningXp": 0,
+        "techniqueXp": 0
+      }
+    }
+  ]
+}
