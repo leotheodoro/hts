@@ -232,7 +232,7 @@ struct RankUpView: View {
         VStack(spacing: HTSSpacing.space6) {
             Spacer()
             if let prestige {
-                Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey).accessibilityHidden(true)
                 PrestigeStars(count: prestige, style: .pieceTitle)
             } else {
                 Text("NOVA PATENTE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)

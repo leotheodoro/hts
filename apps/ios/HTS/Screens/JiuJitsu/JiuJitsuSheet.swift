@@ -84,7 +84,7 @@ struct JiuJitsuSheet: View {
             // A completed lap (ADR 0041): "PRESTÍGIO" with the new stars, back to Recruta.
             if let prestige = levelUp.prestige {
                 HStack(spacing: HTSSpacing.space3) {
-                    Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey).accessibilityHidden(true)
                     PrestigeStars(count: prestige, style: .uiSection)
                 }
             }
