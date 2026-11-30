@@ -89,7 +89,9 @@ public struct ProgressHistory: Hashable, Sendable {
 extension Progression {
     /// Derived progress of completed sessions in chronological order (docs/decisions/0010, 0019, 0027). Must
     /// match `progressHistory` in packages/progression; both run packages/fixtures/progress-history.json.
-    public func history(_ sessions: [HistorySession], activities: [HistoryActivity] = []) -> ProgressHistory {
+    public func history(
+        _ sessions: [HistorySession], activities: [HistoryActivity] = [], habitXP: Int = 0
+    ) -> ProgressHistory {
         var best: [String: Decimal] = [:]
         var results: [SessionProgress] = []
         var total = 0
@@ -131,6 +133,7 @@ extension Progression {
         for activity in activities where !activity.linked {
             total += activityXP(activityType: activity.activityType, durationSeconds: activity.durationSeconds).xp
         }
+        total += habitXP
         let level = level(forXP: total)
         return ProgressHistory(sessions: results, totalXp: total, level: level, rank: rank(forLevel: level))
     }

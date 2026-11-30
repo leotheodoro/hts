@@ -45,6 +45,111 @@
     },
     "URL da API não configurada" : {
 
+    },
+    "HÁBITOS DE HOJE" : {
+
+    },
+    "Hábitos" : {
+
+    },
+    "ATIVOS" : {
+
+    },
+    "Adicionar hábito" : {
+
+    },
+    "Use de 1 a 40 caracteres." : {
+
+    },
+    "Não foi possível salvar o hábito." : {
+
+    },
+    "Novo hábito" : {
+
+    },
+    "Editar nome" : {
+
+    },
+    "NOME" : {
+
+    },
+    "Beber 4 L de água" : {
+
+    },
+    "Excluir hábito" : {
+
+    },
+    "Excluir este hábito?" : {
+
+    },
+    "O histórico e o XP já ganho continuam." : {
+
+    },
+    "SEQUÊNCIA" : {
+
+    },
+    "MULTIPLICADOR" : {
+
+    },
+    "PRÓXIMO XP" : {
+
+    },
+    "ÚLTIMOS 30 DIAS" : {
+
+    },
+    "Hoje" : {
+
+    },
+    "Ontem" : {
+
+    },
+    "marcado" : {
+
+    },
+    "não marcado" : {
+
+    },
+    "Feito hoje" : {
+
+    },
+    "Não feito hoje" : {
+
+    },
+    "Disciplina" : {
+
+    },
+    "1 dia" : {
+
+    },
+    "%lld dias" : {
+
+    },
+    "em 1 dia" : {
+
+    },
+    "em %lld dias" : {
+
+    },
+    "×2 desde o dia %lld" : {
+
+    },
+    "a partir do dia %lld" : {
+
+    },
+    "%@ · melhor %lld" : {
+
+    },
+    "Limite de %lld hábitos." : {
+
+    },
+    "Cancelar" : {
+
+    },
+    "Salvar" : {
+
+    },
+    "multiplicador 2" : {
+
     }
   },
   "version" : "1.0"

@@ -6,6 +6,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model: HomeModel?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ScreenScaffold(title: "Home") {
@@ -14,10 +15,12 @@ struct HomeScreen: View {
                 if let battle = model.battle, battle.daysUntil(.today) >= 0 { battleCard(battle) }
                 workoutCard(model)
                 weekCard(model)
+                if !model.habits.isEmpty { habitsCard(model) }
             }
         }
         .task(
-            id: "\(app.athlete?.id.uuidString ?? "")-\(app.activeSession?.id.uuidString ?? "none")-\(app.dataVersion)"
+            id:
+                "\(app.athlete?.id.uuidString ?? "")-\(app.activeSession?.id.uuidString ?? "none")-\(app.dataVersion)-\(scenePhase == .active)"
         ) {
             guard let database = app.database, let athlete = app.athlete else { return }
             let model = self.model ?? HomeModel(database: database, athleteId: athlete.id)
@@ -179,5 +182,67 @@ struct HomeScreen: View {
                 }
             }
         }
+    }
+
+    private func habitsCard(_ model: HomeModel) -> some View {
+        let done = model.habits.filter(\.doneToday).count
+        return NotchCard {
+            VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                HStack {
+                    Text("HÁBITOS DE HOJE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Spacer()
+                    Text(verbatim: "\(done)/\(model.habits.count)").htsTextStyle(.data).monospacedDigit()
+                }
+                .padding(.bottom, HTSSpacing.space2)
+                ForEach(model.habits) { summary in
+                    Button {
+                        Task {
+                            if await model.toggle(summary.id) { app.noteLocalChange() }
+                        }
+                    } label: {
+                        habitRow(summary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: summary.habit.name))
+                    .accessibilityValue(habitAccessibilityValue(summary))
+                    .accessibilityAddTraits(.isButton)
+                }
+                if model.habitError {
+                    Text("Não foi possível salvar o hábito.").htsTextStyle(.caption)
+                        .foregroundStyle(Color.hts.redText)
+                }
+            }
+        }
+    }
+
+    private func habitAccessibilityValue(_ summary: HabitSummary) -> Text {
+        let state = summary.doneToday ? String(localized: "Feito hoje") : String(localized: "Não feito hoje")
+        let count = summary.streak.current
+        let days = count == 1 ? String(localized: "1 dia") : String(localized: "\(count) dias")
+        var parts = [state, days]
+        if summary.multiplied { parts.append(String(localized: "multiplicador 2")) }
+        return Text(verbatim: parts.joined(separator: ", "))
+    }
+
+    private func habitRow(_ summary: HabitSummary) -> some View {
+        HStack(spacing: HTSSpacing.space3) {
+            HabitCheckbox(done: summary.doneToday)
+            Text(verbatim: summary.habit.name).htsTextStyle(.body)
+                .strikethrough(summary.doneToday)
+                .foregroundStyle(summary.doneToday ? Color.hts.grey : Color.hts.bone)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: HTSSpacing.space1) {
+                Text(
+                    summary.streak.current == 1
+                        ? LocalizedStringKey("1 dia") : LocalizedStringKey("\(summary.streak.current) dias")
+                )
+                .htsTextStyle(.dataSm).monospacedDigit()
+                if summary.multiplied { Text(verbatim: "×2").htsTextStyle(.dataSm) }
+            }
+            .foregroundStyle(Color.hts.greyApp)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }

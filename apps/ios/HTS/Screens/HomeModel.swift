@@ -22,6 +22,8 @@ final class HomeModel {
     private(set) var pausedArc: Arc?
     private(set) var streak: Streak?
     private(set) var battle: Battle?
+    /// Active habits in creation order, with today's mark.
+    private(set) var habits: [HabitSummary] = []
     var weekDone: Int { streak?.thisWeek.done ?? 0 }
     private(set) var weekGoal = 0
 
@@ -31,6 +33,30 @@ final class HomeModel {
     init(database: AppDatabase, athleteId: UUID) {
         self.database = database
         self.athleteId = athleteId
+    }
+
+    private func loadHabits(today: LocalDate) async {
+        habits = (try? await HabitRepository(database).active(athleteId: athleteId, today: today)) ?? []
+    }
+
+    /// The last mark or unmark failed to save (the card shows an error line).
+    private(set) var habitError = false
+
+    /// Marks or unmarks today for a habit and reloads the list. Returns whether the change was saved.
+    @discardableResult
+    func toggle(_ habitId: UUID, today: LocalDate = .today) async -> Bool {
+        habitError = false
+        let repository = HabitRepository(database)
+        do {
+            let current = try await repository.active(athleteId: athleteId, today: today)
+            guard let habit = current.first(where: { $0.id == habitId }) else { return false }
+            try await repository.setDone(habitId: habitId, on: today, done: !habit.doneToday, today: today)
+        } catch {
+            habitError = true
+            return false
+        }
+        await loadHabits(today: today)
+        return true
     }
 
     var levelProgress: Progression.LevelProgress? {
@@ -44,6 +70,7 @@ final class HomeModel {
         history = try? await ProgressService(database).history(athleteId: athleteId).history
         streak = try? await ProgressService(database).streak(athleteId: athleteId, today: today)
         battle = try? await BattleRepository(database).current(athleteId: athleteId, today: today)
+        await loadHabits(today: today)
         let plans = PlanRepository(database)
         guard let arc = try? await plans.currentArc(athleteId: athleteId),
             let plan = try? await plans.plan(arcId: arc.id)

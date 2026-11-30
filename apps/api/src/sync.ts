@@ -8,6 +8,8 @@ import {
   battle,
   block,
   exercise,
+  habit,
+  habitCheck,
   importedActivity,
   loggedRound,
   loggedSet,
@@ -36,6 +38,8 @@ const TABLES = [
   loggedSet,
   loggedRound,
   battle,
+  habit,
+  habitCheck,
 ] as const;
 
 type SyncTable = (typeof TABLES)[number];

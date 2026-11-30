@@ -1,0 +1,85 @@
+{
+  "function": "habitStreak",
+  "cases": [
+    {
+      "name": "marked today",
+      "input": {
+        "dates": ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"],
+        "today": "2026-11-05"
+      },
+      "expected": {
+        "current": 5,
+        "best": 5
+      }
+    },
+    {
+      "name": "today not yet marked keeps yesterday's run",
+      "input": {
+        "dates": ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"],
+        "today": "2026-11-06"
+      },
+      "expected": {
+        "current": 5,
+        "best": 5
+      }
+    },
+    {
+      "name": "yesterday and today missing",
+      "input": {
+        "dates": ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"],
+        "today": "2026-11-07"
+      },
+      "expected": {
+        "current": 0,
+        "best": 5
+      }
+    },
+    {
+      "name": "best survives a break",
+      "input": {
+        "dates": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14"
+        ],
+        "today": "2026-11-14"
+      },
+      "expected": {
+        "current": 3,
+        "best": 10
+      }
+    },
+    {
+      "name": "duplicate dates count once",
+      "input": {
+        "dates": ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-02", "2026-11-03"],
+        "today": "2026-11-03"
+      },
+      "expected": {
+        "current": 3,
+        "best": 3
+      }
+    },
+    {
+      "name": "no dates",
+      "input": {
+        "dates": [],
+        "today": "2026-11-03"
+      },
+      "expected": {
+        "current": 0,
+        "best": 0
+      }
+    }
+  ]
+}

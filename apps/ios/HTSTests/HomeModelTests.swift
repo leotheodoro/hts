@@ -90,4 +90,54 @@ import Testing
         await model.load(today: LocalDate("2026-11-04")!)
         #expect(model.next?.arc.name == "Recrutamento")
     }
+
+    @Test func withoutHabitsThereAreNone() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        await model.load(today: LocalDate("2026-11-04")!)
+        #expect(model.habits.isEmpty)
+    }
+
+    @Test func togglingAHabitMarksTodayAndReloads() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let habit = try await HabitRepository(database).create(athleteId: athlete.id, name: "Beber água")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        let today = LocalDate("2026-11-04")!
+        await model.load(today: today)
+        #expect(model.habits.map(\.doneToday) == [false])
+
+        await model.toggle(habit.id, today: today)
+        #expect(model.habits.map(\.doneToday) == [true])
+        #expect(model.habits.first?.streak.current == 1)
+
+        await model.toggle(habit.id, today: today)
+        #expect(model.habits.map(\.doneToday) == [false])
+    }
+
+    @Test func theNextDayStartsUndone() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let habit = try await HabitRepository(database).create(athleteId: athlete.id, name: "Creatina")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        let today = LocalDate("2026-11-04")!
+        await model.toggle(habit.id, today: today)
+        #expect(model.habits.first?.doneToday == true)
+        await model.load(today: today.adding(days: 1))
+        #expect(model.habits.first?.doneToday == false)
+    }
+
+    @Test func aDeletedHabitIsNotShown() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let repository = HabitRepository(database)
+        let habit = try await repository.create(athleteId: athlete.id, name: "Dormir 8 h")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        await model.load(today: LocalDate("2026-11-04")!)
+        #expect(model.habits.count == 1)
+        try await repository.delete(habit.id)
+        await model.load(today: LocalDate("2026-11-04")!)
+        #expect(model.habits.isEmpty)
+    }
 }

@@ -398,6 +398,31 @@ export const battle = pgTable(
   (t) => [index("battle_athlete_date_idx").on(t.athleteId, t.date)],
 );
 
+/** A daily habit the athlete ticks off (docs/superpowers/specs/2026-11-29-habits-design.md). */
+export const habit = pgTable("habit", {
+  ...owned(),
+  name: text("name").notNull(),
+  ...timestamps,
+});
+
+/**
+ * One tick of a habit on a local calendar day. Not unique per (habit, day): two devices may tick the same day
+ * offline, and the rules count a day once.
+ */
+export const habitCheck = pgTable(
+  "habit_check",
+  {
+    ...owned(),
+    habitId: uuid("habit_id")
+      .notNull()
+      .references(() => habit.id),
+    /** Local calendar date of the tick. */
+    localDate: date("local_date").notNull(),
+    ...timestamps,
+  },
+  (t) => [index("habit_check_habit_id_local_date_idx").on(t.habitId, t.localDate)],
+);
+
 /**
  * An activity recorded on another platform (Garmin) and pushed to the server (docs/decisions/0033). The row is
  * born on the server, so its id is generated there; the app only reads it. XP, attributes and the link to an HTS

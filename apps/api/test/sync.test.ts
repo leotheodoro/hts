@@ -8,6 +8,8 @@ import {
   athlete,
   block,
   exercise,
+  habit,
+  habitCheck,
   importedActivity,
   loggedSet,
   prescribedExercise,
@@ -37,6 +39,8 @@ afterAll(async () => {
   await removeAccounts(db, athletes);
   if (athletes.length > 0) {
     for (const table of [
+      habitCheck,
+      habit,
       arcPause,
       importedActivity,
       loggedSet,
@@ -255,6 +259,40 @@ describe("sync", () => {
       [first.id, "2026-11-16", null],
       [second.id, "2026-11-17", null],
     ]);
+  });
+
+  it("syncs habits and their checks to the same athlete only", async () => {
+    const leo = await signedIn();
+    const other = await signedIn();
+    const t = Date.now();
+    const habitId = uuidv7();
+    const checkId = uuidv7();
+    const base = { created_at: iso(t), updated_at: iso(t), deleted_at: null };
+    const changes = {
+      habit: [{ id: habitId, athlete_id: leo.athleteId, name: "Beber água", ...base }],
+      habit_check: [
+        {
+          id: checkId,
+          athlete_id: leo.athleteId,
+          habit_id: habitId,
+          local_date: "2026-11-29",
+          ...base,
+        },
+      ],
+    };
+    expect((await pushChanges(leo.token, changes)).status).toBe(200);
+
+    const mine = await pullSince(leo.token, leo.athleteId);
+    expect((mine.changes.habit ?? []).map((row) => [row.id, row.name])).toEqual([
+      [habitId, "Beber água"],
+    ]);
+    expect(
+      (mine.changes.habit_check ?? []).map((row) => [row.id, row.habit_id, row.local_date]),
+    ).toEqual([[checkId, habitId, "2026-11-29"]]);
+
+    const theirs = await pullSince(other.token, other.athleteId);
+    expect(theirs.changes.habit ?? []).toEqual([]);
+    expect(theirs.changes.habit_check ?? []).toEqual([]);
   });
 
   it("keeps the newer row: last write wins by updated_at", async () => {

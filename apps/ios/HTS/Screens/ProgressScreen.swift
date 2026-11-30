@@ -104,23 +104,34 @@ struct ProgressScreen: View {
         NotchCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                 ForEach(model.attributes) { row in
-                    HStack(spacing: HTSSpacing.space3) {
-                        Text(verbatim: row.attribute.abbreviation).htsTextStyle(.label)
-                            .frame(width: 40, alignment: .leading)
-                        ProgressBar(value: row.fraction)
-                        Text(verbatim: "\(row.level)").htsTextStyle(.dataSm).monospacedDigit()
-                            .frame(width: 28, alignment: .trailing)
-                        Text(verbatim: row.change > 0 ? "+\(row.change)" : "=").htsTextStyle(.dataSm)
-                            .monospacedDigit()
-                            .foregroundStyle(row.change > 0 ? Color.hts.bone : Color.hts.greyApp)
-                            .frame(width: 32, alignment: .trailing)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(row.attribute.label))
-                    .accessibilityValue(Text("Nível \(row.level), \(row.change) a mais em 30 dias"))
+                    attributeLine(
+                        abbreviation: row.attribute.abbreviation, label: row.attribute.label, level: row.level,
+                        change: row.change, fraction: row.fraction)
                 }
+                attributeLine(
+                    abbreviation: "DIS", label: "Disciplina", level: model.discipline.level,
+                    change: model.discipline.change, fraction: model.discipline.fraction)
             }
         }
+    }
+
+    private func attributeLine(
+        abbreviation: String, label: LocalizedStringKey, level: Int, change: Int, fraction: Double
+    ) -> some View {
+        HStack(spacing: HTSSpacing.space3) {
+            Text(verbatim: abbreviation).htsTextStyle(.label)
+                .frame(width: 40, alignment: .leading)
+            ProgressBar(value: fraction)
+            Text(verbatim: "\(level)").htsTextStyle(.dataSm).monospacedDigit()
+                .frame(width: 28, alignment: .trailing)
+            Text(verbatim: change > 0 ? "+\(change)" : "=").htsTextStyle(.dataSm)
+                .monospacedDigit()
+                .foregroundStyle(change > 0 ? Color.hts.bone : Color.hts.greyApp)
+                .frame(width: 32, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text("Nível \(level), \(change) a mais em 30 dias"))
     }
 
     private func radarCard(_ model: ProgressModel) -> some View {

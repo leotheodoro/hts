@@ -52,6 +52,11 @@ public struct LocalDate: Hashable, Comparable, Sendable, Codable, CustomStringCo
     /// The first Monday after this date; a Monday gives the one a week later.
     public var nextMonday: LocalDate { weekStart.adding(days: 7) }
 
+    /// Midnight at the start of this day in `calendar` (the device calendar by default).
+    public func startOfDay(in calendar: Calendar = .current) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day))!
+    }
+
     /// Whole days from `self` to `other`.
     public func days(to other: LocalDate) -> Int {
         let from = Self.calendar.date(from: DateComponents(year: year, month: month, day: day))!

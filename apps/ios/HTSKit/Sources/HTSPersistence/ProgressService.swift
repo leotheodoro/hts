@@ -52,12 +52,28 @@ public struct ProgressService: Sendable {
         try await database.writer.read { db in
             let sessions = try Self.completedSessions(athleteId: athleteId, db)
             let activities = try entries(athleteId: athleteId, sessions: sessions, db)
+            let habitXP = try habitCycles(athleteId: athleteId, db).reduce(0) { $0 + $1.athleteXP }
             return (
                 sessions,
                 progression.history(
                     try sessions.map { try Self.historySession($0, db) },
-                    activities: activities.map(Self.historyActivity))
+                    activities: activities.map(Self.historyActivity), habitXP: habitXP)
             )
+        }
+    }
+
+    /// Closed habit cycles of every live check, including those of deleted habits (the XP keeps them).
+    private func habitCycles(athleteId: UUID, _ db: Database) throws -> [HabitCycle] {
+        progression.habitXP(try HabitRepository.checkDays(athleteId: athleteId, db)).cycles
+    }
+
+    /// Discipline (DIS): the XP of habit cycles whose day started before `asOf` (all of them when nil).
+    public func discipline(athleteId: UUID, asOf: Date? = nil) async throws -> AttributeLevel {
+        try await database.writer.read { db in
+            let cycles = try habitCycles(athleteId: athleteId, db)
+                .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
+            let xp = cycles.reduce(0) { $0 + $1.disciplineXP }
+            return AttributeLevel(xp: xp, level: progression.level(forXP: xp))
         }
     }
 
@@ -113,8 +129,14 @@ public struct ProgressService: Sendable {
             // Activities that started before this workout count in both pictures.
             let earlier = try entries(athleteId: session.athleteId, sessions: sessions, db)
                 .filter { $0.activity.startedAt < session.startedAt }
-            let after = progression.history(Array(sets[...index]), activities: earlier.map(Self.historyActivity))
-            let before = progression.history(Array(sets[..<index]), activities: earlier.map(Self.historyActivity))
+            // Habit cycles of earlier days count in both too, so the level they gave stays silent.
+            let habitXP = try habitCycles(athleteId: session.athleteId, db)
+                .filter { $0.localDate.startOfDay() < session.startedAt }
+                .reduce(0) { $0 + $1.athleteXP }
+            let after = progression.history(
+                Array(sets[...index]), activities: earlier.map(Self.historyActivity), habitXP: habitXP)
+            let before = progression.history(
+                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), habitXP: habitXP)
             let progress = after.sessions[index]
             let names = Dictionary(
                 session.planSnapshot.blocks.flatMap(\.exercises).map { ($0.exerciseId.sql, $0.name) },
