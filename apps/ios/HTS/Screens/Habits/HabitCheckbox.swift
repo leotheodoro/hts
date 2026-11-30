@@ -12,7 +12,7 @@ struct HabitCheckbox: View {
             .overlay(Rectangle().strokeBorder(done ? Color.hts.bone : Color.hts.lineStrong, lineWidth: HTSStroke.hair))
             .overlay {
                 if done {
-                    Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Color.hts.black)
+                    Image(systemName: "checkmark").htsTextStyle(.dataSm).foregroundStyle(Color.hts.black)
                 }
             }
             .frame(width: HTSSpacing.space5, height: HTSSpacing.space5)

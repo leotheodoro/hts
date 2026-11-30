@@ -39,13 +39,24 @@ final class HomeModel {
         habits = (try? await HabitRepository(database).active(athleteId: athleteId, today: today)) ?? []
     }
 
-    /// Marks or unmarks today for a habit and reloads the list.
-    func toggle(_ habitId: UUID, today: LocalDate = .today) async {
+    /// The last mark or unmark failed to save (the card shows an error line).
+    private(set) var habitError = false
+
+    /// Marks or unmarks today for a habit and reloads the list. Returns whether the change was saved.
+    @discardableResult
+    func toggle(_ habitId: UUID, today: LocalDate = .today) async -> Bool {
+        habitError = false
         let repository = HabitRepository(database)
-        let current = (try? await repository.active(athleteId: athleteId, today: today)) ?? []
-        guard let habit = current.first(where: { $0.id == habitId }) else { return }
-        try? await repository.setDone(habitId: habitId, on: today, done: !habit.doneToday, today: today)
+        do {
+            let current = try await repository.active(athleteId: athleteId, today: today)
+            guard let habit = current.first(where: { $0.id == habitId }) else { return false }
+            try await repository.setDone(habitId: habitId, on: today, done: !habit.doneToday, today: today)
+        } catch {
+            habitError = true
+            return false
+        }
         await loadHabits(today: today)
+        return true
     }
 
     var levelProgress: Progression.LevelProgress? {

@@ -6,6 +6,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model: HomeModel?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ScreenScaffold(title: "Home") {
@@ -18,7 +19,8 @@ struct HomeScreen: View {
             }
         }
         .task(
-            id: "\(app.athlete?.id.uuidString ?? "")-\(app.activeSession?.id.uuidString ?? "none")-\(app.dataVersion)"
+            id:
+                "\(app.athlete?.id.uuidString ?? "")-\(app.activeSession?.id.uuidString ?? "none")-\(app.dataVersion)-\(scenePhase == .active)"
         ) {
             guard let database = app.database, let athlete = app.athlete else { return }
             let model = self.model ?? HomeModel(database: database, athleteId: athlete.id)
@@ -195,8 +197,7 @@ struct HomeScreen: View {
                 ForEach(model.habits) { summary in
                     Button {
                         Task {
-                            await model.toggle(summary.id)
-                            app.noteLocalChange()
+                            if await model.toggle(summary.id) { app.noteLocalChange() }
                         }
                     } label: {
                         habitRow(summary)
@@ -206,6 +207,10 @@ struct HomeScreen: View {
                     .accessibilityLabel(Text(verbatim: summary.habit.name))
                     .accessibilityValue(Text(summary.doneToday ? "Feito hoje" : "Não feito hoje"))
                     .accessibilityAddTraits(.isButton)
+                }
+                if model.habitError {
+                    Text("Não foi possível salvar o hábito.").htsTextStyle(.caption)
+                        .foregroundStyle(Color.hts.redText)
                 }
             }
         }
@@ -219,8 +224,11 @@ struct HomeScreen: View {
                 .foregroundStyle(summary.doneToday ? Color.hts.grey : Color.hts.bone)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: HTSSpacing.space1) {
-                Text(summary.streak.current == 1 ? "1 dia" : "\(summary.streak.current) dias")
-                    .htsTextStyle(.dataSm).monospacedDigit()
+                Text(
+                    summary.streak.current == 1
+                        ? LocalizedStringKey("1 dia") : LocalizedStringKey("\(summary.streak.current) dias")
+                )
+                .htsTextStyle(.dataSm).monospacedDigit()
                 if summary.multiplied { Text(verbatim: "×2").htsTextStyle(.dataSm) }
             }
             .foregroundStyle(Color.hts.greyApp)

@@ -138,6 +138,18 @@
     },
     "a partir do dia %lld" : {
 
+    },
+    "%@ · melhor %lld" : {
+
+    },
+    "Limite de %lld hábitos." : {
+
+    },
+    "Cancelar" : {
+
+    },
+    "Salvar" : {
+
     }
   },
   "version" : "1.0"

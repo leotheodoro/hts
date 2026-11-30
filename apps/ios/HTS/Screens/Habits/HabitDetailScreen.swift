@@ -13,6 +13,7 @@ struct HabitDetailScreen: View {
     @State private var days: Set<LocalDate> = []
     @State private var renaming = false
     @State private var confirmDelete = false
+    @State private var failed = false
 
     private static let gridDays = 30
     private static let columns = 10
@@ -23,6 +24,10 @@ struct HabitDetailScreen: View {
                 Text(verbatim: summary.habit.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
                 statsCard(summary)
                 gridCard()
+                if failed {
+                    Text("Não foi possível salvar o hábito.").htsTextStyle(.caption)
+                        .foregroundStyle(Color.hts.redText)
+                }
                 HTSButton("Editar nome", kind: .ghost) { renaming = true }
                 HTSButton("Excluir hábito", kind: .ghost) { confirmDelete = true }
                     .confirmationDialog("Excluir este hábito?", isPresented: $confirmDelete, titleVisibility: .visible)
@@ -45,13 +50,13 @@ struct HabitDetailScreen: View {
         return NotchCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                 statRow("SEQUÊNCIA") {
-                    Text(verbatim: "\(Self.dayCount(summary.streak.current)) · melhor \(summary.streak.best)")
+                    Text("\(Self.dayCount(summary.streak.current)) · melhor \(summary.streak.best)")
                 }
                 statRow("MULTIPLICADOR") {
                     Text(summary.multiplied ? "×2 desde o dia \(multiplierDay)" : "a partir do dia \(multiplierDay)")
                 }
                 statRow("PRÓXIMO XP") {
-                    Text(next == 1 ? "em 1 dia" : "em \(next) dias")
+                    Text(next == 1 ? LocalizedStringKey("em 1 dia") : LocalizedStringKey("em \(next) dias"))
                 }
             }
         }
@@ -92,7 +97,13 @@ struct HabitDetailScreen: View {
             Button {
                 Task { await set(day, done: !done, today: today) }
             } label: {
+                // Hit area of at least 44 pt: wider and taller than the square, with the same layout size.
                 square.overlay(Rectangle().strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair))
+                    .padding(.vertical, HTSSpacing.space2)
+                    .padding(day == today ? .trailing : .leading, HTSSpacing.space4)
+                    .contentShape(Rectangle())
+                    .padding(.vertical, -HTSSpacing.space2)
+                    .padding(day == today ? .trailing : .leading, -HTSSpacing.space4)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(day == today ? "Hoje" : "Ontem"))
@@ -105,22 +116,32 @@ struct HabitDetailScreen: View {
     private func load() async {
         guard let athlete = app.athlete, let database = app.database else { return }
         let repository = HabitRepository(database)
-        let all = (try? await repository.active(athleteId: athlete.id, today: .today)) ?? []
+        // A failed read is not "the habit is gone": only pop when the read worked and the habit is not live.
+        guard let all = try? await repository.active(athleteId: athlete.id, today: .today) else { return }
         summary = all.first { $0.id == habitId }
-        days = (try? await repository.days(habitId: habitId)) ?? []
+        days = (try? await repository.days(habitId: habitId)) ?? days
         if summary == nil { dismiss() }
     }
 
     private func set(_ day: LocalDate, done: Bool, today: LocalDate) async {
         guard let database = app.database else { return }
-        try? await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
-        app.noteLocalChange()
+        do {
+            try await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
+            failed = false
+            app.noteLocalChange()
+        } catch {
+            failed = true
+        }
     }
 
     private func delete() async {
         guard let database = app.database else { return }
-        try? await HabitRepository(database).delete(habitId)
-        app.noteLocalChange()
-        dismiss()
+        do {
+            try await HabitRepository(database).delete(habitId)
+            app.noteLocalChange()
+            dismiss()
+        } catch {
+            failed = true
+        }
     }
 }

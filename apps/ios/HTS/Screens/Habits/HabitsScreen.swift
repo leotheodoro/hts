@@ -31,7 +31,7 @@ struct HabitsScreen: View {
                                 Image(systemName: "chevron.right").fontWeight(.light)
                                     .foregroundStyle(Color.hts.grey)
                             }
-                            .frame(minHeight: 48)
+                            .frame(minHeight: 52)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -39,7 +39,7 @@ struct HabitsScreen: View {
                 }
             }
             if habits.count >= maxActive {
-                Text("Limite de 5 hábitos.").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text("Limite de \(maxActive) hábitos.").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
             } else {
                 HTSButton("Adicionar hábito", kind: .ghost) { adding = true }
             }
