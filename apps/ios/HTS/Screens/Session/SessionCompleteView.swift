@@ -3,8 +3,8 @@ import HTSDomain
 import HTSPersistence
 import SwiftUI
 
-/// "Treino concluído": XP earned, level bar, sets, volume, time, records and the next workout. A new rank gets its
-/// own screen first.
+/// "Treino concluído": XP earned, level bar, sets, volume, time, records and the next workout. A new rank or a
+/// prestige (ADR 0041) gets its own screen first.
 struct SessionCompleteView: View {
     let completion: ProgressService.Completion
     /// The arc that became current because this session closed the previous one.
@@ -21,12 +21,15 @@ struct SessionCompleteView: View {
         self.promotedArc = promotedArc
         self.nextWorkout = nextWorkout
         self.onClose = onClose
-        _showsRankUp = State(initialValue: completion.rankedUp)
+        _showsRankUp = State(initialValue: completion.rankedUp || completion.prestiged)
     }
 
     var body: some View {
         if showsRankUp {
-            RankUpView(rank: completion.after.rank, level: completion.after.level) { showsRankUp = false }
+            RankUpView(
+                rank: completion.after.rank, level: completion.after.level,
+                prestige: completion.prestiged ? completion.after.prestige : nil
+            ) { showsRankUp = false }
         } else {
             summary
         }
@@ -123,7 +126,10 @@ struct XPProgressCard: View {
     var body: some View {
         let progress = completion.progress
         let rules = Progression().rules.xp
-        let level = Progression().levelProgress(xp: Int(shownXp.rounded()))
+        let shown = Progression().athleteProgress(xp: Int(shownXp.rounded()))
+        let level = shown.progress
+        // A lap restarts the level, so a new level is a higher (prestige, level).
+        let newLevel = (shown.prestige, level.level) > (completion.before.prestige, completion.before.level)
         NotchCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                 Text(verbatim: "+\(progress.xp) XP").htsTextStyle(.uiDisplay)
@@ -137,10 +143,11 @@ struct XPProgressCard: View {
                     "+\(progress.xp - progress.completedSets * rules.setCompleted - rules.sessionCompleted - progress.records.count * rules.personalRecord)"
                 )
                 HStack {
-                    Text(level.level > completion.before.level ? "NOVO NÍVEL \(level.level)" : "NÍVEL \(level.level)")
+                    Text(newLevel ? "NOVO NÍVEL \(level.level)" : "NÍVEL \(level.level)")
                         .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
                     Spacer()
-                    Text(verbatim: "\(Int(shownXp.rounded())) / \(level.end) XP").htsTextStyle(.dataSm)
+                    Text(verbatim: "\(Int(shownXp.rounded()) % Progression().cycleXp) / \(level.end) XP")
+                        .htsTextStyle(.dataSm)
                         .monospacedDigit()
                 }
                 ProgressBar(value: level.fraction, highlighted: true)
@@ -212,19 +219,25 @@ struct XPProgressCard: View {
     }
 }
 
-/// Moment screen for a new rank (E Recruta → D Soldado…), different from a new level.
+/// Moment screen for a new rank (E Recruta → D Soldado…), different from a new level. A prestige (ADR 0041) shows
+/// "PRESTÍGIO" with the new stars and Recruta instead.
 struct RankUpView: View {
     let rank: Rank
     let level: Int
+    /// The new prestige, when the session completed a lap.
+    var prestige: Int?
     let onContinue: () -> Void
 
     var body: some View {
         VStack(spacing: HTSSpacing.space6) {
             Spacer()
-            Text("NOVA PATENTE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-            Text(verbatim: rank.id.rawValue).htsTextStyle(.pieceTitle)
-                .font(.custom(HTSFontFamily.display.postScriptName(weight: 900), size: HTSTextStyle.brandStack.size))
-                .foregroundStyle(Color.hts.bone)
+            if let prestige {
+                Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey).accessibilityHidden(true)
+                PrestigeStars(count: prestige, style: .pieceTitle)
+            } else {
+                Text("NOVA PATENTE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                RankMark(rank: rank)
+            }
             Text(verbatim: rank.name.uppercased()).htsTextStyle(.pieceSub).foregroundStyle(Color.hts.khaki)
             Text("Nível \(level)").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
             Spacer()
@@ -233,5 +246,24 @@ struct RankUpView: View {
         .padding(HTSSpacing.space5)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.hts.black)
+    }
+}
+
+/// The big rank mark of the moment screen: the letters, or the `rank-hero` skull for Herói de Guerra.
+private struct RankMark: View {
+    let rank: Rank
+
+    var body: some View {
+        let size = HTSTextStyle.brandStack.size
+        if rank.id == .hero {
+            Image("rank-hero").renderingMode(.template).resizable().scaledToFit()
+                .frame(width: size, height: size)
+                .foregroundStyle(Color.hts.bone)
+                .accessibilityLabel(Text(verbatim: rank.name))
+        } else {
+            Text(verbatim: rank.id.rawValue).htsTextStyle(.pieceTitle)
+                .font(.custom(HTSFontFamily.display.postScriptName(weight: 900), size: size))
+                .foregroundStyle(Color.hts.bone)
+        }
     }
 }

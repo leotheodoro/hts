@@ -3,7 +3,8 @@ import HTSDomain
 import HTSPersistence
 import Observation
 
-/// The Progresso page (#195): where the athlete is, the ranks ahead up to S, and the attributes against 30 days ago.
+/// The Progresso page (#195): where the athlete is, the ranks of the lap up to Herói de Guerra and the attributes
+/// against 30 days ago.
 @MainActor
 @Observable
 final class ProgressModel {
@@ -57,9 +58,8 @@ final class ProgressModel {
         self.athleteId = athleteId
     }
 
-    var levelProgress: Progression.LevelProgress? {
-        history.map { Progression().levelProgress(xp: $0.totalXp) }
-    }
+    /// The XP bar inside the current lap.
+    var levelProgress: Progression.LevelProgress? { history?.lapProgress }
 
     func load(now: Date = .now) async {
         let service = ProgressService(database)
@@ -82,9 +82,10 @@ final class ProgressModel {
             level: tec.level, levelBefore: tecBefore.level, fraction: Progression().levelProgress(xp: tec.xp).fraction)
     }
 
+    /// The ranks of the current prestige lap: the XP still missing counts inside it (ADR 0041).
     static func ladder(totalXp: Int, progression: Progression = Progression()) -> [Step] {
-        let level = progression.level(forXP: totalXp)
-        let current = progression.rank(forLevel: level)
+        let lapXp = totalXp % progression.cycleXp
+        let current = progression.rank(forLevel: progression.athleteLevel(xp: totalXp).level)
         let ranks = progression.rules.ranks
         let index = ranks.firstIndex(of: current) ?? 0
         return ranks.enumerated().map { offset, rank in
@@ -93,7 +94,7 @@ final class ProgressModel {
                 case ..<index: .reached
                 case index: .current
                 case index + 1:
-                    .next(xpMissing: max(progression.xpToComplete(level: rank.minLevel - 1) - totalXp, 0))
+                    .next(xpMissing: max(progression.xpToComplete(level: rank.minLevel - 1) - lapXp, 0))
                 default: .locked
                 }
             return Step(rank: rank, state: state)

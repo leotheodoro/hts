@@ -3,7 +3,7 @@ import HTSDomain
 import HTSPersistence
 import SwiftUI
 
-/// Progresso (#195), opened from the athlete card on the Home: where the athlete is, the ranks up to S and the
+/// Progresso (#195), opened from the athlete card on the Home: where the athlete is, the ranks of the lap and the
 /// attributes against 30 days ago (layout "Escada" with the radar at the end).
 struct ProgressScreen: View {
     @Environment(AppModel.self) private var app
@@ -42,8 +42,11 @@ struct ProgressScreen: View {
                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                         Text(verbatim: athlete.displayName).htsTextStyle(.uiSection)
                         if let history = model.history {
-                            Text(verbatim: "\(history.rank.name.uppercased()) · NÍVEL \(history.level)")
-                                .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                            HStack(spacing: HTSSpacing.space2) {
+                                Text(verbatim: "\(history.rank.name.uppercased()) · NÍVEL \(history.level)")
+                                    .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                                PrestigeStars(count: history.prestige)
+                            }
                         }
                     }
                 }
@@ -53,7 +56,7 @@ struct ProgressScreen: View {
                         HStack {
                             Text("XP").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
                             Spacer()
-                            Text(verbatim: "\(history.totalXp) / \(level.end)").htsTextStyle(.dataSm)
+                            Text(verbatim: "\(history.lapXp) / \(level.end)").htsTextStyle(.dataSm)
                                 .monospacedDigit()
                         }
                     }
@@ -91,7 +94,7 @@ struct ProgressScreen: View {
     }
 
     private func note(_ step: ProgressModel.Step) -> LocalizedStringKey? {
-        let top = step.rank.id == .s
+        let top = step.rank.id == .hero
         switch step.state {
         case .current: return top ? "Você chegou ao topo" : "Você está aqui"
         case .next(let missing): return "Faltam \(missing) XP"

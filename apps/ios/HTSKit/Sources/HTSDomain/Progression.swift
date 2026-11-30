@@ -48,12 +48,18 @@ public struct ProgressionRules: Sendable, Decodable {
         public let techniqueXp: Int
     }
 
+    /// Automatic prestige: the lap has `cycleLevels` levels (docs/decisions/0041).
+    public struct Prestige: Sendable, Decodable {
+        public let cycleLevels: Int
+    }
+
     public let xp: XP
     public let level: Level
     public let activity: Activity
     public let habit: Habit
     public let jiuJitsu: JiuJitsu
     public let ranks: [Rank]
+    public let prestige: Prestige
 
     /// The bundled rules. A missing or invalid file is a build error, so this traps.
     public static let bundled: ProgressionRules = {
@@ -69,7 +75,7 @@ public struct ProgressionRules: Sendable, Decodable {
 }
 
 public enum RankID: String, Sendable, Decodable, CaseIterable {
-    case e = "E", d = "D", c = "C", b = "B", a = "A", s = "S"
+    case e = "E", d = "D", c = "C", b = "B", a = "A", s = "S", sPlus = "S+", ss = "SS", ssPlus = "SS+", hero = "H"
 }
 
 public struct Rank: Sendable, Decodable, Hashable {
@@ -157,5 +163,34 @@ extension Progression {
         let end = xpToComplete(level: level)
         return LevelProgress(
             level: level, start: start, end: end, fraction: Double(xp - start) / Double(max(end - start, 1)))
+    }
+}
+
+/// The athlete's place on the prestige lap (docs/decisions/0041).
+public struct AthleteLevel: Hashable, Sendable, Decodable {
+    public let prestige: Int
+    public let level: Int
+    public let rank: RankID
+}
+
+extension Progression {
+    /// XP of one prestige lap: what it takes to complete its last level.
+    public var cycleXp: Int { xpToComplete(level: rules.prestige.cycleLevels) }
+
+    /// Prestige, level and rank of the athlete. Must match `athleteLevel` in packages/progression; both run
+    /// packages/fixtures/athlete-level.json. Attributes do not use the lap.
+    public func athleteLevel(xp: Int) -> AthleteLevel {
+        let level = level(forXP: xp % cycleXp)
+        return AthleteLevel(prestige: xp / cycleXp, level: level, rank: rank(forLevel: level).id)
+    }
+
+    public struct AthleteProgress: Hashable, Sendable {
+        public let prestige: Int
+        /// The XP bar of the current lap, on `xp % cycleXp`.
+        public let progress: LevelProgress
+    }
+
+    public func athleteProgress(xp: Int) -> AthleteProgress {
+        AthleteProgress(prestige: xp / cycleXp, progress: levelProgress(xp: xp % cycleXp))
     }
 }

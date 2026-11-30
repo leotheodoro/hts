@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Provisional Herói de Guerra skull (spec 2026-11-30): straight edges, eyes, nose and teeth cut out. Swap this
+       file for the final art; the asset is a template tinted in code. -->
+  <path fill="#000000" fill-rule="evenodd" d="
+    M8 2 L16 2 L21 7 L21 14 L17 17 L17 22 L7 22 L7 17 L3 14 L3 7 Z
+    M6 9 L11 10 L10.5 14 L6 13 Z
+    M18 9 L13 10 L13.5 14 L18 13 Z
+    M12 14.5 L13.5 17 L10.5 17 Z
+    M9.5 19 L10.5 19 L10.5 22 L9.5 22 Z
+    M11.5 19 L12.5 19 L12.5 22 L11.5 22 Z
+    M13.5 19 L14.5 19 L14.5 22 L13.5 22 Z"/>
+</svg>

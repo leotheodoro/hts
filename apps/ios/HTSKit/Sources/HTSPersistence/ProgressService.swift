@@ -25,8 +25,10 @@ public struct ProgressService: Sendable {
             Attribute.allCases.filter { (attributesAfter[$0]?.xp ?? 0) > (attributesBefore[$0]?.xp ?? 0) }
         }
 
-        public var leveledUp: Bool { after.level > before.level }
-        public var rankedUp: Bool { after.rank.id != before.rank.id }
+        public var leveledUp: Bool { (after.prestige, after.level) > (before.prestige, before.level) }
+        /// The session completed a lap: the level and rank restart, so they are not a promotion.
+        public var prestiged: Bool { after.prestige > before.prestige }
+        public var rankedUp: Bool { !prestiged && after.rank.id != before.rank.id }
     }
 
     /// An imported activity with what it gives and the HTS workout it falls inside, if any (spec 2026-10-31).

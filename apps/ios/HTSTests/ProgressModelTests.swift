@@ -10,14 +10,38 @@ import Testing
     /// Level 3 (412 XP): E is the current rank, D is next and starts when level 4 ends (864 XP).
     @Test func theLadderMarksTheCurrentAndTheNextRank() {
         let ladder = ProgressModel.ladder(totalXp: 412)
-        #expect(ladder.map(\.rank.id) == [.e, .d, .c, .b, .a, .s])
-        #expect(ladder.map(\.state) == [.current, .next(xpMissing: 452), .locked, .locked, .locked, .locked])
+        #expect(ladder.map(\.rank.id) == [.e, .d, .c, .b, .a, .s, .sPlus, .ss, .ssPlus, .hero])
+        #expect(
+            ladder.map(\.state) == [
+                .current, .next(xpMissing: 452), .locked, .locked, .locked, .locked, .locked, .locked, .locked, .locked,
+            ])
     }
 
-    /// Past level 30 the top is reached: every rank before S is behind and S is the current one.
-    @Test func pastLevelThirtyTheTopIsReached() {
+    /// Past level 30 (20 000 XP is level 33): S is the current rank and S+ (level 40) is next.
+    @Test func pastLevelThirtySIsCurrentAndMajorIsNext() {
+        let progression = Progression()
         let ladder = ProgressModel.ladder(totalXp: 20_000)
-        #expect(ladder.map(\.state) == [.reached, .reached, .reached, .reached, .reached, .current])
+        let missing = progression.xpToComplete(level: 39) - 20_000
+        #expect(
+            ladder.map(\.state) == [
+                .reached, .reached, .reached, .reached, .reached, .current, .next(xpMissing: missing), .locked,
+                .locked, .locked,
+            ])
+    }
+
+    /// On the second lap the ladder counts inside it: 10 XP before level 82 is General, with 10 XP to Herói de Guerra.
+    @Test func nearTheEndOfALapTheMissingXpIsInsideTheLap() {
+        let progression = Progression()
+        let totalXp = progression.cycleXp + progression.xpToComplete(level: 81) - 10
+        let ladder = ProgressModel.ladder(totalXp: totalXp)
+        #expect(ladder.last?.state == .next(xpMissing: 10))
+        #expect(ladder.first { $0.state == .current }?.rank.id == .ssPlus)
+    }
+
+    /// The last XP of a lap: Herói de Guerra is current and every rank before it is reached.
+    @Test func atTheEndOfALapHeroIsCurrent() {
+        let ladder = ProgressModel.ladder(totalXp: Progression().cycleXp - 1)
+        #expect(ladder.map(\.state) == Array(repeating: .reached, count: 9) + [.current])
     }
 
     @Test func eachAttributeShowsItsChangeOverTheMonth() {

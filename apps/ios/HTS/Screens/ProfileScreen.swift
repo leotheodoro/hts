@@ -99,8 +99,11 @@ struct ProfileScreen: View {
             }
             Text(verbatim: name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
                 .multilineTextAlignment(.center)
-            Text(verbatim: subtitle(username: account?.username)).htsTextStyle(.caption)
-                .foregroundStyle(Color.hts.greyApp)
+            HStack(spacing: HTSSpacing.space2) {
+                Text(verbatim: subtitle(username: account?.username)).htsTextStyle(.caption)
+                    .foregroundStyle(Color.hts.greyApp)
+                if let history { PrestigeStars(count: history.prestige) }
+            }
         }
         .frame(maxWidth: .infinity)
     }

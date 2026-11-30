@@ -71,7 +71,7 @@ O entalhe é a assinatura formal. Os outros aparecem um ou dois por peça, nunca
 | Elemento | Como é | Uso |
 | --- | --- | --- |
 | Entalhe (`NotchCard`, `Button`) | Cantos superior esquerdo e inferior direito cortados a `angle-notch`, corte de cerca de 3% da menor medida (`notch-lg` = 12px em 390px) | Cards, botões, monograma, recorte de etiqueta, painel da rashguard |
-| Patentes E a S (`Rank`) | Escudo com divisas | Ranks do app, faixa da manga, versões da linha de produtos |
+| Patentes E a Herói de Guerra (`Rank`) | Escudo com divisas | Ranks do app, faixa da manga, versões da linha de produtos |
 | Dog tag (`DogTag`) | Placa metálica arredondada com furo, texto em mono | Recorde pessoal, etiqueta interna, tag pendurada |
 | Fita de alerta (`AlertTape`) | Listras `blood` e `black` a 45° | Alerta de competição, borda de banner, barra da rashguard |
 | Grão (`grain.svg`) | Ruído fino monocromático a `opacity-grain` sobre `black` | Fundos de banner e peça. Nunca no app |
@@ -84,7 +84,8 @@ O entalhe é a assinatura formal. Os outros aparecem um ou dois por peça, nunca
 ## Patentes e linha de produtos
 
 - A linha de produtos se separa por patente: cada versão leva uma patente, uma rashguard por rank.
-- Escala: E Recruta, D Soldado, C Cabo, B Sargento (divisas `khaki`), A Tenente (divisas `bone`), S Comandante (divisas `bone` e estrela `red-text`).
+- Escala: E Recruta, D Soldado, C Cabo, B Sargento (divisas `khaki`), A Tenente, S Comandante, S+ Major, SS Coronel, SS+ General (divisas `bone`) e Herói de Guerra, com o ícone de caveira `rank-hero` em `bone` no lugar da letra (provisório, troca-se só o SVG do asset).
+- Prestígio: estrelas ao lado do escudo, sem `blood`: ★, ★★, ★★★ e ★4, ★5… a partir da quarta volta (ADR 0041).
 - No app, as mesmas patentes marcam o nível do atleta.
 
 ## Ilustração e foto

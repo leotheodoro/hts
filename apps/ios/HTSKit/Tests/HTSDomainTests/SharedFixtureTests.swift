@@ -39,6 +39,11 @@ struct RankOutput: Decodable, Sendable { let id: String, name: String }
         #expect(progression.level(forXP: c.input.xp) == c.expected.level)
     }
 
+    @Test(arguments: Fixture<XPInput, AthleteLevel>.load("athlete-level"))
+    func athleteLevel(_ c: Fixture<XPInput, AthleteLevel>.Case) {
+        #expect(progression.athleteLevel(xp: c.input.xp) == c.expected)
+    }
+
     @Test(arguments: Fixture<LevelInput, RankOutput>.load("rank-for-level"))
     func rankForLevel(_ c: Fixture<LevelInput, RankOutput>.Case) {
         let rank = progression.rank(forLevel: c.input.level)
@@ -69,7 +74,8 @@ struct RankOutput: Decodable, Sendable { let id: String, name: String }
         let names = Set(urls.map { $0.deletingPathExtension().lastPathComponent })
         #expect(
             names == [
-                "activity-link", "activity-xp", "attribute-levels", "habit-streak", "habit-xp", "jiu-jitsu-xp",
+                "activity-link", "activity-xp", "athlete-level", "attribute-levels", "habit-streak", "habit-xp",
+                "jiu-jitsu-xp",
                 "level-for-xp",
                 "normalize-exercise-name", "progress-history", "rank-for-level",
                 "streak", "target-notation",
@@ -101,6 +107,7 @@ struct HistoryOutput: Decodable, Sendable {
     }
     let sessions: [Session]
     let totalXp: Int
+    let prestige: Int
     let level: Int
     let rank: String
 }
@@ -111,6 +118,7 @@ struct HistoryOutput: Decodable, Sendable {
         let history = Progression().history(
             c.input.sessions, activities: c.input.activities ?? [], extraXP: c.input.extraXp ?? 0)
         #expect(history.totalXp == c.expected.totalXp)
+        #expect(history.prestige == c.expected.prestige)
         #expect(history.level == c.expected.level)
         #expect(history.rank.id.rawValue == c.expected.rank)
         #expect(history.sessions.map(\.xp) == c.expected.sessions.map(\.xp))

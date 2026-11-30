@@ -1,6 +1,6 @@
 import rulesJson from "../progression.json" with { type: "json" };
 
-export type RankId = "E" | "D" | "C" | "B" | "A" | "S";
+export type RankId = "E" | "D" | "C" | "B" | "A" | "S" | "S+" | "SS" | "SS+" | "H";
 
 export interface Rank {
   id: RankId;
@@ -40,6 +40,7 @@ export interface ProgressionRules {
     techniqueXp: number;
   };
   ranks: Rank[];
+  prestige: { cycleLevels: number };
 }
 
 export const rules = rulesJson as ProgressionRules;
@@ -62,6 +63,21 @@ export function rankForLevel(level: number, r: ProgressionRules = rules): Rank {
   }
   if (!current) throw new Error("progression.json has no ranks");
   return current;
+}
+
+/** XP of one prestige lap: what it takes to complete its last level (docs/decisions/0041). */
+export function cycleXp(r: ProgressionRules = rules): number {
+  return xpToCompleteLevel(r.prestige.cycleLevels, r);
+}
+
+/** The athlete's place on the lap: prestige count, level and rank inside the current lap. */
+export function athleteLevel(
+  xp: number,
+  r: ProgressionRules = rules,
+): { prestige: number; level: number; rank: RankId } {
+  const lap = cycleXp(r);
+  const level = levelForXp(xp % lap, r);
+  return { prestige: Math.floor(xp / lap), level, rank: rankForLevel(level, r).id };
 }
 
 export interface SessionXpInput {
@@ -109,6 +125,7 @@ export interface SessionProgress {
 export interface ProgressHistory {
   sessions: SessionProgress[];
   totalXp: number;
+  prestige: number;
   level: number;
   rank: RankId;
 }
@@ -194,8 +211,7 @@ export function progressHistory(
     if (!activity.linked) totalXp += activityXp(activity, r).xp;
   }
   totalXp += extraXp;
-  const level = levelForXp(totalXp, r);
-  return { sessions: result, totalXp, level, rank: rankForLevel(level, r).id };
+  return { sessions: result, totalXp, ...athleteLevel(totalXp, r) };
 }
 
 export interface StreakSession {

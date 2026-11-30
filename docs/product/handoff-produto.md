@@ -30,7 +30,7 @@ Referências: [canvas de design](https://claude.ai/artifact/KzHW9r1MKGRutmzu1niX
 | Round de Luta | Bloco por tempo (6 a 12 min) sem pausa; registra rounds completos em vez de séries. |
 | Ativação | Bloco de aquecimento e mobilidade. |
 | Limite Quebrado | Recorde pessoal: nova carga máxima num exercício. |
-| Patente | O rank do atleta, de E (Recruta) a S (Comandante). |
+| Patente | O rank do atleta, de E (Recruta) a Herói de Guerra. Ao chegar no nível 100, o atleta ganha um prestígio (★) e volta a Recruta. |
 | Atributos | FOR (força), EXP (explosão), GÁS (resistência), NÚC (núcleo/core), MOB (mobilidade). DIS (disciplina) vem só dos hábitos; TÉC (técnica) vem só dos treinos de jiu-jitsu. |
 | Sequência | Semanas seguidas batendo a meta semanal de treinos (antes "Chama"). |
 | A Batalha | Competição com data cadastrada; o chefe final da temporada. |
@@ -126,7 +126,8 @@ Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de mant
 **Jiu-jitsu:** o botão "Registrar jiu-jitsu" da Início abre um modal com a duração (30 min a 3 h, de 30 em 30) e o dia (hoje até 7 dias atrás). Cada 30 min dão 150 XP do atleta, 120 de GÁS e 75 de TÉC (Técnica). É um extra, como a Manutenção: fica fora da meta da semana, da sequência e dos títulos. Subida de nível ou de patente vinda do jiu aparece no modal. O registro fica no Diário e pode ser excluído. Regras e valores na ADR 0040.
 
 - **Nível:** a curva fica mais lenta com o tempo, ou seja, cada nível pede um pouco mais de XP. A fórmula exata está em aberto. No mockup, o nível 7 vai até 2 000 XP.
-- **Patentes:** E Recruta (nível 1 a 4), D Soldado (5 a 9), C Cabo (10 a 14), B Sargento (15 a 21), A Tenente (22 a 29), S Comandante (30+). Subir de patente tem tela própria, diferente de subir de nível.
+- **Patentes:** E Recruta (nível 1 a 4), D Soldado (5 a 9), C Cabo (10 a 14), B Sargento (15 a 21), A Tenente (22 a 29), S Comandante (30 a 39), S+ Major (40 a 51), SS Coronel (52 a 65), SS+ General (66 a 81), Herói de Guerra (82 a 99). Subir de patente tem tela própria, diferente de subir de nível.
+- **Prestígio:** ao chegar no nível 100, o prestígio é automático: o atleta volta a Recruta, nível 1, com mais uma estrela (★, ★★, ★★★, ★4…). Cada volta custa o XP de completar o nível 99, e os atributos não reiniciam. O prestígio tem tela própria na conclusão do treino e no modal do jiu. Regras na ADR 0041.
 - **Atributos:** cada bloco ou exercício tem um atributo, e as séries concluídas alimentam esse atributo. São 5 eixos de treino (FOR, EXP, GÁS, NÚC, MOB), mostrados como barras ou radar; DIS é um 6º eixo, alimentado só pelos hábitos, e TÉC um 7º, alimentado só pelo jiu-jitsu. A escala (0 a 100? relativa?) está em aberto.
 - **Sequência:** a meta é o número de treinos do arco atual por semana (segunda a domingo). Conta semanas seguidas com a meta batida. Não existe sequência diária. Treino de Manutenção conta. Uma semana em que o arco ficou pausado em algum dia não zera a sequência; se a meta for batida, soma (ADR 0038).
 - **Limite Quebrado:** maior kg já registrado num exercício do catálogo. Fica salvo como recorde com data e sessão.
