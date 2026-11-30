@@ -3,7 +3,7 @@
 Data: 2026-11-29 · Status: aceita · Complementa 0010
 
 ## Contexto
-O atleta quer marcar hábitos fora do treino (sono, mobilidade, alongar) e ver isso na progressão, sem confundir com o
+O atleta quer marcar hábitos fora do treino (água, proteína, creatina) e ver isso na progressão, sem confundir com o
 XP de treino.
 
 ## Decisão
@@ -17,7 +17,10 @@ XP de treino.
 - Valores em `progression.json` (`habit`), incluindo o limite de 5 hábitos ativos. `habitXp` e `habitStreak` rodam
   em TS e Swift com `habit-xp.json` e `habit-streak.json`.
 - DIS (disciplina) não entra no enum `Attribute`: a lista de atributos de treino (FOR, EXP, GÁS, COR, MOB) não muda.
-  Esta etapa só produz os números.
+  Ele aparece como a linha DIS em Atributos, em Progresso (com a variação de 30 dias) e nos números do detalhe do
+  hábito.
+- Só dá para marcar hoje ou ontem, e ontem só no detalhe do hábito. A data de criação não limita a marcação: um
+  hábito criado hoje pode marcar ontem.
 - Tudo é derivado das marcações (0010). Desmarcar um dia no meio de uma sequência a parte em duas e o XP muda junto,
   sem aviso: a subida de XP e de nível é silenciosa.
 - Hábito excluído deixa de aparecer e de ser marcado, mas as marcações dele seguem contando para o XP passado.

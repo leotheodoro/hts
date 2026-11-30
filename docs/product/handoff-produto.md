@@ -153,7 +153,7 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Rank up / abertura de arco | Telas de momento: nova patente; novo arco com kanji | Lê eventos da conclusão |
 | Diário | Totais (treinos, séries, volume), recordes por exercício, lista de treinos mais recentes primeiro | Lê sessões, recordes |
 | Detalhe do treino | Todas as séries feitas, excluir | Lê/exclui sessão |
-| Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · patente · nível; lista: Minha conta, Configurações de treino, Hábitos, A Batalha, Conquistas, Atributos; última sincronização e Sair por último | Lê conta, atleta e progresso |
+| Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · patente · nível; lista: Minha conta, Configurações de treino, A Batalha, Conquistas, Atributos, Hábitos; última sincronização e Sair por último | Lê conta, atleta e progresso |
 | Hábitos | Cartão "ATIVOS" com `n/5` e um hábito por linha; "Adicionar hábito" (some com 5 ativos). Tocar abre o detalhe | Lê e escreve hábitos |
 | Detalhe do hábito | Nome; cartões SEQUÊNCIA (atual e melhor), MULTIPLICADOR e PRÓXIMO XP; grade dos últimos 30 dias (ontem e hoje tocáveis); "Editar nome" e "Excluir hábito" com confirmação | Lê marcações; escreve marcação de ontem e hoje, hábito e exclusão |
 | Minha conta | Nome, username, e-mail (únicos) e troca de senha com a atual | Escreve a conta na API |
