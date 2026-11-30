@@ -9,6 +9,8 @@ enum Route: Hashable {
     case battle
     case titles
     case attributes
+    case habits
+    case habit(UUID)
     case integrations
     case progress
     case evolution
@@ -37,6 +39,8 @@ struct TabStack<Content: View>: View {
                         case .battle: BattleScreen()
                         case .titles: TitlesScreen()
                         case .attributes: AttributesScreen()
+                        case .habits: HabitsScreen()
+                        case .habit(let id): HabitDetailScreen(habitId: id)
                         case .integrations: IntegrationsScreen()
                         case .progress: ProgressScreen()
                         case .evolution: EvolutionScreen()

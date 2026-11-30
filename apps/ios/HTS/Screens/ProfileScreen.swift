@@ -143,6 +143,7 @@ struct ProfileScreen: View {
             row("A Batalha", .battle)
             row("Conquistas", .titles)
             row("Atributos", .attributes)
+            row("Hábitos", .habits)
             row("Evolução", .evolution)
             row("Integrações", .integrations)
         }
@@ -411,6 +412,7 @@ struct TitlesScreen: View {
 struct AttributesScreen: View {
     @Environment(AppModel.self) private var app
     @State private var attributes: [Attribute: AttributeLevel] = [:]
+    @State private var discipline = AttributeLevel(xp: 0, level: 1)
 
     var body: some View {
         DetailScaffold {
@@ -432,12 +434,26 @@ struct AttributesScreen: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
+                    let progress = Progression().levelProgress(xp: discipline.xp)
+                    VStack(alignment: .leading, spacing: HTSSpacing.space2) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: "DIS").htsTextStyle(.data).frame(width: 64, alignment: .leading)
+                            Text("Disciplina").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                            Spacer()
+                            Text(verbatim: "NÍVEL \(discipline.level)").htsTextStyle(.label)
+                        }
+                        ProgressBar(value: progress.fraction)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
         .task(id: app.dataVersion) {
             guard let athlete = app.athlete, let database = app.database else { return }
             attributes = (try? await ProgressService(database).attributeLevels(athleteId: athlete.id)) ?? [:]
+            discipline =
+                (try? await ProgressService(database).discipline(athleteId: athlete.id))
+                ?? AttributeLevel(xp: 0, level: 1)
         }
     }
 }

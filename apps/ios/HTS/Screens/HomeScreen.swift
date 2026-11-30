@@ -14,6 +14,7 @@ struct HomeScreen: View {
                 if let battle = model.battle, battle.daysUntil(.today) >= 0 { battleCard(battle) }
                 workoutCard(model)
                 weekCard(model)
+                if !model.habits.isEmpty { habitsCard(model) }
             }
         }
         .task(
@@ -179,5 +180,52 @@ struct HomeScreen: View {
                 }
             }
         }
+    }
+
+    private func habitsCard(_ model: HomeModel) -> some View {
+        let done = model.habits.filter(\.doneToday).count
+        return NotchCard {
+            VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                HStack {
+                    Text("HÁBITOS DE HOJE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Spacer()
+                    Text(verbatim: "\(done)/\(model.habits.count)").htsTextStyle(.data).monospacedDigit()
+                }
+                .padding(.bottom, HTSSpacing.space2)
+                ForEach(model.habits) { summary in
+                    Button {
+                        Task {
+                            await model.toggle(summary.id)
+                            app.noteLocalChange()
+                        }
+                    } label: {
+                        habitRow(summary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: summary.habit.name))
+                    .accessibilityValue(Text(summary.doneToday ? "Feito hoje" : "Não feito hoje"))
+                    .accessibilityAddTraits(.isButton)
+                }
+            }
+        }
+    }
+
+    private func habitRow(_ summary: HabitSummary) -> some View {
+        HStack(spacing: HTSSpacing.space3) {
+            HabitCheckbox(done: summary.doneToday)
+            Text(verbatim: summary.habit.name).htsTextStyle(.body)
+                .strikethrough(summary.doneToday)
+                .foregroundStyle(summary.doneToday ? Color.hts.grey : Color.hts.bone)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: HTSSpacing.space1) {
+                Text(summary.streak.current == 1 ? "1 dia" : "\(summary.streak.current) dias")
+                    .htsTextStyle(.dataSm).monospacedDigit()
+                if summary.multiplied { Text(verbatim: "×2").htsTextStyle(.dataSm) }
+            }
+            .foregroundStyle(Color.hts.greyApp)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }

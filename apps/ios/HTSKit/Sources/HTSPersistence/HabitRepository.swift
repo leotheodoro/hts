@@ -23,7 +23,7 @@ public struct HabitSummary: Hashable, Sendable, Identifiable {
 /// Habits and their daily checks (docs/superpowers/specs/2026-11-29-habits-design.md).
 public struct HabitRepository: Sendable {
     /// Longest habit name, in characters, after trimming.
-    static let maxNameLength = 40
+    public static let maxNameLength = 40
 
     private let database: AppDatabase
 

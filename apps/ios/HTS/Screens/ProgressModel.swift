@@ -32,11 +32,20 @@ final class ProgressModel {
         var id: Attribute { attribute }
     }
 
+    /// DIS (discipline) is not an `Attribute`: it comes from habit cycles, with the same 30-day window.
+    struct DisciplineRow: Hashable {
+        let level: Int
+        let levelBefore: Int
+        let fraction: Double
+        var change: Int { level - levelBefore }
+    }
+
     static let window: TimeInterval = 30 * 86_400
 
     private(set) var history: ProgressHistory?
     private(set) var ladder: [Step] = []
     private(set) var attributes: [AttributeRow] = []
+    private(set) var discipline = DisciplineRow(level: 1, levelBefore: 1, fraction: 0)
 
     private let database: AppDatabase
     private let athleteId: UUID
@@ -57,6 +66,12 @@ final class ProgressModel {
         let current = (try? await service.attributeLevels(athleteId: athleteId)) ?? [:]
         let before = (try? await service.attributeLevels(athleteId: athleteId, asOf: now - Self.window)) ?? [:]
         attributes = Self.attributeRows(now: current, before: before)
+        let dis = (try? await service.discipline(athleteId: athleteId)) ?? AttributeLevel(xp: 0, level: 1)
+        let disBefore =
+            (try? await service.discipline(athleteId: athleteId, asOf: now - Self.window))
+            ?? AttributeLevel(xp: 0, level: 1)
+        discipline = DisciplineRow(
+            level: dis.level, levelBefore: disBefore.level, fraction: Progression().levelProgress(xp: dis.xp).fraction)
     }
 
     static func ladder(totalXp: Int, progression: Progression = Progression()) -> [Step] {
