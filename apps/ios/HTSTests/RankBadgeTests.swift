@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 @Suite struct RankBadgeTests {
-    /// The letter's ink, measured on the rendered badge, sits in the middle of it (#193).
+    /// The mark's ink (letters or the Herói de Guerra skull), measured on the rendered badge, sits in its middle (#193).
     @Test(arguments: ProgressionRules.bundled.ranks, [false, true])
     func theLetterIsCentered(rank: Rank, compact: Bool) throws {
         HTSFonts.register()
@@ -22,7 +22,7 @@ import Testing
         #expect(abs(dy) <= 1, "letter \(rank.id.rawValue) is \(dy) pt off vertically")
     }
 
-    /// Bounds of the bright pixels (the letter on `rank-fill`), skipping the border and the S star.
+    /// Bounds of the bright pixels (the letter on `rank-fill`), skipping the border.
     static func inkBounds(_ image: CGImage, margin: Int) -> CGRect? {
         let width = image.width, height = image.height
         var bytes = [UInt8](repeating: 0, count: width * height * 4)

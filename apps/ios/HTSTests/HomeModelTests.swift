@@ -173,6 +173,33 @@ import Testing
         #expect(model.history?.totalXp == 1200)
     }
 
+    /// A log that crosses a lap (ADR 0041) is a prestige: 118 × 3 h (106200 XP) plus a 20-min run (100 XP) sit at
+    /// level 99; 30 min more (106450 XP) pass the lap by 66 XP, back to level 1 and Recruta with one star.
+    @Test func recordingJiuJitsuThatCrossesALapReturnsThePrestige() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        let today = LocalDate("2026-11-30")!
+        let repository = JiuJitsuRepository(database)
+        for _ in 0..<118 {
+            _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 180, today: today)
+        }
+        let start = Date(timeIntervalSince1970: 1_794_142_800)
+        let run = ImportedActivity(
+            id: UUID(), athleteId: athlete.id, source: "garmin", externalId: "run", activityType: "RUNNING",
+            startedAt: start, durationSeconds: 20 * 60, createdAt: start)
+        try await database.writer.write { try run.insert($0) }
+        await model.load(today: today)
+        #expect(model.history?.level == 99)
+        #expect(model.history?.prestige == 0)
+
+        let levelUp = await model.recordJiuJitsu(minutes: 30, on: today, today: today)
+        #expect(levelUp?.prestige == 1)
+        #expect(levelUp?.level == 1)
+        #expect(levelUp?.rank?.id == .e)
+        #expect(model.history?.totalXp == Progression().cycleXp + 66)
+    }
+
     @Test func aRejectedJiuJitsuLogSetsTheError() async throws {
         let database = try AppDatabase.inMemory()
         let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")

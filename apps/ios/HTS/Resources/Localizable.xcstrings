@@ -210,6 +210,15 @@
     },
     "Técnica" : {
 
+    },
+    "PRESTÍGIO" : {
+
+    },
+    "Prestígio %lld" : {
+
+    },
+    "Patente %@" : {
+
     }
   },
   "version" : "1.0"

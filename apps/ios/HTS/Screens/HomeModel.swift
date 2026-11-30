@@ -62,8 +62,8 @@ final class HomeModel {
     /// The last jiu-jitsu log failed to save (the sheet shows an error line).
     private(set) var jiuJitsuError = false
 
-    /// Logs a jiu-jitsu class and refreshes the level. Returns the new level (and the new rank, if it changed) when
-    /// the log made the athlete level up; nil when it did not or when the save failed (see `jiuJitsuError`).
+    /// Logs a jiu-jitsu class and refreshes the level. Returns the new level (and the new rank or prestige, if they
+    /// changed) when the log made the athlete level up; nil when it did not or when the save failed (see `jiuJitsuError`).
     func recordJiuJitsu(minutes: Int, on day: LocalDate, today: LocalDate = .today) async -> JiuJitsuLevelUp? {
         jiuJitsuError = false
         let service = ProgressService(database)
@@ -78,13 +78,16 @@ final class HomeModel {
         // The log is saved; a failed read only skips the level-up.
         guard let before, let after = try? await service.history(athleteId: athleteId).history else { return nil }
         history = after
-        guard after.level > before.level else { return nil }
+        // A lap restarts the level (ADR 0041): (prestige, level) is what grows.
+        guard (after.prestige, after.level) > (before.prestige, before.level) else { return nil }
+        if after.prestige > before.prestige {
+            return JiuJitsuLevelUp(level: after.level, rank: after.rank, prestige: after.prestige)
+        }
         return JiuJitsuLevelUp(level: after.level, rank: after.rank == before.rank ? nil : after.rank)
     }
 
-    var levelProgress: Progression.LevelProgress? {
-        history.map { Progression().levelProgress(xp: $0.totalXp) }
-    }
+    /// The XP bar inside the current lap.
+    var levelProgress: Progression.LevelProgress? { history?.lapProgress }
 
     func load(today: LocalDate = .today, now: Date = .now) async {
         // A new month moves the current arc of a season past its initial arcs (#210).
@@ -126,9 +129,19 @@ final class HomeModel {
     }
 }
 
-/// A level (and maybe a rank) reached by logging jiu-jitsu.
+/// A level (and maybe a rank or a prestige) reached by logging jiu-jitsu.
 struct JiuJitsuLevelUp: Hashable {
     let level: Int
     /// Only when the rank changed.
     let rank: Rank?
+    /// The new prestige, only when the log completed a lap.
+    var prestige: Int?
+}
+
+extension ProgressHistory {
+    /// XP inside the current prestige lap (ADR 0041).
+    var lapXp: Int { totalXp % Progression().cycleXp }
+
+    /// The athlete's XP bar: level and fraction inside the current lap.
+    var lapProgress: Progression.LevelProgress { Progression().athleteProgress(xp: totalXp).progress }
 }

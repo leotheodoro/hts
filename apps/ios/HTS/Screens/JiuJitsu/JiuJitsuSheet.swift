@@ -4,7 +4,8 @@ import HTSPersistence
 import SwiftUI
 
 /// Logs a jiu-jitsu class (docs/decisions/0040): duration in 30-minute blocks, a day up to a week back and a preview
-/// of what it gives. When the log makes the athlete level up, the sheet shows the new level before it closes.
+/// of what it gives. When the log makes the athlete level up, the sheet shows the new level (and rank or prestige)
+/// before it closes.
 struct JiuJitsuSheet: View {
     let model: HomeModel
 
@@ -80,6 +81,13 @@ struct JiuJitsuSheet: View {
 
     private func levelUpView(_ levelUp: JiuJitsuLevelUp) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space5) {
+            // A completed lap (ADR 0041): "PRESTÍGIO" with the new stars, back to Recruta.
+            if let prestige = levelUp.prestige {
+                HStack(spacing: HTSSpacing.space3) {
+                    Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    PrestigeStars(count: prestige, style: .uiSection)
+                }
+            }
             HStack(spacing: HTSSpacing.space4) {
                 if let rank = levelUp.rank { RankBadge(rank: rank) }
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
