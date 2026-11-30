@@ -185,6 +185,40 @@
           "level": 1
         }
       }
+    },
+    {
+      "name": "attributes have no lap: XP past the first lap goes above level 99",
+      "input": {
+        "sets": [],
+        "activities": [
+          {
+            "attributes": ["conditioning"],
+            "attributeXp": 106384
+          }
+        ]
+      },
+      "expected": {
+        "strength": {
+          "xp": 0,
+          "level": 1
+        },
+        "power": {
+          "xp": 0,
+          "level": 1
+        },
+        "conditioning": {
+          "xp": 106384,
+          "level": 100
+        },
+        "core": {
+          "xp": 0,
+          "level": 1
+        },
+        "mobility": {
+          "xp": 0,
+          "level": 1
+        }
+      }
     }
   ]
 }

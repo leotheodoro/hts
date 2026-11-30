@@ -5,6 +5,7 @@ import {
   type Attribute,
   type AttributeSet,
   activityXp,
+  athleteLevel,
   attributeLevels,
   type HabitCheckDay,
   type HabitStreak,
@@ -45,6 +46,13 @@ describe("levelForXp", () => {
   const fixture = load<{ xp: number }, { level: number }>("level-for-xp.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
     expect(levelForXp(input.xp)).toBe(expected.level);
+  });
+});
+
+describe("athleteLevel", () => {
+  const fixture = load<{ xp: number }, ReturnType<typeof athleteLevel>>("athlete-level.json");
+  it.each(fixture.cases)("$name", ({ input, expected }) => {
+    expect(athleteLevel(input.xp)).toEqual(expected);
   });
 });
 

@@ -27,7 +27,7 @@ struct RankBadge: View {
 
     private var color: Color {
         switch rank.id {
-        case .a, .s: Color.hts.bone
+        case .a, .s, .sPlus, .ss, .ssPlus, .hero: Color.hts.bone
         default: Color.hts.khaki
         }
     }

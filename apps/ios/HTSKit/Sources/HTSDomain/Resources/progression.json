@@ -117,6 +117,30 @@
       "id": "S",
       "name": "Comandante",
       "minLevel": 30
+    },
+    {
+      "id": "S+",
+      "name": "Major",
+      "minLevel": 40
+    },
+    {
+      "id": "SS",
+      "name": "Coronel",
+      "minLevel": 52
+    },
+    {
+      "id": "SS+",
+      "name": "General",
+      "minLevel": 66
+    },
+    {
+      "id": "H",
+      "name": "Herói de Guerra",
+      "minLevel": 82
     }
-  ]
+  ],
+  "prestige": {
+    "note": "Prestígio automático (ADR 0041): a volta tem cycleLevels níveis; ao acumular o XP do último nível da volta (xpToCompleteLevel(cycleLevels), 106384 com a curva atual) o atleta ganha 1 prestígio e recomeça no nível 1. Só o atleta usa a volta; atributos seguem a curva sem teto.",
+    "cycleLevels": 99
+  }
 }
