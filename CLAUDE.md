@@ -3,7 +3,7 @@
 ## Produto
 
 - App iOS nativo para registrar treinos de preparação física para jiu-jitsu, série por série, com timer de descanso.
-- Camada de progressão: cada série concluída vira XP, nível, patente (E a S) e atributos (FOR, EXP, GÁS, COR, MOB). Hábitos diários (até 5) dão XP e o atributo DIS (ADR 0039). Treinos de jiu-jitsu registrados pela Início dão XP, GÁS e o atributo TÉC (ADR 0040).
+- Camada de progressão: cada série concluída vira XP, nível, patente (E a Herói de Guerra, com prestígio infinito a partir do nível 100, ADR 0041) e atributos (FOR, EXP, GÁS, COR, MOB). Hábitos diários (até 5) dão XP e o atributo DIS (ADR 0039). Treinos de jiu-jitsu registrados pela Início dão XP, GÁS e o atributo TÉC (ADR 0040).
 - O atleta organiza os arcos em temporadas (uma ativa por vez, arcos liberados em ordem; arcos mensais abrem juntos depois dos iniciais, ADR 0035); a Manutenção fica fora delas, sempre disponível. Cada arco tem treinos-modelo e uma duração em semanas.
 - Offline-first: o app grava no SQLite local e sincroniza com a API (Postgres) depois.
 - Só entra quem tem conta (login por username ou e-mail; contas criadas pelo seed, sem cadastro no app). Hoje é uma conta só, mas todo dado já é multiusuário (`athlete_id`) e a API só serve o atleta da sessão (ADR 0031).
