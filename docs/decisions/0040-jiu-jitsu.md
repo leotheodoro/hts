@@ -6,7 +6,7 @@ Data: 2026-11-30 · Status: aceita · Complementa 0010 e 0039
 O atleta treina jiu-jitsu fora do app e quer ver esse treino na progressão, sem montar uma sessão de séries.
 
 ## Decisão
-- Registro manual de jiu-jitsu: duração em minutos e data. Não há importação nem sincronização com relógio.
+- Registro manual de jiu-jitsu: duração em minutos e data. O registro sincroniza como as outras tabelas; não há importação do relógio (Garmin ou Apple Saúde).
 - XP (`jiuJitsuXp`): só blocos completos de 30 minutos contam, até 180 minutos. Cada bloco dá 150 de XP do atleta,
   120 de GÁS (`conditioning`) e 75 de TÉC. Exemplos: 30 min dá 150/120/75; 45 min também (o bloco incompleto não
   conta); 240 min vale como 180 (900/720/450); zero ou negativo dá 0.

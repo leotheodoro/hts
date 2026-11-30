@@ -168,7 +168,7 @@
       }
     },
     {
-      "name": "fight rounds count as sets and add kg \u00d7 rounds to the volume, without records",
+      "name": "fight rounds count as sets and add kg × rounds to the volume, without records",
       "input": {
         "sessions": [
           {
@@ -304,7 +304,6 @@
             ]
           }
         ],
-        "habitXp": 200,
         "extraXp": 300
       },
       "expected": {
