@@ -30,7 +30,7 @@ Hard To Submit é um app de iPhone para registrar a preparação física de quem
 - **Como funciona:**
   - **Temporadas e arcos.** O ano se divide em temporadas (ex.: Jiu-Jitsu), e cada temporada em arcos: fases com treinos e duração em semanas, liberados em ordem. Os arcos de Manutenção ficam sempre disponíveis.
   - **Treino ativo.** A tela mostra cada exercício com séries, carga e repetições, o valor da última vez ("Anterior") e o timer de descanso, com notificação. Também há vídeo do exercício.
-  - **Progressão.** Cada série concluída dá XP. O XP define o nível e a patente: E Recruta, D Soldado, C Cabo, B Sargento, A Tenente e S Comandante.
+  - **Progressão.** Cada série concluída dá XP. O XP define o nível e a patente: E Recruta, D Soldado, C Cabo, B Sargento, A Tenente, S Comandante, S+ Major, SS Coronel, SS+ General e H Herói de Guerra (nível 82). Ao completar o nível 99 vem o prestígio, sem limite de voltas (ADR 0041).
   - **Atributos.** São cinco: FOR (força), EXP (explosão), GÁS (resistência), COR (core) e MOB (mobilidade). Cada bloco do treino alimenta os seus.
   - **Recordes:** "Limite Quebrado" é uma carga nova máxima num exercício.
   - **Sequência:** semanas seguidas batendo a meta de treinos.
@@ -41,6 +41,8 @@ Hard To Submit é um app de iPhone para registrar a preparação física de quem
 - **Princípio:** a temática envolve, não esconde. Nomes de exercícios, cargas e repetições ficam reais e legíveis.
 
 ## Marca
+
+> Desde a ADR 0044 o site usa o visual do app (`app-tokens.json`: preto, branco, arredondado, fonte do sistema), sem 不屈, vermelho ou fontes de display. O que está abaixo vale para as peças da marca e para a voz; as cores e fontes desta seção não se aplicam ao site.
 
 A fonte de verdade é o design system do HTS. O resumo abaixo basta para o site, mas a sessão pode ler as referências completas:
 

@@ -8,7 +8,7 @@
 - Offline-first: o app grava no SQLite local e sincroniza com a API (Postgres) depois.
 - Só entra quem tem conta (login por username ou e-mail; contas criadas pelo seed, sem cadastro no app). Hoje é uma conta só, mas todo dado já é multiusuário (`athlete_id`) e a API só serve o atleta da sessão (ADR 0031).
 
-Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/design/app-design-system.md` (visual e voz do app), `packages/design-tokens/app-tokens.json` (tokens do app); marca e site: `docs/design/design-system.md` e `tokens.json`, `docs/decisions/` (ADRs).
+Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/design/app-design-system.md` (visual e voz do app), `packages/design-tokens/app-tokens.json` (tokens do app e do site, ADR 0044); marca: `docs/design/design-system.md` e `tokens.json`, `docs/decisions/` (ADRs).
 
 ## Glossário (nome no código)
 
@@ -48,7 +48,7 @@ apps/ios/HTSKit/          Swift Package local
   HTSDomain               Tipos e regras puras (progressão). Sem UI, sem banco
   HTSPersistence          GRDB, migrations, repositórios, UUIDv7
   HTSAPI                  Cliente gerado do OpenAPI
-packages/design-tokens/   app-tokens.json (app) + gerador (Tokens.swift); tokens.json (marca e site)
+packages/design-tokens/   app-tokens.json (app) + gerador (Tokens.swift); tokens.json (marca, fora do app e do site)
 packages/progression/     progression.json + lógica TS
 packages/contracts/       openapi.json gerado pela API
 packages/fixtures/        Casos compartilhados TS/Swift ({ input, expected })

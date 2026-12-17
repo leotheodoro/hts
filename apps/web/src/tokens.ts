@@ -1,28 +1,24 @@
-import tokens from "@hts/design-tokens/tokens.json";
+import tokens from "@hts/design-tokens/app-tokens.json";
 
-// The design tokens as CSS custom properties (`--blood`, `--space-4`, `--notch-lg`, `--font-stencil`):
-// tokens.json stays the only source of the brand's values, as in the app.
+// The app's design tokens as CSS custom properties (`--background`, `--primary`, `--radius-lg`, `--space-5`):
+// app-tokens.json stays the only source of the values, in the app and on the site (docs/decisions/0044).
 
 interface Token {
   name: string;
   value: string;
 }
 
-const groups = ["color", "spacing", "notch", "opacity", "stroke", "radius"] as const;
-
-function resolve(value: string, byName: Map<string, string>): string {
-  const reference = /^\{(.+)\}$/.exec(value);
-  return reference?.[1] ? resolve(byName.get(reference[1]) ?? value, byName) : value;
-}
+const groups = ["color", "spacing", "radius", "stroke", "opacity"] as const;
 
 export function tokenCss(): string {
-  const all = groups.flatMap(
-    (group) => ((tokens as Record<string, { tokens?: Token[] }>)[group]?.tokens ?? []) as Token[],
+  const lines = groups.flatMap((group) =>
+    ((tokens as Record<string, { tokens?: Token[] }>)[group]?.tokens ?? []).map(
+      (token) => `--${token.name}: ${token.value};`,
+    ),
   );
-  const byName = new Map(all.map((token) => [token.name, token.value]));
-  const lines = all.map((token) => `--${token.name}: ${resolve(token.value, byName)};`);
-  for (const [family, stack] of Object.entries(tokens.type.families)) {
-    lines.push(`--font-${family}: ${stack};`);
-  }
+  // The app uses San Francisco; on the web the system stack resolves to it on Apple devices.
+  lines.push(
+    `--font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;`,
+  );
   return `:root{${lines.join("")}}`;
 }
