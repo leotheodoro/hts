@@ -8,7 +8,7 @@
 - Offline-first: o app grava no SQLite local e sincroniza com a API (Postgres) depois.
 - Só entra quem tem conta (login por username ou e-mail; contas criadas pelo seed, sem cadastro no app). Hoje é uma conta só, mas todo dado já é multiusuário (`athlete_id`) e a API só serve o atleta da sessão (ADR 0031).
 
-Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/design/design-system.md` (visual e voz), `packages/design-tokens/tokens.json` (tokens), `docs/decisions/` (ADRs).
+Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/design/app-design-system.md` (visual e voz do app), `packages/design-tokens/app-tokens.json` (tokens do app); marca e site: `docs/design/design-system.md` e `tokens.json`, `docs/decisions/` (ADRs).
 
 ## Glossário (nome no código)
 
@@ -44,11 +44,11 @@ apps/web/                 Site público (Astro, estático): landing, privacidade
 apps/ios/project.yml      Projeto XcodeGen (o .xcodeproj não é versionado)
 apps/ios/HTS/             Target do app: App, navegação, telas. Fino.
 apps/ios/HTSKit/          Swift Package local
-  HTSDesign               Tokens gerados, fontes, NotchShape, NotchCard, HTSButton
+  HTSDesign               Tokens gerados, HTSCard, HTSRing, HTSButton, controles
   HTSDomain               Tipos e regras puras (progressão). Sem UI, sem banco
   HTSPersistence          GRDB, migrations, repositórios, UUIDv7
   HTSAPI                  Cliente gerado do OpenAPI
-packages/design-tokens/   tokens.json + gerador (Tokens.swift)
+packages/design-tokens/   app-tokens.json (app) + gerador (Tokens.swift); tokens.json (marca e site)
 packages/progression/     progression.json + lógica TS
 packages/contracts/       openapi.json gerado pela API
 packages/fixtures/        Casos compartilhados TS/Swift ({ input, expected })
@@ -73,7 +73,7 @@ pnpm --filter api db:reset -- --yes   apaga todos os dados (nunca no Render sem 
 make ios-generate | make ios-test | make ios-build
 ```
 
-Depois de mudar tokens.json, progression.json, fixtures, rotas ou schema da API: rode `pnpm --filter api contracts:generate && pnpm sync:shared` e commite o resultado. O CI falha se houver diff.
+Depois de mudar app-tokens.json, progression.json, fixtures, rotas ou schema da API: rode `pnpm --filter api contracts:generate && pnpm sync:shared` e commite o resultado. O CI falha se houver diff.
 
 ## Convenções de dados (SQLite e Postgres)
 
@@ -93,10 +93,11 @@ Depois de mudar tokens.json, progression.json, fixtures, rotas ou schema da API:
 
 ## Regras visuais essenciais
 
-- Tokens como única fonte: nunca escreva cor, tamanho ou espaçamento literal; use `Color.hts.*`, `Font.hts(...)`, `HTSSpacing`, `HTSNotch`. Mudou o visual? Mude tokens.json e rode `pnpm sync:shared`.
-- Vermelho (`blood`) só na ação principal, em alerta, em recorde, no SUBMIT do topo, no arco atual e nos bullets dos blocos feitos. Texto vermelho é `redText`.
-- Sem sombra, sem gradiente, sem glow. Cantos retos; o canto é o entalhe (`NotchShape`).
-- Estêncil só no wordmark HARD TO SUBMIT do topo (`brand-app`), com SUBMIT em `blood`. Números com `.monospacedDigit()`.
+- Objetivo: minimalista, sem poluição visual (ADR 0043). Na dúvida, tire.
+- Tokens como única fonte: nunca escreva cor, tamanho ou espaçamento literal; use `Color.hts.*`, `Font.hts(...)`, `HTSSpacing`, `HTSRadius`. Mudou o visual? Mude app-tokens.json e rode `pnpm sync:shared`.
+- Branco (`primary`) é a cor principal; `danger` (vermelho) só em erro e exclusão.
+- Cantos arredondados (`HTSCard`, `.hts(HTSRadius.lg)`), botões em cápsula, barra de abas e botão voltar do sistema. Sem sombra, gradiente ou glow.
+- Fonte do sistema, sem caixa alta e sem zero à esquerda. Números com `.monospacedDigit()`.
 - Voz: sem emoji, sem exclamação, botões começam por verbo ("Iniciar treino").
 
 ## Fluxo de tickets (GitHub Issues)
