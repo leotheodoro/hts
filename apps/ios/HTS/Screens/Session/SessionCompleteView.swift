@@ -38,53 +38,49 @@ struct SessionCompleteView: View {
     private var summary: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: HTSSpacing.space7) {
-                VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                    Text("TREINO CONCLUÍDO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                    Text(
-                        verbatim: "\(completion.session.planSnapshot.letter) · \(completion.session.planSnapshot.name)"
-                    )
-                    .htsTextStyle(.uiTitle)
+                VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                    Text("Treino concluído").htsTextStyle(.uiTitle)
+                    Text(verbatim: completion.session.planSnapshot.name)
+                        .htsTextStyle(.body).foregroundStyle(Color.hts.secondary)
                 }
                 XPProgressCard(completion: completion)
                 stats
                 if !completion.recordNames.isEmpty { records }
                 if !completion.newTitles.isEmpty {
                     VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                        Text("TÍTULO DESBLOQUEADO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                        Text("Título desbloqueado").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                         ForEach(completion.newTitles, id: \.self) { title in
-                            Text(title.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.oliveInk)
-                                .padding(.horizontal, HTSSpacing.space3).padding(.vertical, HTSSpacing.space2)
-                                .background(Color.hts.olive)
+                            Text(title.name).htsTextStyle(.bodyStrong)
                         }
                     }
                 }
                 if let promotedArc { arcCard(promotedArc) }
                 if let nextWorkout {
                     VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                        Text("PRÓXIMO TREINO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                        Text("Próximo treino").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                         Text(verbatim: nextWorkout).htsTextStyle(.uiSection)
                     }
                 }
                 HTSButton("Voltar para Home", action: onClose)
             }
-            .foregroundStyle(Color.hts.bone)
+            .foregroundStyle(Color.hts.primary)
             .padding(.horizontal, HTSSpacing.space5)
             .padding(.vertical, HTSSpacing.space8)
         }
-        .background(Color.hts.black)
+        .background(Color.hts.background)
     }
 
     private var stats: some View {
         HStack(alignment: .top, spacing: HTSSpacing.space4) {
-            stat("SÉRIES", String(format: "%02d", completion.progress.completedSets))
-            stat("VOLUME", "\(LoggedSet.format(completion.progress.volumeKg)) kg")
-            stat("TEMPO", ElapsedClock.format(completion.session.duration ?? 0))
+            stat("Séries", String(completion.progress.completedSets))
+            stat("Volume", "\(LoggedSet.format(completion.progress.volumeKg)) kg")
+            stat("Tempo", ElapsedClock.format(completion.session.duration ?? 0))
         }
     }
 
     private var records: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-            Text("LIMITE QUEBRADO").htsTextStyle(.label).foregroundStyle(Color.hts.redText)
+            Text("Limite quebrado").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
             ForEach(completion.recordNames, id: \.self) { name in
                 Text(verbatim: name).htsTextStyle(.bodyStrong)
             }
@@ -92,9 +88,9 @@ struct SessionCompleteView: View {
     }
 
     private func arcCard(_ arc: Arc) -> some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                Text("ARCO CONCLUÍDO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                Text("Arco concluído").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 Text("Próximo arco: \(arc.name)").htsTextStyle(.uiSection)
             }
         }
@@ -102,7 +98,7 @@ struct SessionCompleteView: View {
 
     private func stat(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-            Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
             Text(verbatim: value).htsTextStyle(.data)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,7 +126,7 @@ struct XPProgressCard: View {
         let level = shown.progress
         // A lap restarts the level, so a new level is a higher (prestige, level).
         let newLevel = (shown.prestige, level.level) > (completion.before.prestige, completion.before.level)
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                 Text(verbatim: "+\(progress.xp) XP").htsTextStyle(.uiDisplay)
                 row("Séries", "+\(progress.completedSets * rules.setCompleted)")
@@ -143,15 +139,14 @@ struct XPProgressCard: View {
                     "+\(progress.xp - progress.completedSets * rules.setCompleted - rules.sessionCompleted - progress.records.count * rules.personalRecord)"
                 )
                 HStack {
-                    Text(newLevel ? "NOVO NÍVEL \(level.level)" : "NÍVEL \(level.level)")
-                        .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text(newLevel ? "Novo nível \(level.level)" : "Nível \(level.level)")
+                        .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     Spacer()
                     Text(verbatim: "\(Int(shownXp.rounded()) % Progression().cycleXp) / \(level.end) XP")
                         .htsTextStyle(.dataSm)
                         .monospacedDigit()
                 }
-                ProgressBar(value: level.fraction, highlighted: true)
-                    .frame(height: HTSStroke.bar)
+                ProgressBar(value: level.fraction)
                 ForEach(completion.attributeGains.prefix(revealed), id: \.self) { attribute in
                     attributeRow(attribute)
                         .transition(.opacity)
@@ -168,11 +163,10 @@ struct XPProgressCard: View {
         let level = Progression().levelProgress(xp: xp)
         return VStack(alignment: .leading, spacing: HTSSpacing.space1) {
             HStack(spacing: HTSSpacing.space2) {
-                Text(verbatim: attribute.abbreviation).htsTextStyle(.label)
-                Text(attribute.label).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text(attribute.label).htsTextStyle(.caption)
                 Spacer()
                 Text(verbatim: "+\(after - before) XP").htsTextStyle(.dataSm).monospacedDigit()
-                Text("NÍV \(level.level)").htsTextStyle(.label).foregroundStyle(Color.hts.grey).monospacedDigit()
+                Text("nível \(level.level)").htsTextStyle(.label).foregroundStyle(Color.hts.secondary).monospacedDigit()
             }
             ProgressBar(value: level.fraction)
         }
@@ -212,7 +206,7 @@ struct XPProgressCard: View {
 
     private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack {
-            Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
             Text(verbatim: value).htsTextStyle(.dataSm)
         }
@@ -232,20 +226,20 @@ struct RankUpView: View {
         VStack(spacing: HTSSpacing.space6) {
             Spacer()
             if let prestige {
-                Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey).accessibilityHidden(true)
-                PrestigeStars(count: prestige, style: .pieceTitle)
+                Text("Prestígio").htsTextStyle(.label).foregroundStyle(Color.hts.secondary).accessibilityHidden(true)
+                PrestigeStars(count: prestige, style: .uiTitle)
             } else {
-                Text("NOVA PATENTE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                Text("Nova patente").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 RankMark(rank: rank)
             }
-            Text(verbatim: rank.name.uppercased()).htsTextStyle(.pieceSub).foregroundStyle(Color.hts.khaki)
-            Text("Nível \(level)").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            Text(verbatim: rank.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Nível \(level)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
             HTSButton("Continuar", action: onContinue)
         }
         .padding(HTSSpacing.space5)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.hts.black)
+        .background(Color.hts.background)
     }
 }
 
@@ -254,16 +248,15 @@ private struct RankMark: View {
     let rank: Rank
 
     var body: some View {
-        let size = HTSTextStyle.brandStack.size
+        let size = CGFloat(80)
         if rank.id == .hero {
             Image("rank-hero").renderingMode(.template).resizable().scaledToFit()
                 .frame(width: size, height: size)
-                .foregroundStyle(Color.hts.bone)
+                .foregroundStyle(Color.hts.primary)
                 .accessibilityLabel(Text(verbatim: rank.name))
         } else {
-            Text(verbatim: rank.id.rawValue).htsTextStyle(.pieceTitle)
-                .font(.custom(HTSFontFamily.display.postScriptName(weight: 900), size: size))
-                .foregroundStyle(Color.hts.bone)
+            Text(verbatim: rank.id.rawValue).font(.system(size: size, weight: .bold))
+                .foregroundStyle(Color.hts.primary)
         }
     }
 }

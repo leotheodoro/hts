@@ -1,3 +1,5 @@
+> O app iOS não segue mais este documento: veja `app-design-system.md` (ADR 0043). Onde o texto abaixo fala do app, vale o outro.
+
 Hard To Submit é uma marca de BJJ premium para quem não bate. O primeiro produto é uma rashguard de qualidade extrema, tecido premium e alta durabilidade. O kanji da marca é 不屈 (fukutsu): indomável, que não se rende. Este sistema vale para toda peça: rashguard, camiseta, banner, redes e o app de treino.
 
 ## Essência

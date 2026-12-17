@@ -20,6 +20,9 @@ struct LocalNotificationRestAlerts: RestAlerts {
 
     func schedule(at date: Date, exerciseName: String) async {
         guard !TestHost.isRunningTests else { return }
+        #if DEBUG
+            if DemoData.skipsNotificationPrompt { return }
+        #endif
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         if settings.authorizationStatus == .notDetermined {

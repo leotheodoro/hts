@@ -93,10 +93,10 @@ O deploy é automático a cada push na `main` (`render.yaml`, ADR 0025). Para cr
 ## Notas
 
 - O Postgres do docker-compose escuta na porta **5442** do host, para não conflitar com outro Postgres local. Os testes da API usam o banco `hts_test`, criado pelo script em `docker/postgres/init`.
-- O app desliga o Liquid Glass (`UIDesignRequiresCompatibility` no `project.yml`). A barra de vidro ignora as cores das abas e acrescenta blur. A Apple vai remover essa chave em uma versão futura; até lá, a barra fica opaca e segue os tokens.
+- O visual do app segue `docs/design/app-design-system.md`, com tokens em `packages/design-tokens/app-tokens.json`. A marca e o site usam `tokens.json`.
 - `make ios-*` escolhe o simulador pelo nome, através de `scripts/ios-simulator-id.sh`. Para usar outro aparelho: `make ios-test SIMULATOR="iPhone 17 Pro"`.
 - Argumentos de lançamento em Debug: `-HTSInitialTab profile` abre numa aba (`home`, `arcs`, `journal`, `profile`); `-HTSSeedDemo YES` cria arcos e um treino de exemplo numa sessão local, sem login; `-HTSDemoActivities YES` acrescenta atividades do Garmin de exemplo.
-- Fontes: TTF estáticos do Google Fonts (OFL), com as licenças em `HTSDesign/Resources/Fonts/Licenses`. O Noto Serif JP 900 é um subset (13 KB) só com os kanji de `packages/design-tokens/kanji.txt`; outro kanji cai na fonte do sistema. Para incluir mais, edite a lista e rode `scripts/subset-kanji-font.sh` (precisa de `pipx install fonttools`).
+- `-HTSOpenPage habits` (Debug) abre uma página sobre a Home: `account`, `trainingSettings`, `battle`, `titles`, `attributes`, `habits`, `integrations`, `progress`, `evolution`. `-HTSOpenJiuJitsu YES` abre o registro de jiu-jitsu. A fonte do app é a do sistema.
 
 ## Comandos
 

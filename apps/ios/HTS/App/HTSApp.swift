@@ -8,7 +8,6 @@ struct HTSApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        HTSFonts.register()
         UNUserNotificationCenter.current().delegate = ForegroundNotificationDelegate.shared
     }
 

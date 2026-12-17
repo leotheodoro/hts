@@ -11,11 +11,11 @@ struct ProgressScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+            Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
             if let athlete = app.athlete, let model {
                 currentCard(athlete, model)
-                section("PATENTES") { ladderCard(model) }
-                section("ATRIBUTOS · ÚLTIMOS 30 DIAS") { attributesCard(model) }
+                section("Patentes") { ladderCard(model) }
+                section("Atributos · últimos 30 dias") { attributesCard(model) }
                 radarCard(model)
             }
         }
@@ -29,13 +29,13 @@ struct ProgressScreen: View {
 
     private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-            Text(title).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            Text(title).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
             content()
         }
     }
 
     private func currentCard(_ athlete: Athlete, _ model: ProgressModel) -> some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                 HStack(spacing: HTSSpacing.space4) {
                     if let rank = model.history?.rank { RankBadge(rank: rank) }
@@ -43,8 +43,8 @@ struct ProgressScreen: View {
                         Text(verbatim: athlete.displayName).htsTextStyle(.uiSection)
                         if let history = model.history {
                             HStack(spacing: HTSSpacing.space2) {
-                                Text(verbatim: "\(history.rank.name.uppercased()) · NÍVEL \(history.level)")
-                                    .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                                Text(verbatim: "\(history.rank.name) · nível \(history.level)")
+                                    .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                                 PrestigeStars(count: history.prestige)
                             }
                         }
@@ -52,9 +52,9 @@ struct ProgressScreen: View {
                 }
                 if let level = model.levelProgress, let history = model.history {
                     VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                        ProgressBar(value: level.fraction, highlighted: true).frame(height: HTSStroke.bar)
+                        ProgressBar(value: level.fraction)
                         HStack {
-                            Text("XP").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                            Text("XP").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                             Spacer()
                             Text(verbatim: "\(history.lapXp) / \(level.end)").htsTextStyle(.dataSm)
                                 .monospacedDigit()
@@ -66,10 +66,10 @@ struct ProgressScreen: View {
     }
 
     private func ladderCard(_ model: ProgressModel) -> some View {
-        NotchCard {
+        HTSCard(vertical: HTSSpacing.space3) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(model.ladder.enumerated()), id: \.element.id) { index, step in
-                    if index > 0 { Rectangle().fill(Color.hts.track).frame(height: HTSStroke.hair) }
+                    if index > 0 { RowDivider() }
                     ladderRow(step).padding(.vertical, HTSSpacing.space2)
                 }
             }
@@ -82,11 +82,11 @@ struct ProgressScreen: View {
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                 Text(verbatim: step.rank.name).htsTextStyle(.bodyStrong)
                 if let note = note(step) {
-                    Text(note).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                    Text(note).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
             }
             Spacer()
-            Text(verbatim: "NÍVEL \(step.rank.minLevel)").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            Text(verbatim: "Nível \(step.rank.minLevel)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 .monospacedDigit()
         }
         .opacity(step.state == .locked ? HTSOpacity.locked : 1)
@@ -104,35 +104,35 @@ struct ProgressScreen: View {
     }
 
     private func attributesCard(_ model: ProgressModel) -> some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                 ForEach(model.attributes) { row in
                     attributeLine(
-                        abbreviation: row.attribute.abbreviation, label: row.attribute.label, level: row.level,
+                        label: row.attribute.label, level: row.level,
                         change: row.change, fraction: row.fraction)
                 }
                 attributeLine(
-                    abbreviation: "DIS", label: "Disciplina", level: model.discipline.level,
+                    label: "Disciplina", level: model.discipline.level,
                     change: model.discipline.change, fraction: model.discipline.fraction)
                 attributeLine(
-                    abbreviation: "TÉC", label: "Técnica", level: model.technique.level,
+                    label: "Técnica", level: model.technique.level,
                     change: model.technique.change, fraction: model.technique.fraction)
             }
         }
     }
 
     private func attributeLine(
-        abbreviation: String, label: LocalizedStringKey, level: Int, change: Int, fraction: Double
+        label: LocalizedStringKey, level: Int, change: Int, fraction: Double
     ) -> some View {
         HStack(spacing: HTSSpacing.space3) {
-            Text(verbatim: abbreviation).htsTextStyle(.label)
-                .frame(width: 40, alignment: .leading)
+            Text(label).htsTextStyle(.caption)
+                .frame(width: 88, alignment: .leading)
             ProgressBar(value: fraction)
             Text(verbatim: "\(level)").htsTextStyle(.dataSm).monospacedDigit()
                 .frame(width: 28, alignment: .trailing)
             Text(verbatim: change > 0 ? "+\(change)" : "=").htsTextStyle(.dataSm)
                 .monospacedDigit()
-                .foregroundStyle(change > 0 ? Color.hts.bone : Color.hts.greyApp)
+                .foregroundStyle(change > 0 ? Color.hts.primary : Color.hts.secondary)
                 .frame(width: 32, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
@@ -141,13 +141,13 @@ struct ProgressScreen: View {
     }
 
     private func radarCard(_ model: ProgressModel) -> some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                Text("AGORA E HÁ 30 DIAS").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                Text("Agora e há 30 dias").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 AttributeRadar(rows: model.attributes).frame(height: 220)
                 HStack(spacing: HTSSpacing.space4) {
-                    Text("— Agora").foregroundStyle(Color.hts.khaki)
-                    Text("- - Há 30 dias").foregroundStyle(Color.hts.greyApp)
+                    Text("Agora").foregroundStyle(Color.hts.primary)
+                    Text("Há 30 dias (tracejado)").foregroundStyle(Color.hts.secondary)
                 }
                 .htsTextStyle(.label)
             }
@@ -172,14 +172,14 @@ struct AttributeRadar: View {
                 }
                 polygon(rows.map { Double($0.levelBefore) / scale }, center, radius)
                     .stroke(
-                        Color.hts.greyApp,
+                        Color.hts.secondary,
                         style: StrokeStyle(lineWidth: HTSStroke.hair, dash: [HTSSpacing.space1, HTSSpacing.space1]))
                 polygon(rows.map { Double($0.level) / scale }, center, radius)
-                    .fill(Color.hts.khaki.opacity(HTSOpacity.radar))
+                    .fill(Color.hts.primary.opacity(HTSOpacity.radar))
                 polygon(rows.map { Double($0.level) / scale }, center, radius)
-                    .stroke(Color.hts.khaki, lineWidth: HTSStroke.hair)
+                    .stroke(Color.hts.primary, lineWidth: HTSStroke.hair)
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    Text(verbatim: row.attribute.abbreviation).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text(verbatim: row.attribute.abbreviation).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                         .position(Self.point(index, count: rows.count, value: 1, center, radius + HTSSpacing.space4))
                 }
             }

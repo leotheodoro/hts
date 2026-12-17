@@ -37,26 +37,27 @@ struct JournalScreen: View {
     }
 
     private func totals(_ model: JournalModel) -> some View {
-        HStack(alignment: .top, spacing: HTSSpacing.space4) {
-            total("TREINOS", String(format: "%02d", model.entries.count))
-            total("SÉRIES", String(format: "%02d", model.totalSets))
-            total("VOLUME", "\(LoggedSet.format(model.totalVolume.rounded(0))) kg")
+        HTSCard {
+            HStack(alignment: .top, spacing: HTSSpacing.space4) {
+                total("Treinos", "\(model.entries.count)")
+                total("Séries", "\(model.totalSets)")
+                total("Volume", "\(LoggedSet.format(model.totalVolume.rounded(0))) kg")
+            }
         }
     }
 
     private func total(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-            Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-            Text(verbatim: value).htsTextStyle(.data).lineLimit(1).minimumScaleFactor(0.6)
+            Text(verbatim: value).font(.hts(.data)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private func sessions(_ model: JournalModel) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-            Text("TREINOS").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
             if model.items.isEmpty {
-                Text("Os treinos concluídos aparecem aqui.").htsTextStyle(.body).foregroundStyle(Color.hts.greyApp)
+                Text("Os treinos concluídos aparecem aqui.").htsTextStyle(.body).foregroundStyle(Color.hts.secondary)
             }
             ForEach(model.items) { item in
                 switch item {
@@ -91,17 +92,17 @@ private struct SessionRow: View {
     let entry: JournalModel.Entry
 
     var body: some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                 HStack {
-                    Text(verbatim: "\(entry.session.localDate.short) · TR \(String(format: "%02d", entry.number))")
-                        .htsTextStyle(.dataSm).foregroundStyle(Color.hts.grey)
+                    Text(verbatim: entry.session.localDate.short)
+                        .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                     Spacer()
-                    Text(verbatim: "+\(entry.progress.xp) XP").htsTextStyle(.dataSm)
+                    Text(verbatim: "+\(entry.progress.xp) XP").htsTextStyle(.caption)
                 }
-                Text(verbatim: "\(entry.session.planSnapshot.letter) · \(entry.session.planSnapshot.name)")
+                Text(verbatim: entry.session.planSnapshot.name)
                     .htsTextStyle(.uiSection)
-                Text(summary).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text(summary).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -122,13 +123,13 @@ private struct ActivityRow: View {
     let entry: ProgressService.ActivityEntry
 
     var body: some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                 HStack {
                     Text(verbatim: LocalDate(entry.activity.startedAt, in: .current).short)
-                        .htsTextStyle(.dataSm).foregroundStyle(Color.hts.grey)
+                        .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                     Spacer()
-                    Text(verbatim: "+\(entry.xp.xp) XP").htsTextStyle(.dataSm).monospacedDigit()
+                    Text(verbatim: "+\(entry.xp.xp) XP").htsTextStyle(.caption).monospacedDigit()
                 }
                 HStack {
                     Text(entry.activity.typeLabel).htsTextStyle(.uiSection)
@@ -136,7 +137,7 @@ private struct ActivityRow: View {
                     GarminBadge()
                 }
                 Text(verbatim: entry.activity.summary()).htsTextStyle(.caption).monospacedDigit()
-                    .foregroundStyle(Color.hts.greyApp)
+                    .foregroundStyle(Color.hts.secondary)
                 if !entry.xp.attributes.isEmpty { AttributeBadges(attributes: entry.xp.attributes) }
             }
         }
@@ -150,19 +151,19 @@ private struct JiuJitsuRow: View {
 
     var body: some View {
         let xp = Progression().jiuJitsuXP(minutes: training.durationMinutes)
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                 HStack {
                     Text(verbatim: training.localDate.short).htsTextStyle(.dataSm).monospacedDigit()
-                        .foregroundStyle(Color.hts.grey)
+                        .foregroundStyle(Color.hts.secondary)
                     Spacer()
-                    Text(verbatim: "+\(xp.xp) XP").htsTextStyle(.dataSm).monospacedDigit()
+                    Text(verbatim: "+\(xp.xp) XP").htsTextStyle(.caption).monospacedDigit()
                 }
                 HStack(alignment: .firstTextBaseline) {
                     Text("Jiu-jitsu").htsTextStyle(.uiSection)
                     Spacer()
                     Text(verbatim: JiuJitsuDuration.label(training.durationMinutes)).htsTextStyle(.dataSm)
-                        .monospacedDigit().foregroundStyle(Color.hts.greyApp)
+                        .monospacedDigit().foregroundStyle(Color.hts.secondary)
                 }
             }
         }

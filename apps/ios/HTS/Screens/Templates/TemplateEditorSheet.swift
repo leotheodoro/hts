@@ -18,8 +18,8 @@ struct TemplateEditorSheet: View {
             ScrollView {
                 if let draft = Binding($draft) {
                     VStack(alignment: .leading, spacing: HTSSpacing.space7) {
-                        HTSTextField(label: "NOME", text: draft.name)
-                        HTSTextField(label: "FOCO (OPCIONAL)", text: draft.focus, prompt: "Força e explosão")
+                        HTSTextField(label: "Nome", text: draft.name)
+                        HTSTextField(label: "Foco (opcional)", text: draft.focus, prompt: "Força e explosão")
                         ForEach(draft.blocks) { $block in
                             BlockEditor(
                                 block: $block, index: index(of: block.id), database: database, athleteId: athleteId,
@@ -29,7 +29,7 @@ struct TemplateEditorSheet: View {
                             draft.wrappedValue.blocks.append(.init(exercises: [.init()]))
                         }
                         if let error {
-                            Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                            Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
                         }
                     }
                     .padding(.horizontal, HTSSpacing.space5)
@@ -37,16 +37,16 @@ struct TemplateEditorSheet: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.hts.black)
+            .background(Color.hts.background)
             .navigationTitle(draft.map { "\($0.letter) · \($0.name)" } ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }.tint(Color.hts.bone)
+                    Button("Cancelar") { dismiss() }.tint(Color.hts.primary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salvar") { Task { await save() } }
-                        .tint(Color.hts.bone)
+                        .tint(Color.hts.primary)
                         .disabled(!(draft?.isValid ?? false))
                 }
             }
@@ -89,11 +89,11 @@ private struct BlockEditor: View {
     let onRemove: () -> Void
 
     var body: some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                 HStack(spacing: HTSSpacing.space2) {
-                    Text(verbatim: String(format: "BLOCO %02d", index + 1)).htsTextStyle(.label)
-                        .foregroundStyle(Color.hts.grey)
+                    Text(verbatim: "Bloco \(index + 1)").htsTextStyle(.label)
+                        .foregroundStyle(Color.hts.secondary)
                     Spacer()
                     if index > 0 {
                         IconButton(symbol: "arrow.up", label: "Subir bloco", action: onMoveUp)
@@ -107,9 +107,9 @@ private struct BlockEditor: View {
                 } label: {
                     HStack {
                         Text(block.kind.label).htsTextStyle(.uiSection)
-                        Image(systemName: "chevron.down").fontWeight(.light)
+                        Image(systemName: "chevron.down")
                     }
-                    .foregroundStyle(Color.hts.bone)
+                    .foregroundStyle(Color.hts.primary)
                     .frame(minHeight: 44)
                 }
                 HStack(spacing: HTSSpacing.space2) {
@@ -124,7 +124,7 @@ private struct BlockEditor: View {
                     }
                 }
                 if block.kind == .fightRound {
-                    HTSStepper("DURAÇÃO", value: $block.durationMinutes, in: 1...60) { "\($0) min" }
+                    HTSStepper("Duração", value: $block.durationMinutes, in: 1...60) { "\($0) min" }
                 }
                 ForEach($block.exercises) { $exercise in
                     Divider().overlay(Color.hts.line)
@@ -155,7 +155,7 @@ private struct ExerciseEditor: View {
                 TextField("Exercício", text: $exercise.name)
                     .focused($nameFocused)
                     .htsTextStyle(.bodyStrong)
-                    .foregroundStyle(Color.hts.bone)
+                    .foregroundStyle(Color.hts.primary)
                     .frame(minHeight: 44)
                     .textInputAutocapitalization(.words)
                 IconButton(symbol: "xmark", label: "Remover exercício", action: onRemove)
@@ -168,33 +168,32 @@ private struct ExerciseEditor: View {
                             exercise.unit = suggestion.unit
                             nameFocused = false
                         } label: {
-                            Text(verbatim: suggestion.name).htsTextStyle(.body).foregroundStyle(Color.hts.bone)
+                            Text(verbatim: suggestion.name).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         }
                     }
                 }
                 .padding(.horizontal, HTSSpacing.space3)
-                .background(Color.hts.black)
-                .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+                .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
             }
             HStack(spacing: HTSSpacing.space2) {
-                SmallField(label: "SÉRIES", text: $exercise.setsText, keyboard: .numbersAndPunctuation)
+                SmallField(label: "Séries", text: $exercise.setsText, keyboard: .numbersAndPunctuation)
                     .frame(width: 72)
-                SmallField(label: "ALVO", text: $exercise.targetText, prompt: "8", keyboard: .numbersAndPunctuation)
+                SmallField(label: "Alvo", text: $exercise.targetText, prompt: "8", keyboard: .numbersAndPunctuation)
                 Menu {
                     ForEach(ExerciseUnit.allCases, id: \.self) { unit in
                         Button(unit.shortLabel) { exercise.unit = unit }
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                        FieldLabel(text: "UNID.")
-                        Text(exercise.unit.shortLabel).htsTextStyle(.dataSm).foregroundStyle(Color.hts.bone)
+                        FieldLabel(text: "Unid.")
+                        Text(exercise.unit.shortLabel).htsTextStyle(.dataSm).foregroundStyle(Color.hts.primary)
                             .frame(minHeight: 44)
                     }
                 }
                 .frame(width: 56)
                 SmallField(
-                    label: "DESC.",
+                    label: "Desc.",
                     text: Binding(
                         get: { exercise.restSeconds.map(String.init) ?? "" },
                         set: { exercise.restSeconds = Int($0) }),
@@ -203,25 +202,24 @@ private struct ExerciseEditor: View {
                 .frame(width: 64)
             }
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                FieldLabel(text: "OBSERVAÇÕES")
+                FieldLabel(text: "Observações")
                 TextField(
                     text: $exercise.notes,
-                    prompt: Text("Progressão de carga semanal").foregroundStyle(Color.hts.tabIdle),
+                    prompt: Text("Progressão de carga semanal").foregroundStyle(Color.hts.tertiary),
                     axis: .vertical
                 ) { Text("Observações") }
                 .lineLimit(1...4)
                 .htsTextStyle(.caption)
-                .foregroundStyle(Color.hts.bone)
+                .foregroundStyle(Color.hts.primary)
                 .padding(HTSSpacing.space2)
                 .frame(minHeight: 44)
-                .background(Color.hts.black)
-                .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+                .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
             }
             Group {
                 if !exercise.targetText.isEmpty && exercise.parsed == nil {
-                    Text("Alvo inválido. Use 8, 6-6-3-3, 12/12, 10-20 ou máx.").foregroundStyle(Color.hts.redText)
+                    Text("Alvo inválido. Use 8, 6-6-3-3, 12/12, 10-20 ou máx.").foregroundStyle(Color.hts.danger)
                 } else if let hint = exercise.loadHint {
-                    Text(verbatim: hint.label).foregroundStyle(Color.hts.greyApp)
+                    Text(verbatim: hint.label).foregroundStyle(Color.hts.secondary)
                 }
             }
             .htsTextStyle(.caption)
@@ -247,14 +245,13 @@ private struct SmallField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
             FieldLabel(text: label)
-            TextField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tabIdle)) { Text(label) }
+            TextField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tertiary)) { Text(label) }
                 .keyboardType(keyboard)
                 .htsTextStyle(.dataSm)
-                .foregroundStyle(Color.hts.bone)
+                .foregroundStyle(Color.hts.primary)
                 .padding(.horizontal, HTSSpacing.space2)
                 .frame(minHeight: 44)
-                .background(Color.hts.black)
-                .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+                .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
         }
     }
 }
@@ -268,16 +265,16 @@ private struct AttributeChip: View {
         Button(action: action) {
             Text(verbatim: attribute.abbreviation)
                 .htsTextStyle(.label)
-                .foregroundStyle(selected ? Color.hts.oliveInk : Color.hts.greyApp)
+                .foregroundStyle(selected ? Color.hts.onPrimary : Color.hts.secondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(selected ? Color.hts.olive : Color.clear)
-                .overlay(Rectangle().strokeBorder(selected ? Color.clear : Color.hts.line, lineWidth: HTSStroke.hair))
+                .background(selected ? Color.hts.primary : Color.hts.surfaceRaised, in: .capsule)
         }
         .accessibilityLabel(attribute.label)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
+/// Round 44 pt button with a symbol.
 struct IconButton: View {
     let symbol: String
     let label: LocalizedStringKey
@@ -285,9 +282,10 @@ struct IconButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).fontWeight(.light).frame(width: 44, height: 44)
+            Image(systemName: symbol).font(.hts(.bodyStrong)).frame(width: 44, height: 44)
+                .background(Color.hts.surfaceRaised, in: .circle)
         }
-        .foregroundStyle(Color.hts.bone)
+        .foregroundStyle(Color.hts.primary)
         .accessibilityLabel(label)
     }
 }

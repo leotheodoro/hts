@@ -1,21 +1,13 @@
 import HTSDesign
 import SwiftUI
 
-/// Square box of a habit: empty on `line-strong`, filled `bone` with a check when done. Never `blood`: a habit is not
-/// the main action nor a record.
+/// Round check of a habit or block: an outline, or a filled circle when done.
 struct HabitCheckbox: View {
     let done: Bool
 
     var body: some View {
-        Rectangle()
-            .fill(done ? Color.hts.bone : Color.clear)
-            .overlay(Rectangle().strokeBorder(done ? Color.hts.bone : Color.hts.lineStrong, lineWidth: HTSStroke.hair))
-            .overlay {
-                if done {
-                    Image(systemName: "checkmark").htsTextStyle(.dataSm).foregroundStyle(Color.hts.black)
-                }
-            }
-            .frame(width: HTSSpacing.space5, height: HTSSpacing.space5)
+        Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: HTSSpacing.space6))
+            .foregroundStyle(done ? Color.hts.primary : Color.hts.lineStrong)
             .accessibilityHidden(true)
     }
 }

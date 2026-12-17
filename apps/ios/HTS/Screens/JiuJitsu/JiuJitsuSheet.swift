@@ -33,13 +33,13 @@ struct JiuJitsuSheet: View {
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
             }
-            .background(Color.hts.black)
+            .background(Color.hts.background)
             .navigationTitle("Treino de jiu-jitsu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if levelUp == nil {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancelar") { dismiss() }.tint(Color.hts.bone)
+                        Button("Cancelar") { dismiss() }.tint(Color.hts.primary)
                     }
                 }
             }
@@ -50,10 +50,10 @@ struct JiuJitsuSheet: View {
 
     @ViewBuilder private var form: some View {
         HTSStepper(
-            "DURAÇÃO", value: $minutes, in: rules.blockMinutes...rules.maxMinutes, step: rules.blockMinutes,
+            "Duração", value: $minutes, in: rules.blockMinutes...rules.maxMinutes, step: rules.blockMinutes,
             format: JiuJitsuDuration.label)
         VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-            Text("DIA").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            Text("Dia").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
             LazyVGrid(
                 columns: Array(
                     repeating: GridItem(.flexible(), spacing: HTSSpacing.space2), count: Self.dayColumns),
@@ -69,13 +69,12 @@ struct JiuJitsuSheet: View {
         }
         let xp = Progression().jiuJitsuXP(minutes: minutes)
         Text("+\(xp.xp) XP · GÁS +\(xp.conditioningXP) · TÉC +\(xp.techniqueXP)")
-            .htsTextStyle(.dataSm).monospacedDigit().foregroundStyle(Color.hts.greyApp)
+            .htsTextStyle(.dataSm).monospacedDigit().foregroundStyle(Color.hts.secondary)
         if failed {
             Text("Não foi possível registrar o treino.").htsTextStyle(.caption)
-                .foregroundStyle(Color.hts.redText)
+                .foregroundStyle(Color.hts.danger)
         }
-        // Bone, never blood: logging jiu-jitsu is not the screen's main action (spec 2026-11-30).
-        HTSButton("Registrar treino", kind: .ghost) { Task { await save() } }
+        HTSButton("Registrar treino") { Task { await save() } }
             .disabled(saving)
     }
 
@@ -84,17 +83,18 @@ struct JiuJitsuSheet: View {
             // A completed lap (ADR 0041): "PRESTÍGIO" with the new stars, back to Recruta.
             if let prestige = levelUp.prestige {
                 HStack(spacing: HTSSpacing.space3) {
-                    Text("PRESTÍGIO").htsTextStyle(.label).foregroundStyle(Color.hts.grey).accessibilityHidden(true)
+                    Text("Prestígio").htsTextStyle(.label).foregroundStyle(Color.hts.secondary).accessibilityHidden(
+                        true)
                     PrestigeStars(count: prestige, style: .uiSection)
                 }
             }
             HStack(spacing: HTSSpacing.space4) {
                 if let rank = levelUp.rank { RankBadge(rank: rank) }
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                    Text("NÍVEL \(levelUp.level)").htsTextStyle(.uiSection).monospacedDigit()
-                        .foregroundStyle(Color.hts.bone)
+                    Text("Nível \(levelUp.level)").htsTextStyle(.uiSection).monospacedDigit()
+                        .foregroundStyle(Color.hts.primary)
                     if let rank = levelUp.rank {
-                        Text(verbatim: rank.name.uppercased()).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                        Text(verbatim: rank.name).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     }
                 }
             }
@@ -130,13 +130,12 @@ private struct DayChip: View {
     var body: some View {
         Button(action: action) {
             title
-                .htsTextStyle(.label).monospacedDigit()
+                .font(.hts(.label))
                 .lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(selected ? Color.hts.oliveInk : Color.hts.greyApp)
+                .foregroundStyle(selected ? Color.hts.onPrimary : Color.hts.primary)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(selected ? Color.hts.olive : Color.clear)
-                .overlay(Rectangle().strokeBorder(selected ? Color.clear : Color.hts.line, lineWidth: HTSStroke.hair))
-                .contentShape(Rectangle())
+                .background(selected ? Color.hts.primary : Color.hts.surfaceRaised, in: .capsule)
+                .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -149,6 +148,6 @@ enum JiuJitsuDuration {
         let hours = minutes / 60
         let rest = minutes % 60
         if hours == 0 { return "\(minutes) min" }
-        return rest == 0 ? "\(hours)h" : "\(hours)h\(String(format: "%02d", rest))"
+        return rest == 0 ? "\(hours)h" : "\(hours)h\(String(rest))"
     }
 }

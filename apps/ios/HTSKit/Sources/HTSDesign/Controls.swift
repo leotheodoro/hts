@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Square segmented control: selected segment in `bone` on `surface`, others in `grey-app`. 44 pt tall.
+/// Capsule segmented control: the selected segment in `primary`. 44 pt tall.
 public struct HTSSegmented<Value: Hashable>: View {
     private let options: [(value: Value, label: LocalizedStringKey)]
     @Binding private var selection: Value
@@ -19,19 +19,18 @@ public struct HTSSegmented<Value: Hashable>: View {
                 } label: {
                     Text(option.label)
                         .htsTextStyle(.bodyStrong)
-                        .foregroundStyle(selected ? Color.hts.black : Color.hts.greyApp)
+                        .foregroundStyle(selected ? Color.hts.onPrimary : Color.hts.secondary)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(selected ? Color.hts.bone : Color.clear)
+                        .background(selected ? Color.hts.primary : Color.clear, in: .capsule)
                 }
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .background(Color.hts.surface)
-        .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+        .background(Color.hts.surfaceRaised, in: .capsule)
     }
 }
 
-/// Square stepper: −/+ buttons of 44 pt around the value in the `data` style.
+/// Stepper: round −/+ buttons of 44 pt around the value in the `data` style.
 public struct HTSStepper: View {
     private let label: LocalizedStringKey
     @Binding private var value: Int
@@ -52,11 +51,11 @@ public struct HTSStepper: View {
 
     public var body: some View {
         HStack(spacing: HTSSpacing.space3) {
-            Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
             Spacer()
             button("minus", enabled: value - step >= range.lowerBound) { value -= step }
                 .accessibilityLabel("Diminuir")
-            Text(verbatim: format(value)).htsTextStyle(.data).foregroundStyle(Color.hts.bone)
+            Text(verbatim: format(value)).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
                 .frame(minWidth: 64)
                 .accessibilityHidden(true)
             button("plus", enabled: value + step <= range.upperBound) { value += step }
@@ -68,10 +67,10 @@ public struct HTSStepper: View {
 
     private func button(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).fontWeight(.light).frame(width: 44, height: 44)
-                .overlay(Rectangle().strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair))
+            Image(systemName: symbol).frame(width: 44, height: 44)
+                .background(Color.hts.surfaceRaised, in: .circle)
         }
-        .foregroundStyle(enabled ? Color.hts.bone : Color.hts.tabIdle)
+        .foregroundStyle(enabled ? Color.hts.primary : Color.hts.tertiary)
         .disabled(!enabled)
     }
 }
@@ -93,12 +92,12 @@ public struct HTSDateField: View {
                 open.toggle()
             } label: {
                 HStack {
-                    Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
                     Spacer()
                     Text(verbatim: date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.twoDigits)))
-                        .htsTextStyle(.data).foregroundStyle(Color.hts.bone)
-                    Image(systemName: open ? "chevron.up" : "chevron.down").fontWeight(.light)
-                        .foregroundStyle(Color.hts.bone)
+                        .htsTextStyle(.data).foregroundStyle(Color.hts.primary)
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .foregroundStyle(Color.hts.primary)
                 }
                 .frame(minHeight: 44)
             }
@@ -106,10 +105,9 @@ public struct HTSDateField: View {
                 DatePicker("", selection: $date, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .labelsHidden()
-                    .tint(Color.hts.blood)
+                    .tint(Color.hts.primary)
                     .padding(HTSSpacing.space2)
-                    .background(Color.hts.surface)
-                    .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+                    .background(Color.hts.surface, in: .hts(HTSRadius.lg))
             }
         }
     }

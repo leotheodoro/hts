@@ -108,12 +108,3 @@ final class JournalModel {
         await load()
     }
 }
-
-extension LoggedSet {
-    /// "062.5 KG × 06": data style of the design system, zero padded.
-    static func plate(kg: Decimal, reps: Int?) -> String {
-        let value = NSDecimalNumber(decimal: kg).doubleValue
-        let kgText = String(format: "%05.1f", value)
-        return reps.map { "\(kgText) KG × \(String(format: "%02d", $0))" } ?? "\(kgText) KG"
-    }
-}

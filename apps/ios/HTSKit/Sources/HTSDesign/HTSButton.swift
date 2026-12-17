@@ -1,14 +1,17 @@
 import SwiftUI
 
 public enum HTSButtonKind: Sendable {
-    /// Main action: `blood` fill, `on-blood` label, `notch-sm`. One per screen.
+    /// Main action: `primary` fill. One per screen.
     case primary
-    /// Secondary action: `line-strong` border, `bone` label.
+    /// Secondary action: `surface-raised` fill.
     case ghost
-    /// "Conectar Garmin" only: Garmin's blue, the one exception to the brand colors (spec 2026-10-31).
+    /// Deletes something, after a confirmation: `danger` label.
+    case destructive
+    /// "Conectar Garmin" only: Garmin's blue.
     case garmin
 }
 
+/// Capsule button, 52 pt tall.
 public struct HTSButtonStyle: ButtonStyle {
     public var kind: HTSButtonKind
 
@@ -17,36 +20,35 @@ public struct HTSButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        let shape = NotchShape(cut: HTSNotch.sm)
         configuration.label
             .htsTextStyle(.bodyStrong)
             .foregroundStyle(label)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, HTSSpacing.space5)
-            .background {
-                switch kind {
-                case .primary: shape.fill(Color.hts.blood)
-                case .garmin: shape.fill(Color.hts.garmin)
-                case .ghost: EmptyView()
-                }
-            }
-            .overlay {
-                if kind == .ghost { shape.strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair) }
-            }
-            .contentShape(shape)
+            .background(fill, in: .capsule)
+            .contentShape(.capsule)
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .primary: Color.hts.primary
+        case .ghost, .destructive: Color.hts.surfaceRaised
+        case .garmin: Color.hts.garmin
+        }
     }
 
     private var label: Color {
         switch kind {
-        case .primary: Color.hts.onBlood
-        case .ghost: Color.hts.bone
+        case .primary: Color.hts.onPrimary
+        case .ghost: Color.hts.primary
+        case .destructive: Color.hts.danger
         case .garmin: Color.hts.onGarmin
         }
     }
 }
 
-/// Brand button. Labels start with a verb: "Iniciar treino", "Ver treino".
+/// App button. Labels start with a verb: "Iniciar treino", "Ver treino".
 public struct HTSButton: View {
     private let title: LocalizedStringKey
     private let kind: HTSButtonKind

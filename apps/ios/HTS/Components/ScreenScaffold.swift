@@ -1,17 +1,24 @@
 import HTSDesign
 import SwiftUI
 
-/// Common screen frame: the HARD TO SUBMIT wordmark with the 不屈 seal on top (the only stencil in the app), the
-/// screen title, then content.
-struct ScreenScaffold<Content: View>: View {
+/// Common screen frame of a tab: the large title with the screen's round buttons on the right, then content.
+struct ScreenScaffold<Content: View, Trailing: View>: View {
     let title: LocalizedStringKey
+    /// Off on the Home, which has a card for the workout in progress.
+    let showsSessionBar: Bool
+    let trailing: Trailing
     let content: Content
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     @Environment(AppModel.self) private var app
     @Namespace private var top
 
-    init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+    init(
+        title: LocalizedStringKey, showsSessionBar: Bool = true, @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
+        self.showsSessionBar = showsSessionBar
+        self.trailing = trailing()
         self.content = content()
     }
 
@@ -25,40 +32,32 @@ struct ScreenScaffold<Content: View>: View {
 
     private var scroll: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: HTSSpacing.space7) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(Wordmark.text)
-                        .htsTextStyle(.brandApp)
-                        .accessibilityLabel("Hard To Submit")
+            VStack(alignment: .leading, spacing: HTSSpacing.space6) {
+                HStack(spacing: HTSSpacing.space3) {
+                    Text(title)
+                        .htsTextStyle(.uiTitle)
                         .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    if case .offline = app.health {
-                        APIDownBadge()
-                    } else {
-                        Text(verbatim: "不屈")
-                            .font(
-                                .custom(
-                                    HTSFontFamily.kanji.postScriptName(weight: 900), size: HTSTextStyle.brandApp.size)
-                            )
-                            .foregroundStyle(Color.hts.tabIdle)
-                            .accessibilityHidden(true)
-                    }
+                    Spacer(minLength: 0)
+                    if case .offline = app.health { APIDownMark() }
+                    trailing
                 }
+                .frame(minHeight: 44)
                 .id(top)
-                Text(title)
-                    .htsTextStyle(.uiTitle)
-                    .foregroundStyle(Color.hts.bone)
-                    .accessibilityAddTraits(.isHeader)
                 content
             }
             .padding(.horizontal, HTSSpacing.space5)
             .padding(.vertical, HTSSpacing.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .contentMargins(.bottom, BrandTabBar.height, for: .scrollContent)
-        .safeAreaInset(edge: .bottom, spacing: 0) { ActiveSessionBar() }
-        .background(Color.hts.black)
-        .foregroundStyle(Color.hts.bone)
+        .safeAreaInset(edge: .bottom, spacing: 0) { if showsSessionBar { ActiveSessionBar() } }
+        .background(Color.hts.background)
+        .foregroundStyle(Color.hts.primary)
+    }
+}
+
+extension ScreenScaffold where Trailing == EmptyView {
+    init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.init(title: title, trailing: { EmptyView() }, content: content)
     }
 }
 
@@ -73,68 +72,44 @@ extension View {
     }
 }
 
-/// Pushed page: a back button instead of the brand and the screen title.
+/// Pushed page, under the system's back button.
 struct DetailScaffold<Content: View>: View {
     @ViewBuilder let content: Content
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: HTSSpacing.space7) {
-                Button {
-                    dismiss()
-                } label: {
-                    Label("Voltar", systemImage: "chevron.left").htsTextStyle(.bodyStrong).frame(minHeight: 44)
-                }
-                .foregroundStyle(Color.hts.bone)
+            VStack(alignment: .leading, spacing: HTSSpacing.space6) {
                 content
             }
             .padding(.horizontal, HTSSpacing.space5)
-            .padding(.vertical, HTSSpacing.space4)
+            .padding(.vertical, HTSSpacing.space3)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .contentMargins(.bottom, BrandTabBar.height, for: .scrollContent)
         .safeAreaInset(edge: .bottom, spacing: 0) { ActiveSessionBar() }
-        .background(Color.hts.black)
-        .foregroundStyle(Color.hts.bone)
+        .background(Color.hts.background)
+        .foregroundStyle(Color.hts.primary)
     }
 }
 
-/// Example card used by the placeholder screens until each tab gets its ticket.
+/// A label and a short message, for empty states.
 struct PlaceholderCard: View {
     let label: LocalizedStringKey
     let text: LocalizedStringKey
 
     var body: some View {
-        NotchCard {
-            VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                Text(text).htsTextStyle(.body).foregroundStyle(Color.hts.bone)
+        HTSCard {
+            VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                Text(label).htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
+                Text(text).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
         }
     }
 }
 
-/// Takes the place of the 不屈 seal while the API does not answer /health (#139). Red is an alert here.
-struct APIDownBadge: View {
+/// Shows beside the title while the API does not answer /health (#139).
+struct APIDownMark: View {
     var body: some View {
-        Text("API FORA DO AR")
-            .htsTextStyle(.label)
-            .foregroundStyle(Color.hts.onBlood)
-            .padding(.horizontal, HTSSpacing.space2)
-            .padding(.vertical, HTSSpacing.space1)
-            .background(Color.hts.blood)
+        Image(systemName: "icloud.slash").foregroundStyle(Color.hts.secondary)
             .accessibilityLabel("A API está fora do ar. Os dados ficam no aparelho.")
-    }
-}
-
-/// HARD TO in `bone`, SUBMIT in `blood` (#87). The stencil appears only in this wordmark.
-enum Wordmark {
-    static var text: AttributedString {
-        var hard = AttributedString("HARD TO ")
-        hard.foregroundColor = Color.hts.bone
-        var submit = AttributedString("SUBMIT")
-        submit.foregroundColor = Color.hts.blood
-        return hard + submit
     }
 }

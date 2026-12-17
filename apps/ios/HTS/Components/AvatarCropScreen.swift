@@ -2,7 +2,7 @@ import HTSDesign
 import SwiftUI
 import UIKit
 
-/// Frames the new profile photo before it goes up (#157): the photo behind the avatar's notched square, pinch to
+/// Frames the new profile photo before it goes up (#157): the photo behind the avatar's circle, pinch to
 /// zoom, drag to move, and a preview at the size of the Profile's avatar.
 struct AvatarCropScreen: View {
     let image: UIImage
@@ -21,14 +21,13 @@ struct AvatarCropScreen: View {
         GeometryReader { geometry in
             let side = geometry.size.width - 2 * HTSSpacing.space5
             VStack(spacing: HTSSpacing.space5) {
-                Text("Ajuste a foto").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+                Text("Ajuste a foto").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
                     .padding(.top, HTSSpacing.space5)
                 editor(side: side)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 photo(side: Self.previewSide, frameSide: side)
                     .frame(width: Self.previewSide, height: Self.previewSide)
-                    .clipShape(NotchShape(cut: HTSNotch.lg))
-                    .overlay(NotchShape(cut: HTSNotch.lg).strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair))
+                    .clipShape(Circle())
                     .accessibilityLabel("Prévia da foto")
                 VStack(spacing: HTSSpacing.space3) {
                     HTSButton("Usar foto") { onUse(crop.rect(imageSize: image.size, side: side)) }
@@ -38,17 +37,16 @@ struct AvatarCropScreen: View {
                 .padding(.bottom, HTSSpacing.space5)
             }
         }
-        .background(Color.hts.black.ignoresSafeArea())
+        .background(Color.hts.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
     }
 
     /// The whole photo, dimmed outside the frame, with the gestures.
     private func editor(side: CGFloat) -> some View {
-        // The notch grows with the frame, so the frame has the avatar's exact shape.
-        let shape = NotchShape(cut: HTSNotch.lg * side / Self.previewSide)
+        let shape = Circle()
         return ZStack {
             photo(side: side, frameSide: side)
-            Rectangle().fill(Color.hts.black.opacity(HTSOpacity.scrim))
+            Rectangle().fill(Color.hts.background.opacity(HTSOpacity.scrim))
                 .mask {
                     Rectangle().overlay { shape.frame(width: side, height: side).blendMode(.destinationOut) }
                         .compositingGroup()

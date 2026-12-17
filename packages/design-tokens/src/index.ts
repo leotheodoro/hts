@@ -5,7 +5,8 @@ import type { TokenFile } from "./tokens.js";
 export { renderSwift } from "./swift.js";
 export * from "./tokens.js";
 
-export const tokensPath = new URL("../tokens.json", import.meta.url);
+/** The iOS app's tokens (docs/decisions/0043). tokens.json holds the brand's, used by the site. */
+export const tokensPath = new URL("../app-tokens.json", import.meta.url);
 export const swiftOutputPath = new URL(
   "../../../apps/ios/HTSKit/Sources/HTSDesign/Generated/Tokens.swift",
   import.meta.url,

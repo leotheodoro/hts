@@ -15,8 +15,8 @@ struct WorkoutScreen: View {
                 header(plan, arc)
                 if let evolution = model.evolution { EvolutionTable(evolution: evolution) }
                 startSection(model)
-                ForEach(Array(plan.blocks.enumerated()), id: \.element.block.id) { index, block in
-                    blockSection(block, number: index + 1)
+                ForEach(plan.blocks, id: \.block.id) { block in
+                    blockSection(block)
                 }
             }
         }
@@ -30,17 +30,14 @@ struct WorkoutScreen: View {
 
     private func header(_ plan: TemplatePlan, _ arc: Arc) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-            HStack(spacing: HTSSpacing.space2) {
-                Text(verbatim: [arc.kanji, arc.name.uppercased()].compactMap { $0 }.joined(separator: " · "))
-                    .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                if plan.template.isTest { TestTag() }
-            }
             Text(
                 verbatim: plan.template.isTest
                     ? plan.template.name : "\(plan.template.letter) · \(plan.template.name)"
             ).htsTextStyle(.uiTitle)
+            Text(plan.template.isTest ? "\(arc.name) · Teste" : "\(arc.name)")
+                .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             if let focus = plan.template.focus {
-                Text(verbatim: focus).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text(verbatim: focus).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
         }
     }
@@ -55,38 +52,31 @@ struct WorkoutScreen: View {
             }
         case .busy:
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                Text("Há um treino em andamento.").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text("Há um treino em andamento.").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 HTSButton("Continuar treino", kind: .ghost) { app.showsActiveSession = true }
             }
         case .locked:
             Text(model.arc?.status == .completed ? "Arco concluído." : "Arco bloqueado. Conclua o arco atual antes.")
-                .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
         case .empty:
-            Text("Este treino ainda não tem exercícios.").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            Text("Este treino ainda não tem exercícios.").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
         }
     }
 
-    private func blockSection(_ block: BlockPlan, number: Int) -> some View {
+    private func blockSection(_ block: BlockPlan) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-            HStack(spacing: HTSSpacing.space2) {
-                Group {
-                    Text(verbatim: String(format: "%02d", number))
-                    Text(block.block.kind.label).textCase(.uppercase)
-                    if block.block.kind == .fightRound, let minutes = block.block.durationMinutes {
-                        Text(verbatim: "· \(minutes) MIN")
-                    }
-                }
-                .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                AttributeBadges(attributes: block.block.attributes)
-            }
-            NotchCard {
+            BlockLabel(
+                kind: block.block.kind,
+                minutes: block.block.kind == .fightRound ? block.block.durationMinutes : nil,
+                attributes: block.block.attributes)
+            HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                     ForEach(block.exercises, id: \.prescription.id) { planned in
                         HStack(alignment: .center, spacing: HTSSpacing.space2) {
                             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                                 Text(verbatim: planned.exercise.name).htsTextStyle(.bodyStrong)
-                                Text(verbatim: prescription(planned)).htsTextStyle(.dataSm)
-                                    .foregroundStyle(Color.hts.greyApp).monospacedDigit()
+                                Text(verbatim: prescription(planned)).htsTextStyle(.caption)
+                                    .foregroundStyle(Color.hts.secondary)
                                 if let notes = planned.prescription.notes { ExerciseNotes(text: notes) }
                             }
                             Spacer(minLength: 0)
@@ -113,30 +103,30 @@ struct WorkoutScreen: View {
 }
 
 /// EVOLUÇÃO of a treino teste (#216): the run before and the last one, side by side, with the difference. Better in
-/// `redText` (a record), worse in grey.
+/// `primary`, worse in `secondary`.
 struct EvolutionTable: View {
     let evolution: TestEvolution
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-            Text("EVOLUÇÃO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-            NotchCard {
+            Text("Evolução").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
+            HTSCard {
                 Grid(alignment: .trailing, horizontalSpacing: HTSSpacing.space3, verticalSpacing: HTSSpacing.space3) {
                     GridRow {
-                        Text("EXERCÍCIO").gridColumnAlignment(.leading)
+                        Text("Exercício").gridColumnAlignment(.leading)
                         if let previous = evolution.previousDate { Text(verbatim: Self.day(previous)) }
                         Text(verbatim: Self.day(evolution.latestDate))
                         if evolution.previousDate != nil { Color.clear.frame(width: 1, height: 1) }
                     }
-                    .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     ForEach(evolution.rows, id: \.name) { row in
                         GridRow {
-                            Text(verbatim: row.name).htsTextStyle(.body).foregroundStyle(Color.hts.bone)
+                            Text(verbatim: row.name).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
                                 .multilineTextAlignment(.leading)
-                            if evolution.previousDate != nil { value(row.previous, color: Color.hts.greyApp) }
-                            value(row.latest, color: Color.hts.bone)
+                            if evolution.previousDate != nil { value(row.previous, color: Color.hts.secondary) }
+                            value(row.latest, color: Color.hts.primary)
                             if evolution.previousDate != nil {
-                                value(row.delta, color: row.trend == .better ? Color.hts.redText : Color.hts.grey)
+                                value(row.delta, color: row.trend == .better ? Color.hts.primary : Color.hts.secondary)
                             }
                         }
                     }
@@ -155,14 +145,5 @@ struct EvolutionTable: View {
         else { return date.description }
         return value.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "pt_BR")))
             .replacingOccurrences(of: ".", with: "").replacingOccurrences(of: " de ", with: " ")
-    }
-}
-
-/// TESTE: the tag of a treino teste (#216).
-struct TestTag: View {
-    var body: some View {
-        Text("TESTE").htsTextStyle(.label).foregroundStyle(Color.hts.oliveInk)
-            .padding(.horizontal, HTSSpacing.space2).padding(.vertical, HTSSpacing.space1)
-            .background(Color.hts.olive)
     }
 }

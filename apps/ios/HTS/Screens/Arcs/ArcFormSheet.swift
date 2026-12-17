@@ -25,16 +25,16 @@ struct ArcFormSheet: View {
                         .padding(.vertical, HTSSpacing.space4)
                 }
             }
-            .background(Color.hts.black)
+            .background(Color.hts.background)
             .navigationTitle(isNew ? "Criar arco" : "Editar arco")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }.tint(Color.hts.bone)
+                    Button("Cancelar") { dismiss() }.tint(Color.hts.primary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salvar") { Task { await save() } }
-                        .tint(Color.hts.bone)
+                        .tint(Color.hts.primary)
                         .disabled(!(draft?.isValid ?? false) || saving)
                 }
             }
@@ -71,13 +71,13 @@ struct ArcFormSheet: View {
     @ViewBuilder private func form(_ draft: Binding<ArcDraft>) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space7) {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-                HTSTextField(label: "NOME", text: draft.name, prompt: "Recrutamento")
-                HTSTextField(label: "KANJI", text: draft.kanji, prompt: "募")
-                HTSTextField(label: "PROGRAMA DO PREPARADOR (OPCIONAL)", text: draft.program)
+                HTSTextField(label: "Nome", text: draft.name, prompt: "Recrutamento")
+                HTSTextField(label: "Kanji", text: draft.kanji, prompt: "募")
+                HTSTextField(label: "Programa do preparador (opcional)", text: draft.program)
             }
 
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                FieldLabel(text: "TIPO")
+                FieldLabel(text: "Tipo")
                 HTSSegmented(
                     selection: draft.kind,
                     options: [(.normal, "Normal"), (.special, "Especial"), (.filler, "Manutenção")])
@@ -86,11 +86,11 @@ struct ArcFormSheet: View {
             if draft.wrappedValue.hasDuration {
                 VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                     HTSDateField(
-                        "INÍCIO",
+                        "Início",
                         date: Binding(
                             get: { draft.wrappedValue.startDate.date },
                             set: { draft.wrappedValue.startDate = LocalDate($0, in: .current) }))
-                    HTSStepper("SEMANAS", value: draft.weeks, in: 1...52)
+                    HTSStepper("Semanas", value: draft.weeks, in: 1...52)
                 }
             }
 
@@ -101,7 +101,7 @@ struct ArcFormSheet: View {
                 VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                     HTSButton("Recomeçar contagem", kind: .ghost) { confirmRestart = true }
                     Text("Zera o progresso do arco. O histórico de treinos continua.")
-                        .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                        .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
                 .confirmationDialog("Recomeçar a contagem deste arco?", isPresented: $confirmRestart) {
                     Button("Recomeçar contagem", role: .destructive) {
@@ -117,7 +117,7 @@ struct ArcFormSheet: View {
 
     @ViewBuilder private func templates(_ draft: Binding<ArcDraft>) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-            FieldLabel(text: "TREINOS")
+            FieldLabel(text: "Treinos")
             ForEach(Array(draft.wrappedValue.templates.enumerated()), id: \.element.id) { index, item in
                 HStack(spacing: HTSSpacing.space3) {
                     Text(verbatim: TemplateLetter.letter(at: index)).htsTextStyle(.data)
@@ -131,8 +131,7 @@ struct ArcFormSheet: View {
                     .htsTextStyle(.body)
                     .padding(.horizontal, HTSSpacing.space3)
                     .frame(minHeight: 44)
-                    .background(Color.hts.surface)
-                    .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+                    .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
                     if case .existing(let templateId) = item.origin {
                         IconButton(symbol: "slider.horizontal.3", label: "Editar blocos de \(item.name)") {
                             editingTemplate = templateId
@@ -154,8 +153,8 @@ struct ArcFormSheet: View {
                     }
                     .accessibilityLabel("Remover \(item.name)")
                 }
-                .fontWeight(.light)
-                .foregroundStyle(Color.hts.bone)
+
+                .foregroundStyle(Color.hts.primary)
             }
             HStack(spacing: HTSSpacing.space3) {
                 HTSButton("Adicionar treino", kind: .ghost) {
@@ -182,23 +181,23 @@ struct ArcFormSheet: View {
 
     @ViewBuilder private func summary(_ draft: ArcDraft) -> some View {
         let schedule = draft.schedule
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                FieldLabel(text: "RESUMO")
+                FieldLabel(text: "Resumo")
                 if let total = schedule.totalSessions, let end = schedule.endDate(today: .today) {
                     summaryRow("Total", "\(total) treinos")
                     summaryRow("Ritmo", "\(schedule.weeklyGoal) por semana")
                     summaryRow("Término", "\(end.short)")
                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                         ForEach(Array(schedule.weekGrid.enumerated()), id: \.offset) { week, letters in
-                            Text(verbatim: String(format: "S%02d  ", week + 1) + letters.joined(separator: " "))
-                                .htsTextStyle(.dataSm).foregroundStyle(Color.hts.greyApp)
+                            Text(verbatim: String(format: "S%d  ", week + 1) + letters.joined(separator: " "))
+                                .htsTextStyle(.dataSm).foregroundStyle(Color.hts.secondary)
                         }
                     }
                 } else {
                     summaryRow("Ritmo", "\(schedule.weeklyGoal) por semana")
                     Text("Sem prazo. Conta para a sequência semanal.")
-                        .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                        .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
             }
         }
@@ -206,9 +205,9 @@ struct ArcFormSheet: View {
 
     private func summaryRow(_ label: LocalizedStringKey, _ value: LocalizedStringKey) -> some View {
         HStack {
-            Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
-            Text(value).htsTextStyle(.dataSm).foregroundStyle(Color.hts.bone)
+            Text(value).htsTextStyle(.dataSm).foregroundStyle(Color.hts.primary)
         }
     }
 

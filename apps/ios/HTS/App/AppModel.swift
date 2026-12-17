@@ -104,6 +104,9 @@ final class AppModel {
         remote: (@Sendable (_ token: String?) -> (any RemoteAPI)?)? = nil,
         requestNotifications: @escaping @Sendable () async -> Void = {
             guard !TestHost.isRunningTests else { return }
+            #if DEBUG
+                if DemoData.skipsNotificationPrompt { return }
+            #endif
             _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
         }
     ) {

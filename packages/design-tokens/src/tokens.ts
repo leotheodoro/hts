@@ -23,7 +23,7 @@ export interface TokenFile {
     groups: { name: string; family: string; styles: TextStyle[] }[];
   };
   spacing: { tokens: Token[] };
-  notch: { tokens: Token[] };
+  radius: { tokens: Token[] };
   stroke: { tokens: Token[] };
   opacity: { tokens: Token[] };
 }

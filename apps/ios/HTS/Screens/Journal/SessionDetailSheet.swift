@@ -32,13 +32,13 @@ struct SessionDetailSheet: View {
                 VStack(alignment: .leading, spacing: HTSSpacing.space7) {
                     VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                         Text(
-                            verbatim: "\(entry.session.localDate.short) · TR \(String(format: "%02d", current.number))"
+                            verbatim: "\(entry.session.localDate.short) · treino \(String(current.number))"
                         )
-                        .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                        .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                         Text(verbatim: "\(entry.session.planSnapshot.letter) · \(entry.session.planSnapshot.name)")
                             .htsTextStyle(.uiTitle)
                         Text(verbatim: "+\(current.progress.xp) XP · \(LoggedSet.format(current.progress.volumeKg)) kg")
-                            .htsTextStyle(.dataSm).foregroundStyle(Color.hts.greyApp)
+                            .htsTextStyle(.dataSm).foregroundStyle(Color.hts.secondary)
                     }
                     ForEach(model.linkedActivities[entry.session.id] ?? []) { linked($0) }
                     ForEach(entry.session.planSnapshot.blocks, id: \.blockId) { block in
@@ -49,14 +49,14 @@ struct SessionDetailSheet: View {
                     correctionSection
                     if corrections == nil { deleteSection }
                 }
-                .foregroundStyle(Color.hts.bone)
+                .foregroundStyle(Color.hts.primary)
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
             }
-            .background(Color.hts.black)
+            .background(Color.hts.background)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Fechar") { dismiss() }.tint(Color.hts.bone)
+                    Button("Fechar") { dismiss() }.tint(Color.hts.primary)
                 }
             }
         }
@@ -74,13 +74,13 @@ struct SessionDetailSheet: View {
         HStack(spacing: HTSSpacing.space5) {
             if let heartRate = activity.averageHeartRate {
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                    Text("FC MÉDIA").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text("FC média").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     Text(verbatim: "\(heartRate) bpm").htsTextStyle(.data)
                 }
             }
             if let calories = activity.calories {
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                    Text("CALORIAS").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text("Calorias").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     Text(verbatim: "\(calories) kcal").htsTextStyle(.data)
                 }
             }
@@ -99,15 +99,15 @@ struct SessionDetailSheet: View {
                         correctionRow(set, unit: exercise.unit)
                     } else {
                         HStack {
-                            Text(verbatim: String(format: "%02d", set.setNumber)).htsTextStyle(.dataSm)
+                            Text(verbatim: String(set.setNumber)).htsTextStyle(.dataSm)
                                 .frame(width: 32, alignment: .leading)
                             Text(verbatim: set.summary(unit: exercise.unit) ?? "—").htsTextStyle(.dataSm)
                             Spacer()
                             if !set.completed {
-                                Text("não marcada").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                                Text("não marcada").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                             }
                         }
-                        .foregroundStyle(set.completed ? Color.hts.bone : Color.hts.greyApp)
+                        .foregroundStyle(set.completed ? Color.hts.primary : Color.hts.secondary)
                     }
                 }
             }
@@ -117,10 +117,10 @@ struct SessionDetailSheet: View {
     @ViewBuilder private var deleteSection: some View {
         if confirmingDelete {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                Text("Excluir este treino?").htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.redText)
+                Text("Excluir este treino?").htsTextStyle(.bodyStrong)
                 Text("XP, recordes e sequência são recalculados sem ele.")
-                    .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
-                HTSButton("Excluir treino") {
+                    .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                HTSButton("Excluir treino", kind: .destructive) {
                     Task {
                         await model.delete(entry.session)
                         dismiss()
@@ -129,8 +129,7 @@ struct SessionDetailSheet: View {
                 HTSButton("Manter treino", kind: .ghost) { confirmingDelete = false }
             }
             .padding(HTSSpacing.space5)
-            .background(Color.hts.bloodDeep, in: NotchShape())
-            .overlay(NotchShape().strokeBorder(Color.hts.blood, lineWidth: HTSStroke.hair))
+            .background(Color.hts.surface, in: .hts(HTSRadius.lg))
         } else {
             HTSButton("Excluir treino", kind: .ghost) { confirmingDelete = true }
         }
@@ -140,13 +139,13 @@ struct SessionDetailSheet: View {
     private func correctionRow(_ set: LoggedSet, unit: ExerciseUnit) -> some View {
         let value = corrections?[set.id] ?? Correction(weightKg: set.weightKg, reps: set.reps)
         return HStack(spacing: HTSSpacing.space2) {
-            Text(verbatim: String(format: "%02d", set.setNumber)).htsTextStyle(.dataSm)
+            Text(verbatim: String(set.setNumber)).htsTextStyle(.dataSm)
                 .frame(width: 32, alignment: .leading)
             NumberField(value: value.weightKg, prompt: "kg", keyboard: .decimalPad, done: set.completed) { kg in
                 corrections?[set.id] = Correction(weightKg: kg, reps: value.reps)
             }
             .frame(width: 72)
-            Text("kg").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            Text("kg").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             if unit == .reps {
                 NumberField(
                     value: value.reps.map { Decimal($0) }, prompt: "reps", keyboard: .numberPad, done: set.completed
@@ -155,18 +154,18 @@ struct SessionDetailSheet: View {
                         weightKg: value.weightKg, reps: reps.map { NSDecimalNumber(decimal: $0).intValue })
                 }
                 .frame(width: 64)
-                Text("reps").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text("reps").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
             Spacer()
         }
-        .foregroundStyle(Color.hts.bone)
+        .foregroundStyle(Color.hts.primary)
     }
 
     @ViewBuilder private var correctionSection: some View {
         if let corrections {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                 Text("XP, recordes e atributos são recalculados com os valores corrigidos.")
-                    .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                    .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 HTSButton("Salvar correções") { Task { await save(corrections) } }
                 HTSButton("Cancelar", kind: .ghost) { self.corrections = nil }
             }

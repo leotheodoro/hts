@@ -137,16 +137,16 @@ Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de mant
 
 O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro abas fixas (Home, Arcos, Diário, Perfil) e o treino ativo, que abre por cima de tudo.
 
-- **Login:** 不屈 e o wordmark no centro, "USERNAME OU E-MAIL", "SENHA" e "Entrar". Sem cadastro e sem "esqueci a senha": as contas são criadas no servidor (`pnpm --filter api db:seed`). Erro: "Usuário ou senha incorretos." (não diz qual dos dois). O login é o único momento que precisa de internet.
+- **Login:** o nome do app no centro, "Username ou e-mail", "Senha" e "Entrar". Sem cadastro e sem "esqueci a senha": as contas são criadas no servidor (`pnpm --filter api db:seed`). Erro: "Usuário ou senha incorretos." (não diz qual dos dois). O login é o único momento que precisa de internet.
 - **Sessão:** fica no Keychain e não expira. Só sai com "Sair" no Perfil (os dados ficam no aparelho) ou apagando o app (reinstalar pede login). Se o servidor recusar a sessão, o app volta ao login sem apagar os dados.
 - **Dados:** tudo vive no servidor e chega pela sincronização depois do login, inclusive os programas do treinador, que não vão mais dentro do app.
 
 | Tela | O que mostra | Dados que lê / escreve |
 | --- | --- | --- |
-| Login | 不屈, wordmark, username ou e-mail, senha, Entrar | Cria a sessão e puxa os dados da conta |
-| Home | Nome, patente, nível, barra de XP, próximo treino com "Ver treino", progresso do arco (4/6), dias até a Batalha, semana atual e sequência; cartão "HÁBITOS DE HOJE" (só com hábitos ativos), com toque para marcar o dia; botão "Registrar jiu-jitsu" | Lê atleta, arco atual, última sessão, Batalha, hábitos; escreve marcação de hábito e treino de jiu-jitsu |
-| Arcos | Temporadas com seus arcos e os arcos livres; kanji, nome, "3 treinos × 2 semanas", progresso. Tocar abre o arco | Lê temporadas e arcos |
-| Arco | Kanji, nome, situação e os treinos; tocar abre o treino | Lê o arco |
+| Login | Nome do app, username ou e-mail, senha, Entrar | Cria a sessão e puxa os dados da conta |
+| Home | Grade de cards: dias até a Batalha, próximo treino com o anel do arco (tocar abre o treino), nível, patente e XP, calendário de três meses com os dias treinados, meta da semana e sequência, "Hábitos de hoje" (só com hábitos ativos), com toque para marcar o dia; botão + no topo para registrar jiu-jitsu | Lê atleta, arco atual, última sessão, Batalha, hábitos; escreve marcação de hábito e treino de jiu-jitsu |
+| Arcos | Temporadas com seus arcos e os arcos livres; nome, situação e anel com os treinos feitos. Tocar abre o arco | Lê temporadas e arcos |
+| Arco | Nome, situação e os treinos; tocar abre o treino | Lê o arco |
 | Treino | Somente leitura: blocos, exercícios, séries × alvo, descanso. "Iniciar treino" só no arco atual e nos arcos livres; é o único lugar que inicia treino | Lê o treino-modelo |
 | Criar arco | Kanji, nome, início, treinos (criar ou reaproveitar), semanas; resumo com total, ritmo, grade semanal e data de término | Escreve arco e ligações com treinos |
 | Editar arco | Os mesmos campos + Recomeçar contagem | Escreve arco |

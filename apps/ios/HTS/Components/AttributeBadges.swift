@@ -2,22 +2,40 @@ import HTSDesign
 import HTSDomain
 import SwiftUI
 
-/// Attribute abbreviations of a block (FOR, EXP, GÁS, COR, MOB) as olive tags, so they read apart from the block
-/// name (#96).
+/// The attributes a block or activity feeds, by name, as quiet text: "Força · Core".
 struct AttributeBadges: View {
     let attributes: [Attribute]
 
     var body: some View {
         HStack(spacing: HTSSpacing.space1) {
-            ForEach(attributes, id: \.self) { attribute in
-                Text(verbatim: attribute.abbreviation)
-                    .htsTextStyle(.label)
-                    .foregroundStyle(Color.hts.oliveInk)
-                    .padding(.horizontal, HTSSpacing.space2)
-                    .padding(.vertical, HTSSpacing.space1)
-                    .background(Color.hts.olive)
-                    .accessibilityLabel(Text(attribute.label))
+            ForEach(Array(attributes.enumerated()), id: \.element) { index, attribute in
+                if index > 0 { Text(verbatim: "·").accessibilityHidden(true) }
+                Text(attribute.label)
             }
         }
+        .htsTextStyle(.label)
+        .foregroundStyle(Color.hts.tertiary)
+    }
+}
+
+/// Block heading: "Round de Luta · 8 min · Resistência". An attribute with the block's own name is not repeated.
+struct BlockLabel: View {
+    let kind: BlockKind
+    var minutes: Int?
+    let attributes: [Attribute]
+
+    private var others: [Attribute] { attributes.filter { $0.label != kind.label } }
+
+    var body: some View {
+        HStack(spacing: HTSSpacing.space1) {
+            Text(kind.label)
+            if let minutes { Text(verbatim: "· \(minutes) min") }
+            if !others.isEmpty {
+                Text(verbatim: "·").accessibilityHidden(true)
+                AttributeBadges(attributes: others)
+            }
+        }
+        .htsTextStyle(.label)
+        .foregroundStyle(Color.hts.secondary)
     }
 }

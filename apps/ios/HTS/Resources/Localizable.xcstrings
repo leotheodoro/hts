@@ -7,13 +7,7 @@
     "Atleta" : {
 
     },
-    "ATRIBUTOS" : {
-
-    },
-    "Atributos, títulos e ajustes chegam nos próximos tickets." : {
-
-    },
-    "Crie o primeiro arco para começar a temporada." : {
+    "Atributos" : {
 
     },
     "Diário" : {
@@ -22,37 +16,25 @@
     "Hard To Submit" : {
 
     },
-    "Nenhum arco criado ainda." : {
-
-    },
-    "Os treinos registrados aparecem aqui." : {
-
-    },
     "Perfil" : {
 
     },
-    "PRÓXIMO TREINO" : {
+    "Próximo treino" : {
 
     },
-    "SAGA" : {
-
-    },
-    "Status" : {
-
-    },
-    "TREINOS" : {
+    "Treinos" : {
 
     },
     "URL da API não configurada" : {
 
     },
-    "HÁBITOS DE HOJE" : {
+    "Hábitos de hoje" : {
 
     },
     "Hábitos" : {
 
     },
-    "ATIVOS" : {
+    "Ativos" : {
 
     },
     "Adicionar hábito" : {
@@ -70,7 +52,7 @@
     "Editar nome" : {
 
     },
-    "NOME" : {
+    "Nome" : {
 
     },
     "Beber 4 L de água" : {
@@ -85,16 +67,16 @@
     "O histórico e o XP já ganho continuam." : {
 
     },
-    "SEQUÊNCIA" : {
+    "Sequência" : {
 
     },
-    "MULTIPLICADOR" : {
+    "Multiplicador" : {
 
     },
-    "PRÓXIMO XP" : {
+    "Próximo XP" : {
 
     },
-    "ÚLTIMOS 30 DIAS" : {
+    "Últimos 30 dias" : {
 
     },
     "Hoje" : {
@@ -157,10 +139,10 @@
     "Treino de jiu-jitsu" : {
 
     },
-    "DURAÇÃO" : {
+    "Duração" : {
 
     },
-    "DIA" : {
+    "Dia" : {
 
     },
     "+%lld XP · GÁS +%lld · TÉC +%lld" : {
@@ -172,19 +154,13 @@
     "Não foi possível registrar o treino." : {
 
     },
-    "NÍVEL %lld" : {
+    "Nível %lld" : {
 
     },
     "Fechar" : {
 
     },
     "Jiu-jitsu" : {
-
-    },
-    "Dia" : {
-
-    },
-    "Duração" : {
 
     },
     "XP" : {
