@@ -1,6 +1,6 @@
 # 0036 · Arcos sem fim e desativar temporada
 
-Data: 2026-11-11 · Status: aceita (decisão do Leo, #214). Complementa a 0029 e a 0034.
+Data: 2026-11-11 · Status: aceita (decisão do Leo, #214). Complementa a 0029 e a 0034. As telas de temporada foram substituídas pela 0042.
 
 ## Contexto
 Alguns programas do coach (Power Building) não têm data final: o atleta faz o mesmo arco enquanto quiser. Ele sai desse arco quando ativa outra temporada ou quando para de seguir a temporada.

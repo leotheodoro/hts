@@ -1,6 +1,6 @@
 # 0034 · Temporadas disponíveis e troca de temporada recomeça o arco
 
-Data: 2026-11-10 · Status: aceita (decisão do Leo, #204). Substitui em parte a 0029 (troca de temporada e tela de Arcos).
+Data: 2026-11-10 · Status: aceita (decisão do Leo, #204). Substitui em parte a 0029 (troca de temporada e tela de Arcos). As telas de temporada foram substituídas pela 0042.
 
 ## Contexto
 O Leo vai cadastrar mais temporadas além da Jiu-Jitsu. Com todas listadas na aba Arcos, a tela fica gigante. E, ao trocar de programa, ele quer recomeçar o arco em que parou, e não retomar a contagem antiga.

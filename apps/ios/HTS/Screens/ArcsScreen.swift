@@ -24,18 +24,6 @@ struct ArcsScreen: View {
 
     var body: some View {
         ScreenScaffold(title: "Arcos") {
-            NavigationLink(value: Route.seasons) {
-                HStack(spacing: HTSSpacing.space1) {
-                    Text("Temporadas disponíveis").htsTextStyle(.label)
-                    Image(systemName: "chevron.right").font(.caption2).accessibilityHidden(true)
-                }
-                .foregroundStyle(Color.hts.bone)
-                .padding(.horizontal, HTSSpacing.space3)
-                .frame(minHeight: 44)
-                .overlay(Rectangle().strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair).frame(height: 32))
-            }
-            .buttonStyle(.plain)
-        } content: {
             if let model {
                 content(model)
             }
@@ -52,10 +40,9 @@ struct ArcsScreen: View {
         if model.seasons.isEmpty && model.freeArcs.isEmpty {
             PlaceholderCard(label: "TEMPORADAS", text: "Nenhum arco ainda.")
         } else if !model.seasons.isEmpty && model.activeSeason == nil {
-            // A season was deactivated (#214).
-            PlaceholderCard(label: "TEMPORADA", text: "Nenhuma temporada ativa. Ative uma em Temporadas disponíveis.")
+            PlaceholderCard(label: "TEMPORADA", text: "Nenhuma temporada ativa.")
         }
-        // The other seasons live in Temporadas disponíveis (#204).
+        // Only the active season shows (docs/decisions/0042).
         ForEach(model.seasons.filter(\.season.active)) { entry in
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                 HStack(spacing: HTSSpacing.space2) {
@@ -114,8 +101,6 @@ struct ArcRow: View {
     let summary: ArcService.Summary
     /// The special arc in the week of A Batalha.
     var eve = false
-    /// The first open arc of an inactive season (#204): PRÓXIMO, not dimmed.
-    var upNext = false
 
     /// Paused until the athlete resumes it (#222): PAUSADO, never ATRASADO.
     private var paused: Bool { summary.arc.status == .current && summary.schedule.isPaused }
@@ -128,7 +113,7 @@ struct ArcRow: View {
     /// The current arc stands out in `blood`; locked arcs are dimmed (#90).
     private var isCurrent: Bool { summary.arc.status == .current && summary.arc.kind != .filler }
     private var isLocked: Bool {
-        summary.arc.status == .queued && summary.arc.kind != .filler && !upNext && !summary.isOpen
+        summary.arc.status == .queued && summary.arc.kind != .filler && !summary.isOpen
     }
     private var nameColor: Color { isLocked ? Color.hts.bone.opacity(HTSOpacity.next) : Color.hts.bone }
 
@@ -164,7 +149,6 @@ struct ArcRow: View {
         if eve { return "A VÉSPERA · SEMANA DA BATALHA" }
         if paused { return "PAUSADO" }
         if overdue { return "ATRASADO" }
-        if upNext { return "PRÓXIMO" }
         if summary.isOpen { return "DISPONÍVEL" }
         switch summary.arc.status {
         case .current: return "ATUAL"
