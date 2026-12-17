@@ -13,6 +13,7 @@ O Leo não quer mais o visual "quadrado e vermelho". A referência é o app Drop
 - Barra de abas, botão voltar e gesto de voltar do sistema, com Liquid Glass. `UIDesignRequiresCompatibility` sai do `project.yml`.
 - Wordmark, 不屈 e o kanji dos arcos saem das telas. O kanji continua no banco e no formulário de arco.
 - A Home vira uma grade: próximo treino, nível, calendário de três meses com a meta da semana, Batalha e hábitos. Registrar jiu-jitsu fica no botão + do topo.
+- O ícone do app vira um ensō branco (círculo de um traço só) sobre `background`, no lugar do 不屈 vermelho (escolha do Leo). Fonte: `docs/design/app-icon.svg`.
 
 ## Consequências
-O app e a marca deixam de ter a mesma cara; o ícone e o site seguem a marca até outra decisão. O visual da barra e do botão voltar passa a acompanhar as versões do iOS.
+O app e a marca deixam de ter a mesma cara; o site segue a marca até outra decisão. O visual da barra e do botão voltar passa a acompanhar as versões do iOS.

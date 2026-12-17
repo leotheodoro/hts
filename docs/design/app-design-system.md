@@ -26,6 +26,10 @@ San Francisco, com `Font.hts(...)` ou `.htsTextStyle(...)`. Números sempre tabu
 - Progresso: `HTSRing` (anel) ou `ProgressBar`. Dias: `DotCalendar`.
 - Sem sombra, gradiente ou brilho. O vidro do sistema fica na barra de abas, no botão voltar e na barra de treino em andamento.
 
+## Ícone do app
+
+Ensō: um círculo de um traço só, branco sobre `background`. Fonte em `app-icon.svg`; o PNG de 1024 px fica em `AppIcon.appiconset`, sem transparência.
+
 ## Composição
 
 - Título grande à esquerda, botões redondos à direita, cards abaixo com `space-3` entre eles.
