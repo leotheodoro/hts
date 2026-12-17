@@ -47,7 +47,7 @@ Visão de produto, glossário e regras do repo: [CLAUDE.md](CLAUDE.md). Decisõe
 
 ## Rodar no iPhone
 
-Funciona com um Apple ID gratuito (Personal Team). Nesse caso o app expira em 7 dias; rode de novo para renovar.
+Funciona com um Apple ID gratuito (Personal Team). Nesse caso o app expira em 7 dias; para renovar, siga a seção 1 do [handoff.md](handoff.md).
 
 1. No Xcode, em **Settings > Accounts**, adicione o Apple ID. Selecione o time, clique em **Manage Certificates… > + > Apple Development**.
 2. Crie o arquivo local (fora do git) e preencha o Team ID:
