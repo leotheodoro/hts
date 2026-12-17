@@ -1,5 +1,5 @@
-// Site copy in pt-BR and English. Voice of the brand: short imperative lines, no exclamation, no emoji,
-// buttons start with a verb (docs/design/design-system.md).
+// Site copy in pt-BR and English. Voice of the app: short lines, no exclamation, no emoji,
+// buttons start with a verb (docs/design/app-design-system.md).
 
 export type Lang = "pt" | "en";
 
@@ -40,7 +40,7 @@ export const copy = {
         },
         {
           title: "Patentes",
-          body: "Cada série dá XP. O XP sobe o nível, e o nível sobe a patente: de Recruta a Comandante.",
+          body: "Cada série dá XP. O XP sobe o nível, e o nível sobe a patente: de Recruta a Herói de Guerra. No nível 100 vem o prestígio.",
         },
         {
           title: "Atributos",
@@ -50,7 +50,23 @@ export const copy = {
     },
     ranks: {
       label: "Patentes",
-      list: ["Recruta", "Soldado", "Cabo", "Sargento", "Tenente", "Comandante"],
+      list: [
+        ["E", "Recruta", "1"],
+        ["D", "Soldado", "5"],
+        ["C", "Cabo", "10"],
+        ["B", "Sargento", "15"],
+        ["A", "Tenente", "22"],
+        ["S", "Comandante", "30"],
+        ["S+", "Major", "40"],
+        ["SS", "Coronel", "52"],
+        ["SS+", "General", "66"],
+        ["H", "Herói de Guerra", "82"],
+      ],
+      levelLabel: "Nível",
+      prestige: {
+        title: "Prestígio",
+        body: "Ao completar o nível 99, o atleta ganha uma estrela de prestígio e recomeça como Recruta. Não há limite de voltas.",
+      },
     },
     attributes: {
       label: "Atributos",
@@ -111,7 +127,7 @@ export const copy = {
         },
         {
           title: "Ranks",
-          body: "Every set gives XP. XP raises your level, and your level raises your rank: from Recruit to Commander.",
+          body: "Every set gives XP. XP raises your level, and your level raises your rank: from Recruit to War Hero. At level 100 comes prestige.",
         },
         {
           title: "Attributes",
@@ -121,7 +137,23 @@ export const copy = {
     },
     ranks: {
       label: "Ranks",
-      list: ["Recruit", "Private", "Corporal", "Sergeant", "Lieutenant", "Commander"],
+      list: [
+        ["E", "Recruit", "1"],
+        ["D", "Private", "5"],
+        ["C", "Corporal", "10"],
+        ["B", "Sergeant", "15"],
+        ["A", "Lieutenant", "22"],
+        ["S", "Commander", "30"],
+        ["S+", "Major", "40"],
+        ["SS", "Colonel", "52"],
+        ["SS+", "General", "66"],
+        ["H", "War Hero", "82"],
+      ],
+      levelLabel: "Level",
+      prestige: {
+        title: "Prestige",
+        body: "Complete level 99 and you earn a prestige star and start again as a Recruit. There is no limit to the laps.",
+      },
     },
     attributes: {
       label: "Attributes",
