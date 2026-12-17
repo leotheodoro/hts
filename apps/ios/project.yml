@@ -54,9 +54,6 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIUserInterfaceStyle: Dark
-        # Keeps navigation bars and sheets without Liquid Glass where the system honors it. The tab bar is drawn by
-        # the app (docs/decisions/0022).
-        UIDesignRequiresCompatibility: true
         ITSAppUsesNonExemptEncryption: false
         HTSAPIBaseURL: $(HTS_API_BASE_URL)
         NSCameraUsageDescription: O HTS usa a câmera para tirar a sua foto de perfil.

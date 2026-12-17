@@ -2,14 +2,13 @@ import HTSDesign
 import SwiftUI
 
 /// Prestige laps beside the rank badge (docs/decisions/0041): one to three stars, then a star and the number ("★4", "★5"…) Nothing with 0.
-/// Bone, never blood: a star is not an alert or a record.
 struct PrestigeStars: View {
     let count: Int
     var style: HTSTextStyle = .dataSm
 
     var body: some View {
         if let layout = Self.layout(count: count) {
-            Self.content(layout).htsTextStyle(style).monospacedDigit().foregroundStyle(Color.hts.bone)
+            Self.content(layout).htsTextStyle(style).monospacedDigit().foregroundStyle(Color.hts.primary)
                 .accessibilityLabel(Text("Prestígio \(count)"))
         }
     }
@@ -23,7 +22,6 @@ struct PrestigeStars: View {
         }
     }
 
-    /// The star is an SF Symbol: no bundled font has "★", and the system fallback glyph is too small.
     private static func content(_ layout: (stars: Int, number: Int?)) -> Text {
         let stars = (0..<layout.stars).reduce(Text(verbatim: "")) { acc, _ in acc + Text(Image(systemName: "star.fill"))
         }

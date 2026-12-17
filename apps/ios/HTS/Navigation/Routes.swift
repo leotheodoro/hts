@@ -15,10 +15,21 @@ enum Route: Hashable {
     case progress
     case evolution
     case exerciseEvolution(UUID)
+
+    /// Pages without an id, by case name.
+    init?(pageName: String) {
+        let pages: [String: Route] = [
+            "account": .account, "trainingSettings": .trainingSettings, "battle": .battle, "titles": .titles,
+            "attributes": .attributes, "habits": .habits, "integrations": .integrations, "progress": .progress,
+            "evolution": .evolution,
+        ]
+        guard let route = pages[pageName] else { return nil }
+        self = route
+    }
 }
 
-/// Navigation stack of a tab. The system bar stays hidden like the tab bar (docs/decisions/0022); pages draw their
-/// own back button.
+/// Navigation stack of a tab. The first page draws its own large title; pushed pages use the system bar, with its back
+/// button and swipe (docs/decisions/0043).
 struct TabStack<Content: View>: View {
     @Binding var path: [Route]
     @ViewBuilder let content: Content
@@ -45,7 +56,9 @@ struct TabStack<Content: View>: View {
                         case .exerciseEvolution(let id): ExerciseEvolutionScreen(exerciseId: id)
                         }
                     }
-                    .toolbar(.hidden, for: .navigationBar)
+                    .toolbar(.visible, for: .navigationBar)
+                    .toolbarRole(.editor)
+                    .navigationBarTitleDisplayMode(.inline)
                 }
         }
     }

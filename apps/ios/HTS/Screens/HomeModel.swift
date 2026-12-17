@@ -26,6 +26,8 @@ final class HomeModel {
     private(set) var habits: [HabitSummary] = []
     var weekDone: Int { streak?.thisWeek.done ?? 0 }
     private(set) var weekGoal = 0
+    /// Days with a finished workout or a jiu-jitsu class, for the dot calendar.
+    private(set) var trainedDays: Set<LocalDate> = []
 
     private let database: AppDatabase
     private let athleteId: UUID
@@ -37,6 +39,12 @@ final class HomeModel {
 
     private func loadHabits(today: LocalDate) async {
         habits = (try? await HabitRepository(database).active(athleteId: athleteId, today: today)) ?? []
+    }
+
+    private func loadTrainedDays() async {
+        let sessions = (try? await SessionRepository(database).sessions(athleteId: athleteId)) ?? []
+        let classes = (try? await JiuJitsuRepository(database).trainings(athleteId: athleteId)) ?? []
+        trainedDays = Set(sessions.filter { $0.status == .completed }.map(\.localDate) + classes.map(\.localDate))
     }
 
     /// The last mark or unmark failed to save (the card shows an error line).
@@ -78,6 +86,7 @@ final class HomeModel {
         // The log is saved; a failed read only skips the level-up.
         guard let before, let after = try? await service.history(athleteId: athleteId).history else { return nil }
         history = after
+        await loadTrainedDays()
         // A lap restarts the level (ADR 0041): (prestige, level) is what grows.
         guard (after.prestige, after.level) > (before.prestige, before.level) else { return nil }
         if after.prestige > before.prestige {
@@ -97,6 +106,7 @@ final class HomeModel {
         streak = try? await ProgressService(database).streak(athleteId: athleteId, today: today)
         battle = try? await BattleRepository(database).current(athleteId: athleteId, today: today)
         await loadHabits(today: today)
+        await loadTrainedDays()
         let plans = PlanRepository(database)
         guard let arc = try? await plans.currentArc(athleteId: athleteId),
             let plan = try? await plans.plan(arcId: arc.id)

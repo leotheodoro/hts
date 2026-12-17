@@ -15,17 +15,11 @@ struct ArcDetailScreen: View {
     var body: some View {
         DetailScaffold {
             if let plan {
-                HStack(alignment: .top, spacing: HTSSpacing.space4) {
-                    if let kanji = plan.arc.kanji {
-                        Text(verbatim: kanji).htsTextStyle(.kanji).foregroundStyle(Color.hts.bone)
-                            .accessibilityHidden(true)
-                    }
-                    VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                        Text(statusLabel(plan)).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                        Text(verbatim: plan.arc.name).htsTextStyle(.uiTitle)
-                        if let program = plan.arc.program {
-                            Text(verbatim: program).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
-                        }
+                VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                    Text(verbatim: plan.arc.name).htsTextStyle(.uiTitle)
+                    Text(statusLabel(plan)).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                    if let program = plan.arc.program {
+                        Text(verbatim: program).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                     }
                 }
                 // Only the current arc with a duration pauses (#222, docs/decisions/0038).
@@ -33,36 +27,35 @@ struct ArcDetailScreen: View {
                     pauseControl(plan)
                 }
                 VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                    Text("TREINOS").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                    // A treino teste is always first, with its own border (#216).
+                    // A treino teste is always first (#216).
                     ForEach(
                         plan.templates.filter(\.template.isTest) + plan.templates.filter { !$0.template.isTest },
                         id: \.template.id
                     ) { template in
                         NavigationLink(value: Route.workout(templateId: template.template.id)) {
-                            NotchCard(border: template.template.isTest ? Color.hts.oliveEdge : Color.hts.line) {
-                                HStack(spacing: HTSSpacing.space3) {
+                            HTSCard {
+                                HStack(spacing: HTSSpacing.space4) {
+                                    RowMark {
+                                        if template.template.isTest {
+                                            Image(systemName: "stopwatch").accessibilityLabel("Teste")
+                                        } else {
+                                            Text(verbatim: template.template.letter)
+                                        }
+                                    }
                                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                                        if template.template.isTest { TestTag() }
-                                        // A test is outside the rotation: no letter (#216).
-                                        Text(
-                                            verbatim: template.template.isTest
-                                                ? template.template.name
-                                                : "\(template.template.letter) · \(template.template.name)"
-                                        )
-                                        .htsTextStyle(.uiSection)
+                                        Text(verbatim: template.template.name)
+                                            .htsTextStyle(.bodyStrong).multilineTextAlignment(.leading)
                                         if let focus = template.template.focus {
                                             Text(verbatim: focus).htsTextStyle(.caption)
-                                                .foregroundStyle(Color.hts.greyApp)
+                                                .foregroundStyle(Color.hts.secondary)
                                         }
                                         if template.template.isTest {
                                             Text(lastRunText(template.template.id)).htsTextStyle(.caption)
-                                                .foregroundStyle(Color.hts.greyApp)
+                                                .foregroundStyle(Color.hts.secondary)
                                         }
                                     }
                                     Spacer()
-                                    Image(systemName: "chevron.right").foregroundStyle(Color.hts.greyApp)
-                                        .accessibilityHidden(true)
+                                    Chevron()
                                 }
                             }
                         }
@@ -97,10 +90,10 @@ struct ArcDetailScreen: View {
             } else {
                 HTSButton("Pausar arco", kind: .ghost) { Task { await setPaused(true, arcId: plan.arc.id) } }
                 Text("Pausado, o arco não conta na sequência nem no prazo. A Manutenção continua liberada.")
-                    .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                    .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
             if let pauseError {
-                Text(pauseError).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                Text(pauseError).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
             }
         }
     }
@@ -124,12 +117,12 @@ struct ArcDetailScreen: View {
 
     private func statusLabel(_ plan: ArcPlan) -> LocalizedStringKey {
         let arc = plan.arc
-        if arc.kind == .filler { return "SEMPRE DISPONÍVEL" }
-        if arc.status == .current && ArcSchedule(plan).isPaused { return "PAUSADO" }
+        if arc.kind == .filler { return "Sempre disponível" }
+        if arc.status == .current && ArcSchedule(plan).isPaused { return "Pausado" }
         switch arc.status {
-        case .current: return "ATUAL"
-        case .queued: return "BLOQUEADO"
-        case .completed: return "CONCLUÍDO"
+        case .current: return "Atual"
+        case .queued: return "Bloqueado"
+        case .completed: return "Concluído"
         }
     }
 }

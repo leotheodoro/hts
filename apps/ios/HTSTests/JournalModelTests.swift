@@ -49,7 +49,6 @@ import Testing
         await model.delete(model.entries[0].session)
         #expect(model.entries.count == 1)
         #expect(model.records.first?.weightKg == 60)
-        #expect(LoggedSet.plate(kg: Decimal(string: "62.5")!, reps: 6) == "062.5 KG × 06")
     }
 
     /// 70 kg was a typo for 7 (#197): after the correction the record and the volume follow the new value.

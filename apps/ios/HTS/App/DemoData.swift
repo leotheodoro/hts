@@ -17,6 +17,9 @@
         /// without the Garmin access.
         static var activitiesRequested: Bool { UserDefaults.standard.bool(forKey: "HTSDemoActivities") }
 
+        /// Demo launches skip the notification prompt, which would cover the screenshots.
+        static var skipsNotificationPrompt: Bool { usesLocalSession }
+
         static func seed(_ database: AppDatabase, athleteId: UUID) async throws {
             let service = ArcService(database)
             let today = LocalDate.today
@@ -91,6 +94,14 @@
             }
             _ = try await sessions.finish(sessionId: past.id, now: started.addingTimeInterval(3_900))
             try await seedTest(database, athleteId: athleteId)
+            let habits = HabitRepository(database)
+            for (name, daysDone) in [("Alongar", 2), ("Dormir 8 horas", 1), ("Beber 3 litros de água", 0)] {
+                let habit = try await habits.create(
+                    athleteId: athleteId, name: name, now: Date.now.addingTimeInterval(-10 * 86_400))
+                for day in 0..<daysDone {
+                    try await habits.setDone(habitId: habit.id, on: today.adding(days: -day), done: true, today: today)
+                }
+            }
         }
 
         /// A treino teste (#216) in the locked arc Forja, done twice, so EVOLUÇÃO has two columns.

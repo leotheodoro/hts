@@ -3,16 +3,16 @@ import HTSDomain
 import SwiftUI
 import UIKit
 
-/// Mono caps label above a form control.
+/// Small label above a form control.
 struct FieldLabel: View {
     let text: LocalizedStringKey
 
     var body: some View {
-        Text(text).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+        Text(text).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
     }
 }
 
-/// Text field on `surface` with a hairline border. Square corners, 52 pt tall for one-hand use.
+/// Rounded text field on `surface-raised`, 52 pt tall for one-hand use.
 struct HTSTextField: View {
     let label: LocalizedStringKey
     @Binding var text: String
@@ -26,38 +26,62 @@ struct HTSTextField: View {
             FieldLabel(text: label)
             Group {
                 if secure {
-                    SecureField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tabIdle)) { Text(label) }
+                    SecureField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tertiary)) { Text(label) }
                 } else {
-                    TextField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tabIdle)) { Text(label) }
+                    TextField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tertiary)) { Text(label) }
                 }
             }
             .textContentType(contentType)
             .htsTextStyle(.body)
-            .foregroundStyle(Color.hts.bone)
+            .foregroundStyle(Color.hts.primary)
             .padding(.horizontal, HTSSpacing.space4)
             .frame(minHeight: 52)
-            .background(Color.hts.surface)
-            .overlay(Rectangle().strokeBorder(Color.hts.line, lineWidth: HTSStroke.hair))
+            .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
         }
     }
 }
 
-/// Thin progress bar: `track` rail with a `bone` fill, or `blood` when highlighted.
+/// Capsule progress bar: `track` rail with a `primary` fill.
 struct ProgressBar: View {
     let value: Double
-    var highlighted = false
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Rectangle().fill(Color.hts.track)
-                Rectangle().fill(highlighted ? Color.hts.blood : Color.hts.bone)
+                Capsule().fill(Color.hts.track)
+                Capsule().fill(Color.hts.primary)
                     .frame(width: proxy.size.width * min(max(value, 0), 1))
             }
         }
-        .frame(height: HTSStroke.rule)
+        .frame(height: HTSStroke.bar)
         .accessibilityElement()
         .accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
+    }
+}
+
+/// Discreet chevron of a row or card that opens a page.
+struct Chevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.hts(.label)).foregroundStyle(Color.hts.tertiary)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Hairline between the rows of a card.
+struct RowDivider: View {
+    var body: some View {
+        Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair)
+    }
+}
+
+/// A letter or symbol in a quiet circle, at the start of a row.
+struct RowMark<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content.htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.primary)
+            .frame(width: 44, height: 44)
+            .background(Color.hts.surfaceRaised, in: .circle)
     }
 }
 

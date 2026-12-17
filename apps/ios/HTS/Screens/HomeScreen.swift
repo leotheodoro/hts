@@ -7,18 +7,29 @@ struct HomeScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model: HomeModel?
     @Environment(\.scenePhase) private var scenePhase
-    @State private var recordingJiuJitsu = false
+    /// `-HTSOpenJiuJitsu YES` opens the form (screenshots).
+    @State private var recordingJiuJitsu = UserDefaults.standard.bool(forKey: "HTSOpenJiuJitsu")
 
     var body: some View {
-        ScreenScaffold(title: "Home") {
-            if let athlete = app.athlete, let model {
-                athleteCard(athlete, model)
-                if let battle = model.battle, battle.daysUntil(.today) >= 0 { battleCard(battle) }
-                workoutCard(model)
-                weekCard(model)
-                if !model.habits.isEmpty { habitsCard(model) }
-                // Bone, never blood: the workout card keeps the main action (spec 2026-11-30).
-                HTSButton("Registrar jiu-jitsu", kind: .ghost) { recordingJiuJitsu = true }
+        ScreenScaffold(title: "Home", showsSessionBar: false) {
+            IconButton(symbol: "plus", label: "Registrar jiu-jitsu") { recordingJiuJitsu = true }
+                .disabled(model == nil)
+        } content: {
+            if app.athlete != nil, let model {
+                VStack(spacing: HTSSpacing.space3) {
+                    if let battle = model.battle, battle.daysUntil(.today) >= 0 { battleCard(battle) }
+                    if hasWideWorkout(model) {
+                        workoutCard(model)
+                        levelRow(model)
+                    } else if let next = model.next {
+                        HStack(spacing: HTSSpacing.space3) {
+                            nextWorkoutTile(next)
+                            levelTile(model)
+                        }
+                    }
+                    weekCard(model)
+                    if !model.habits.isEmpty { habitsCard(model) }
+                }
             }
         }
         .task(
@@ -35,89 +46,101 @@ struct HomeScreen: View {
         }
     }
 
-    /// The whole card opens Progresso (#195).
-    private func athleteCard(_ athlete: Athlete, _ model: HomeModel) -> some View {
-        NavigationLink(value: Route.progress) {
-            athleteCardBody(athlete, model)
+    /// A workout in progress, a paused arc or no arc take the full width; the next workout is a tile beside the level.
+    private func hasWideWorkout(_ model: HomeModel) -> Bool { app.activeSession != nil || model.next == nil }
+
+    /// Square-ish widget: a figure on top, then title and caption.
+    private func tile(
+        _ title: String, _ caption: String, @ViewBuilder figure: () -> some View
+    ) -> some View {
+        HTSCard {
+            VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                figure()
+                Spacer(minLength: HTSSpacing.space5)
+                Text(verbatim: title).htsTextStyle(.bodyStrong).lineLimit(2).multilineTextAlignment(.leading)
+                Text(verbatim: caption).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary).lineLimit(1)
+            }
+            .frame(minHeight: 140)
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Abre o progresso")
+        .accessibilityElement(children: .combine)
     }
 
-    private func athleteCardBody(_ athlete: Athlete, _ model: HomeModel) -> some View {
-        NotchCard {
-            VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-                HStack(spacing: HTSSpacing.space4) {
-                    if let rank = model.history?.rank { RankBadge(rank: rank) }
-                    VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                        Text(verbatim: athlete.displayName).htsTextStyle(.uiSection)
-                        if let history = model.history {
-                            HStack(spacing: HTSSpacing.space2) {
-                                Text(verbatim: "\(history.rank.name.uppercased()) · NÍVEL \(history.level)")
-                                    .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                                PrestigeStars(count: history.prestige)
-                            }
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(Color.hts.greyApp)
-                        .accessibilityHidden(true)
+    /// The ring is the arc's progress. The tile opens the workout page; workouts start only there (#86, #102).
+    private func nextWorkoutTile(_ next: HomeModel.NextWorkout) -> some View {
+        NavigationLink(value: Route.workout(templateId: next.plan.template.id)) {
+            tile(next.plan.template.name, String(localized: "Próximo treino")) {
+                HTSRing(value: next.total.map { Double(next.completed) / Double(max($0, 1)) } ?? 0) {
+                    Text(verbatim: next.plan.template.letter).htsTextStyle(.data)
                 }
-                if let level = model.levelProgress, let history = model.history {
-                    VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                        ProgressBar(value: level.fraction, highlighted: true).frame(height: HTSStroke.bar)
-                        HStack {
-                            Text("XP").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                            Spacer()
-                            Text(verbatim: "\(history.lapXp) / \(level.end)").htsTextStyle(.dataSm).monospacedDigit()
-                        }
+                .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Abre o treino")
+    }
+
+    /// Opens Progresso (#195).
+    @ViewBuilder private func levelTile(_ model: HomeModel) -> some View {
+        if let history = model.history, let level = model.levelProgress {
+            NavigationLink(value: Route.progress) {
+                tile(history.rank.name, "\(history.lapXp) / \(level.end) XP") {
+                    HStack(alignment: .firstTextBaseline, spacing: HTSSpacing.space1) {
+                        Text("Nível").htsTextStyle(.body).foregroundStyle(Color.hts.secondary)
+                        Text(verbatim: "\(history.level)").htsTextStyle(.uiDisplay)
+                        Spacer(minLength: 0)
+                        PrestigeStars(count: history.prestige)
                     }
+                    .frame(height: 64)
                 }
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Abre o progresso")
+        }
+    }
+
+    /// The level as a row, when the next workout is not beside it.
+    @ViewBuilder private func levelRow(_ model: HomeModel) -> some View {
+        if let history = model.history, let level = model.levelProgress {
+            NavigationLink(value: Route.progress) {
+                HTSCard {
+                    HStack(spacing: HTSSpacing.space4) {
+                        VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                            Text(verbatim: history.rank.name).htsTextStyle(.bodyStrong)
+                            Text(verbatim: "\(history.lapXp) / \(level.end) XP").htsTextStyle(.caption)
+                                .foregroundStyle(Color.hts.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        PrestigeStars(count: history.prestige)
+                        Text("Nível \(history.level)").htsTextStyle(.data)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Abre o progresso")
         }
     }
 
     @ViewBuilder private func workoutCard(_ model: HomeModel) -> some View {
         if let session = app.activeSession {
-            NotchCard {
+            HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                    Text("TREINO EM ANDAMENTO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                    Text(verbatim: "\(session.planSnapshot.letter) · \(session.planSnapshot.name)")
-                        .htsTextStyle(.uiSection)
+                    VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                        Text(verbatim: session.planSnapshot.name).htsTextStyle(.uiSection)
+                        Text("Treino em andamento").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                    }
                     HTSButton("Continuar") { app.showsActiveSession = true }
                 }
             }
-        } else if let next = model.next {
-            // The whole card opens the workout page; workouts start only there (#86, #102).
-            NavigationLink(value: Route.workout(templateId: next.plan.template.id)) {
-                NotchCard {
-                    HStack(spacing: HTSSpacing.space3) {
-                        VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                            Text("PRÓXIMO TREINO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                            Text(verbatim: "\(next.plan.template.letter) · \(next.plan.template.name)")
-                                .htsTextStyle(.uiSection)
-                            Text(verbatim: [next.seasonName, next.arc.name].compactMap { $0 }.joined(separator: " · "))
-                                .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
-                            if next.plan.blocks.isEmpty {
-                                Text("Este treino ainda não tem exercícios.")
-                                    .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
-                            }
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Color.hts.greyApp)
-                            .accessibilityHidden(true)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Abre o treino")
         } else if let arc = model.pausedArc {
-            NotchCard {
+            HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                    Text("ARCO PAUSADO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                    Text(verbatim: arc.name).htsTextStyle(.uiSection)
+                    VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                        Text(verbatim: arc.name).htsTextStyle(.uiSection)
+                        Text("Arco pausado").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                    }
                     Text("Os treinos do arco voltam quando você retomar. A Manutenção continua liberada.")
-                        .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                        .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                     HTSButton("Retomar arco") {
                         Task {
                             guard let database = app.database else { return }
@@ -128,79 +151,71 @@ struct HomeScreen: View {
                 }
             }
         } else {
-            PlaceholderCard(label: "PRÓXIMO TREINO", text: "Nenhum arco atual.")
+            PlaceholderCard(label: "Próximo treino", text: "Nenhum arco atual.")
         }
     }
 
-    /// Countdown to A Batalha: alert card on `blood-deep` with the tape on top.
+    /// Countdown to A Batalha.
     private func battleCard(_ battle: Battle) -> some View {
         let days = battle.daysUntil(.today)
-        return VStack(alignment: .leading, spacing: 0) {
-            AlertTape()
-            VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                Text("A BATALHA").htsTextStyle(.label).foregroundStyle(Color.hts.redText)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: battle.name).htsTextStyle(.uiSection)
-                    Spacer()
-                    Text(days == 0 ? "Hoje" : (days == 1 ? "1 dia" : "\(days) dias")).htsTextStyle(.data)
+        return HTSCard {
+            HStack(spacing: HTSSpacing.space4) {
+                VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                    Text(verbatim: battle.name).htsTextStyle(.bodyStrong)
+                    Text(battle.isEve(.today) ? "Semana da Véspera" : "A Batalha").htsTextStyle(.caption)
+                        .foregroundStyle(Color.hts.secondary)
                 }
-                Text(verbatim: battle.date.short).htsTextStyle(.dataSm).foregroundStyle(Color.hts.greyApp)
-                if battle.isEve(.today) {
-                    Text("Semana da Véspera. Faça os treinos do arco especial.")
-                        .htsTextStyle(.caption).foregroundStyle(Color.hts.bone)
-                }
+                Spacer(minLength: 0)
+                Text(days == 0 ? "Hoje" : (days == 1 ? "1 dia" : "\(days) dias")).htsTextStyle(.data)
             }
-            .padding(HTSSpacing.space5)
         }
-        .background(Color.hts.bloodDeep)
-        .overlay(Rectangle().strokeBorder(Color.hts.blood, lineWidth: HTSStroke.hair))
+        .accessibilityElement(children: .combine)
     }
 
+    /// Three months of training days and, below, the week's goal as a ring.
     private func weekCard(_ model: HomeModel) -> some View {
-        NotchCard {
-            VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                HStack {
-                    Text("ESTA SEMANA").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                    Spacer()
-                    Text(
-                        verbatim: model.weekGoal > 0
-                            ? String(format: "%02d/%02d", model.weekDone, model.weekGoal)
-                            : String(format: "%02d", model.weekDone)
-                    )
-                    .htsTextStyle(.data)
-                }
-                if let streak = model.streak, streak.current > 0 || streak.best > 0 {
-                    HStack {
-                        Text("SEQUÊNCIA").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-                        Spacer()
-                        Text(streak.current == 1 ? "1 semana" : "\(streak.current) semanas").htsTextStyle(.dataSm)
-                        if streak.best > streak.current {
-                            Text(verbatim: "· melhor \(streak.best)").htsTextStyle(.dataSm)
-                                .foregroundStyle(Color.hts.greyApp)
-                        }
+        HTSCard {
+            VStack(alignment: .leading, spacing: HTSSpacing.space5) {
+                DotCalendar(trained: model.trainedDays)
+                HStack(spacing: HTSSpacing.space4) {
+                    HTSRing(value: Double(model.weekDone) / Double(max(model.weekGoal, 1)), size: 48) {
+                        Text(verbatim: "\(model.weekDone)").htsTextStyle(.bodyStrong)
+                    }
+                    VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                        Text("Esta semana").htsTextStyle(.bodyStrong)
+                        Text(verbatim: weekCaption(model)).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                     }
                 }
-                if model.weekGoal > 0 {
-                    HStack(spacing: HTSSpacing.space2) {
-                        ForEach(0..<model.weekGoal, id: \.self) { index in
-                            Rectangle()
-                                .fill(index < model.weekDone ? Color.hts.bone : Color.hts.track)
-                                .frame(height: HTSStroke.bar)
-                        }
-                    }
-                }
+                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// "Meta de 3 · 2 semanas seguidas · melhor 5": only the parts that apply.
+    private func weekCaption(_ model: HomeModel) -> String {
+        var parts: [String] = []
+        if model.weekGoal > 0 { parts.append(String(localized: "Meta de \(model.weekGoal)")) }
+        if let streak = model.streak {
+            if streak.current > 0 {
+                parts.append(
+                    streak.current == 1
+                        ? String(localized: "1 semana seguida")
+                        : String(localized: "\(streak.current) semanas seguidas"))
+            }
+            if streak.best > streak.current { parts.append(String(localized: "melhor \(streak.best)")) }
+        }
+        return parts.isEmpty ? String(localized: "Sem meta") : parts.joined(separator: " · ")
     }
 
     private func habitsCard(_ model: HomeModel) -> some View {
         let done = model.habits.filter(\.doneToday).count
-        return NotchCard {
+        return HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                 HStack {
-                    Text("HÁBITOS DE HOJE").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text("Hábitos de hoje").htsTextStyle(.bodyStrong)
                     Spacer()
-                    Text(verbatim: "\(done)/\(model.habits.count)").htsTextStyle(.data).monospacedDigit()
+                    Text(verbatim: "\(done)/\(model.habits.count)").htsTextStyle(.dataSm)
+                        .foregroundStyle(Color.hts.secondary)
                 }
                 .padding(.bottom, HTSSpacing.space2)
                 ForEach(model.habits) { summary in
@@ -219,7 +234,7 @@ struct HomeScreen: View {
                 }
                 if model.habitError {
                     Text("Não foi possível salvar o hábito.").htsTextStyle(.caption)
-                        .foregroundStyle(Color.hts.redText)
+                        .foregroundStyle(Color.hts.danger)
                 }
             }
         }
@@ -238,18 +253,17 @@ struct HomeScreen: View {
         HStack(spacing: HTSSpacing.space3) {
             HabitCheckbox(done: summary.doneToday)
             Text(verbatim: summary.habit.name).htsTextStyle(.body)
-                .strikethrough(summary.doneToday)
-                .foregroundStyle(summary.doneToday ? Color.hts.grey : Color.hts.bone)
+                .foregroundStyle(summary.doneToday ? Color.hts.secondary : Color.hts.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: HTSSpacing.space1) {
                 Text(
                     summary.streak.current == 1
                         ? LocalizedStringKey("1 dia") : LocalizedStringKey("\(summary.streak.current) dias")
                 )
-                .htsTextStyle(.dataSm).monospacedDigit()
-                if summary.multiplied { Text(verbatim: "×2").htsTextStyle(.dataSm) }
+                .htsTextStyle(.caption)
+                if summary.multiplied { Text(verbatim: "×2").htsTextStyle(.caption) }
             }
-            .foregroundStyle(Color.hts.greyApp)
+            .foregroundStyle(Color.hts.secondary)
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())

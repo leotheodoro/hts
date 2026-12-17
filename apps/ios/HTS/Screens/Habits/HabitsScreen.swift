@@ -13,11 +13,11 @@ struct HabitsScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Hábitos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
-            NotchCard {
+            Text("Hábitos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            HTSCard {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Text("ATIVOS").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                        Text("Ativos").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                         Spacer()
                         Text(verbatim: "\(habits.count)/\(maxActive)").htsTextStyle(.data).monospacedDigit()
                     }
@@ -25,11 +25,12 @@ struct HabitsScreen: View {
                     ForEach(habits) { summary in
                         NavigationLink(value: Route.habit(summary.id)) {
                             HStack {
-                                Text(verbatim: summary.habit.name).htsTextStyle(.body).foregroundStyle(Color.hts.bone)
-                                    .multilineTextAlignment(.leading)
+                                Text(verbatim: summary.habit.name).htsTextStyle(.body).foregroundStyle(
+                                    Color.hts.primary
+                                )
+                                .multilineTextAlignment(.leading)
                                 Spacer()
-                                Image(systemName: "chevron.right").fontWeight(.light)
-                                    .foregroundStyle(Color.hts.grey)
+                                Chevron()
                             }
                             .frame(minHeight: 52)
                             .contentShape(Rectangle())
@@ -39,7 +40,7 @@ struct HabitsScreen: View {
                 }
             }
             if habits.count >= maxActive {
-                Text("Limite de \(maxActive) hábitos.").htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text("Limite de \(maxActive) hábitos.").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             } else {
                 HTSButton("Adicionar hábito", kind: .ghost) { adding = true }
             }

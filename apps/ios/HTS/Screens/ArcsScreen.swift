@@ -38,23 +38,14 @@ struct ArcsScreen: View {
 
     @ViewBuilder private func content(_ model: ArcsModel) -> some View {
         if model.seasons.isEmpty && model.freeArcs.isEmpty {
-            PlaceholderCard(label: "TEMPORADAS", text: "Nenhum arco ainda.")
+            PlaceholderCard(label: "Temporadas", text: "Nenhum arco ainda.")
         } else if !model.seasons.isEmpty && model.activeSeason == nil {
-            PlaceholderCard(label: "TEMPORADA", text: "Nenhuma temporada ativa.")
+            PlaceholderCard(label: "Temporada", text: "Nenhuma temporada ativa.")
         }
         // Only the active season shows (docs/decisions/0042).
         ForEach(model.seasons.filter(\.season.active)) { entry in
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                HStack(spacing: HTSSpacing.space2) {
-                    Text(verbatim: "TEMPORADA · \(entry.season.name.uppercased())").htsTextStyle(.label)
-                        .foregroundStyle(entry.season.active ? Color.hts.bone : Color.hts.grey)
-                    Spacer()
-                    if entry.season.active {
-                        Text("ATIVA").htsTextStyle(.label).foregroundStyle(Color.hts.oliveInk)
-                            .padding(.horizontal, HTSSpacing.space2).padding(.vertical, HTSSpacing.space1)
-                            .background(Color.hts.olive)
-                    }
-                }
+                Text(verbatim: entry.season.name).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 ForEach(entry.summaries) { summary in
                     NavigationLink(value: Route.arc(summary.arc.id)) {
                         ArcRow(
@@ -71,13 +62,13 @@ struct ArcsScreen: View {
                     withAnimation(.easeOut(duration: 0.2)) { showsFreeArcs.toggle() }
                 } label: {
                     HStack {
-                        Text("SEMPRE DISPONÍVEL").htsTextStyle(.label)
+                        Text("Sempre disponível").htsTextStyle(.label)
                         Spacer()
                         Image(systemName: "chevron.down")
                             .rotationEffect(.degrees(showsFreeArcs ? 180 : 0))
                             .accessibilityHidden(true)
                     }
-                    .foregroundStyle(Color.hts.grey)
+                    .foregroundStyle(Color.hts.secondary)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -92,7 +83,7 @@ struct ArcsScreen: View {
             }
         }
         if let error = model.error {
-            Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+            Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
         }
     }
 }
@@ -110,56 +101,66 @@ struct ArcRow: View {
             && summary.schedule.isOverdue(today: .today, completedSessions: summary.completedSessions)
     }
 
-    /// The current arc stands out in `blood`; locked arcs are dimmed (#90).
     private var isCurrent: Bool { summary.arc.status == .current && summary.arc.kind != .filler }
     private var isLocked: Bool {
         summary.arc.status == .queued && summary.arc.kind != .filler && !summary.isOpen
     }
-    private var nameColor: Color { isLocked ? Color.hts.bone.opacity(HTSOpacity.next) : Color.hts.bone }
 
     var body: some View {
-        NotchCard(border: isCurrent ? Color.hts.blood : Color.hts.line) {
-            HStack(alignment: .top, spacing: HTSSpacing.space4) {
-                if let kanji = summary.arc.kanji {
-                    Text(verbatim: kanji).htsTextStyle(.kanji).foregroundStyle(nameColor)
-                        .lineLimit(1).minimumScaleFactor(0.4).frame(width: 56, height: 56)
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                    Text(statusLabel).htsTextStyle(.label)
-                        .foregroundStyle(
-                            !paused && (overdue || eve || isCurrent) ? Color.hts.redText : Color.hts.grey)
-                    Text(verbatim: summary.arc.name).htsTextStyle(.uiSection).foregroundStyle(nameColor)
-                    Text(subtitle).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
-                    if let total = summary.schedule.totalSessions {
-                        HStack(spacing: HTSSpacing.space3) {
-                            ProgressBar(value: Double(summary.completedSessions) / Double(max(total, 1)))
-                            Text(verbatim: String(format: "%02d/%02d", summary.completedSessions, total))
-                                .htsTextStyle(.dataSm).foregroundStyle(Color.hts.bone)
+        HTSCard(border: isCurrent ? Color.hts.lineStrong : Color.hts.line) {
+            HStack(spacing: HTSSpacing.space4) {
+                if summary.arc.kind != .filler { ring }
+                VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                    Text(verbatim: summary.arc.name).htsTextStyle(.uiSection)
+                    Group {
+                        if summary.arc.kind == .filler {
+                            Text(subtitle)
+                        } else {
+                            Text(
+                                "\(Text(statusLabel).foregroundStyle(isCurrent ? Color.hts.primary : Color.hts.secondary)) · \(Text(subtitle))"
+                            )
                         }
                     }
+                    .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
+                Spacer(minLength: 0)
+                Chevron()
             }
         }
+        .opacity(isLocked ? HTSOpacity.next : 1)
         .accessibilityElement(children: .combine)
     }
 
+    /// Sessions done in the arc; a check once completed and a lock while it waits.
+    private var ring: some View {
+        let total = summary.schedule.totalSessions ?? 0
+        let completed = summary.arc.status == .completed
+        return HTSRing(value: completed ? 1 : Double(summary.completedSessions) / Double(max(total, 1)), size: 52) {
+            if completed {
+                Image(systemName: "checkmark").font(.hts(.bodyStrong))
+            } else if isLocked {
+                Image(systemName: "lock.fill").font(.hts(.label)).foregroundStyle(Color.hts.secondary)
+            } else {
+                Text(verbatim: "\(summary.completedSessions)").htsTextStyle(.bodyStrong)
+            }
+        }
+    }
+
     private var statusLabel: LocalizedStringKey {
-        if summary.arc.kind == .filler { return "SEMPRE DISPONÍVEL" }
-        if eve { return "A VÉSPERA · SEMANA DA BATALHA" }
-        if paused { return "PAUSADO" }
-        if overdue { return "ATRASADO" }
-        if summary.isOpen { return "DISPONÍVEL" }
+        if summary.arc.kind == .filler { return "Sempre disponível" }
+        if eve { return "Véspera" }
+        if paused { return "Pausado" }
+        if overdue { return "Atrasado" }
+        if summary.isOpen { return "Disponível" }
         switch summary.arc.status {
-        case .current: return "ATUAL"
-        case .queued: return "BLOQUEADO"
-        case .completed: return "CONCLUÍDO"
+        case .current: return "Atual"
+        case .queued: return "Bloqueado"
+        case .completed: return "Concluído"
         }
     }
 
     private var subtitle: LocalizedStringKey {
-        let count = summary.schedule.weeklyGoal
-        guard let weeks = summary.arc.weeks else { return "\(count) treinos · sem prazo" }
-        return weeks == 1 ? "\(count) treinos × 1 semana" : "\(count) treinos × \(weeks) semanas"
+        if let total = summary.schedule.totalSessions { return "\(summary.completedSessions) de \(total) treinos" }
+        return "\(summary.schedule.weeklyGoal) treinos"
     }
 }

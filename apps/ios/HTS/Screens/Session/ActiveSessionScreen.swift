@@ -47,7 +47,7 @@ struct ActiveSessionScreen: View {
             pagerControls
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { RestFooter(model: model) }
-        .background(Color.hts.black)
+        .background(Color.hts.background)
         .preferredColorScheme(.dark)
         .task {
             await model.load()
@@ -92,19 +92,19 @@ struct ActiveSessionScreen: View {
             HStack {
                 IconButton(symbol: "chevron.down", label: "Minimizar treino") { app.showsActiveSession = false }
                 Spacer()
-                ElapsedClock(since: model.session.startedAt).htsTextStyle(.data).foregroundStyle(Color.hts.bone)
+                ElapsedClock(since: model.session.startedAt).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
             }
-            Text(numberLabel).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
-            Text(verbatim: "\(model.snapshot.letter) · \(model.snapshot.name)")
-                .htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+            VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                Text(verbatim: model.snapshot.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+                Text(numberLabel).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+            }
             PageBullets(model: model, current: currentPage) { go(to: $0) }
             if let error = model.error {
-                Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
             }
         }
         .padding(.horizontal, HTSSpacing.space5)
         .padding(.top, HTSSpacing.space4)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
     }
 
     /// One page per block and a last one to finish, swiped sideways or moved with the arrows (#108).
@@ -115,7 +115,7 @@ struct ActiveSessionScreen: View {
                     ScrollView {
                         Group {
                             if index < finishPage {
-                                BlockSection(model: model, block: model.snapshot.blocks[index], index: index)
+                                BlockSection(model: model, block: model.snapshot.blocks[index])
                             } else {
                                 finishPageContent
                             }
@@ -142,14 +142,14 @@ struct ActiveSessionScreen: View {
                 .disabled(currentPage == 0)
                 .opacity(currentPage == 0 ? 0.3 : 1)
             Spacer()
-            Text(pageLabel).htsTextStyle(.label).foregroundStyle(Color.hts.grey).monospacedDigit()
+            Text(pageLabel).htsTextStyle(.label).foregroundStyle(Color.hts.secondary).monospacedDigit()
             Spacer()
             IconButton(symbol: "chevron.right", label: "Próximo bloco") { go(to: currentPage + 1) }
                 .disabled(currentPage == finishPage)
                 .opacity(currentPage == finishPage ? 0.3 : 1)
         }
-        .padding(.horizontal, HTSSpacing.space3)
-        .overlay(alignment: .top) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
+        .padding(.horizontal, HTSSpacing.space5)
+        .padding(.vertical, HTSSpacing.space2)
     }
 
     private var finishPage: Int { model.snapshot.blocks.count }
@@ -157,7 +157,7 @@ struct ActiveSessionScreen: View {
 
     private var pageLabel: LocalizedStringKey {
         currentPage == finishPage
-            ? "FINALIZAR" : "BLOCO \(String(format: "%02d", currentPage + 1)) DE \(String(format: "%02d", finishPage))"
+            ? "Finalizar" : "Bloco \(String(currentPage + 1)) de \(String(finishPage))"
     }
 
     private func go(to index: Int) {
@@ -168,32 +168,30 @@ struct ActiveSessionScreen: View {
     private var finishPageContent: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space5) {
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                Text("FINALIZAR TREINO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
                 Text(
-                    "\(String(format: "%02d", model.setCount - model.uncheckedCount)) de \(String(format: "%02d", model.setCount)) séries"
+                    "\(String(model.setCount - model.uncheckedCount)) de \(String(model.setCount)) séries"
                 )
-                .htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone).monospacedDigit()
+                .htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
             }
-            VStack(spacing: 0) {
-                ForEach(Array(model.snapshot.blocks.enumerated()), id: \.element.blockId) { index, block in
-                    Button {
-                        go(to: index)
-                    } label: {
-                        HStack(spacing: HTSSpacing.space3) {
-                            PageBullet(done: model.isDone(block), current: false)
-                            Text(verbatim: String(format: "%02d", index + 1)).htsTextStyle(.dataSm)
-                                .foregroundStyle(Color.hts.grey)
-                            Text(verbatim: block.exercises.map(\.name).joined(separator: " + "))
-                                .htsTextStyle(.body).foregroundStyle(Color.hts.bone).lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                            Spacer()
-                            Text(model.isDone(block) ? "Feito" : "Falta").htsTextStyle(.caption)
-                                .foregroundStyle(Color.hts.greyApp)
+            HTSCard(vertical: HTSSpacing.space2) {
+                VStack(spacing: 0) {
+                    ForEach(Array(model.snapshot.blocks.enumerated()), id: \.element.blockId) { index, block in
+                        Button {
+                            go(to: index)
+                        } label: {
+                            HStack(spacing: HTSSpacing.space3) {
+                                HabitCheckbox(done: model.isDone(block))
+                                Text(verbatim: block.exercises.map(\.name).joined(separator: " + "))
+                                    .htsTextStyle(.body).foregroundStyle(Color.hts.primary).lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                                Spacer()
+                            }
+                            .padding(.vertical, HTSSpacing.space2)
+                            .frame(minHeight: 52)
+                            .contentShape(Rectangle())
                         }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                        .accessibilityValue(model.isDone(block) ? "Feito" : "Falta")
                     }
-                    .overlay(alignment: .bottom) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
                 }
             }
             if confirmingFinish {
@@ -211,23 +209,22 @@ struct ActiveSessionScreen: View {
     }
 
     private var numberLabel: LocalizedStringKey {
-        guard let number = model.number else { return "TREINO" }
-        return "TREINO \(String(format: "%02d", number.inArc)) · TR \(String(format: "%02d", number.global))"
+        guard let number = model.number else { return "Treino" }
+        return "Treino \(String(number.inArc)) do arco"
     }
 
     /// Asked on the screen itself, not in an alert, so it never blocks the set table.
     private var finishConfirmation: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space3) {
             Text("\(model.uncheckedCount) séries não marcadas.").htsTextStyle(.bodyStrong)
-                .foregroundStyle(Color.hts.redText)
             Text("Séries não marcadas não contam para o XP nem para o volume.")
-                .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             HTSButton("Finalizar mesmo assim") { Task { await finish() } }
             HTSButton("Voltar ao treino", kind: .ghost) { confirmingFinish = false }
         }
         .padding(HTSSpacing.space5)
-        .background(Color.hts.bloodDeep, in: NotchShape())
-        .overlay(NotchShape().strokeBorder(Color.hts.blood, lineWidth: HTSStroke.hair))
+        .foregroundStyle(Color.hts.primary)
+        .background(Color.hts.surface, in: .hts(HTSRadius.lg))
     }
 
     private func finish() async {
@@ -253,8 +250,8 @@ struct ActiveSessionScreen: View {
     }
 }
 
-/// One square per block, filled `blood` when done and outlined when pending; the flag is the finish page. The
-/// current page has a `bone` bar under it. Tapping one opens that page.
+/// One capsule per block: `primary` when done, `track` when pending, thicker on the current page. The flag is the finish
+/// page. Tapping one opens that page.
 private struct PageBullets: View {
     let model: ActiveSessionModel
     let current: Int
@@ -262,18 +259,18 @@ private struct PageBullets: View {
 
     var body: some View {
         let blocks = model.snapshot.blocks
-        HStack(spacing: 0) {
+        HStack(spacing: HTSSpacing.space1) {
             ForEach(Array(blocks.enumerated()), id: \.element.blockId) { index, block in
                 let done = model.isDone(block)
-                button(index) { PageBullet(done: done, current: index == current) }
+                button(index) { PageBullet(done: done, current: index == current).frame(maxWidth: .infinity) }
                     .accessibilityLabel(done ? "Bloco \(index + 1), feito" : "Bloco \(index + 1), falta")
             }
             button(blocks.count) {
-                Image(systemName: "flag").font(.caption2).fontWeight(.light)
-                    .foregroundStyle(current == blocks.count ? Color.hts.bone : Color.hts.grey)
+                Image(systemName: current == blocks.count ? "flag.fill" : "flag").font(.hts(.label))
+                    .foregroundStyle(current == blocks.count ? Color.hts.primary : Color.hts.secondary)
+                    .frame(width: 28)
             }
             .accessibilityLabel("Finalizar treino")
-            Spacer(minLength: 0)
         }
     }
 
@@ -282,46 +279,30 @@ private struct PageBullets: View {
             select(index)
         } label: {
             label()
-                .frame(width: 28, height: 40)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(index == current ? Color.hts.bone : Color.clear)
-                        .frame(width: 14, height: HTSStroke.rule)
-                }
+                .frame(height: 44)
                 .contentShape(Rectangle())
         }
     }
 }
 
-struct PageBullet: View {
+private struct PageBullet: View {
     let done: Bool
     let current: Bool
 
     var body: some View {
-        Rectangle()
-            .fill(done ? Color.hts.blood : Color.clear)
-            .overlay(Rectangle().strokeBorder(border, lineWidth: HTSStroke.hair))
-            .frame(width: 10, height: 10)
-    }
-
-    private var border: Color {
-        if done { return Color.hts.blood }
-        return current ? Color.hts.bone : Color.hts.lineStrong
+        Capsule()
+            .fill(done ? Color.hts.primary : (current ? Color.hts.secondary : Color.hts.track))
+            .frame(height: current ? 8 : HTSStroke.bar)
     }
 }
 
 private struct BlockSection: View {
     let model: ActiveSessionModel
     let block: PlanSnapshot.Block
-    let index: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-            HStack(spacing: HTSSpacing.space2) {
-                Text(verbatim: String(format: "%02d", index + 1)).htsTextStyle(.label)
-                Text(block.kind.label).textCase(.uppercase).htsTextStyle(.label)
-                AttributeBadges(attributes: block.attributes)
-            }
-            .foregroundStyle(Color.hts.grey)
+        VStack(alignment: .leading, spacing: HTSSpacing.space6) {
+            BlockLabel(kind: block.kind, attributes: block.attributes)
             if block.kind == .fightRound {
                 FightRoundSection(model: model, block: block)
             } else {
@@ -331,7 +312,7 @@ private struct BlockSection: View {
                             ? "Em sequência. Descanso depois do último exercício."
                             : "Um logo após o outro, sem pausa. Descanso no fim."
                     )
-                    .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                    .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
                 ForEach(block.exercises, id: \.prescribedExerciseId) { exercise in
                     ExerciseTable(model: model, exercise: exercise)
@@ -348,22 +329,22 @@ private struct ExerciseTable: View {
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
             HStack(alignment: .top, spacing: HTSSpacing.space2) {
-                Text(verbatim: exercise.name).htsTextStyle(.uiSection).foregroundStyle(Color.hts.bone)
+                Text(verbatim: exercise.name).htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
                 Spacer(minLength: 0)
                 if let video = model.videos[exercise.exerciseId] {
                     VideoButton(url: video, exerciseName: exercise.name).padding(.vertical, -HTSSpacing.space3)
                 }
             }
-            Text(verbatim: prescription).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            Text(verbatim: prescription).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             if let notes = exercise.notes { ExerciseNotes(text: notes) }
             HStack(spacing: HTSSpacing.space2) {
-                Text("SÉRIE").lineLimit(1).fixedSize().frame(width: 52, alignment: .leading)
-                Text("ANTERIOR").frame(maxWidth: .infinity, alignment: .leading)
-                Text("KG").frame(width: 72)
+                Text("Série").lineLimit(1).fixedSize().frame(width: 52, alignment: .leading)
+                Text("Anterior").frame(maxWidth: .infinity, alignment: .leading)
+                Text("kg").frame(width: 72)
                 Text(amountHeader).frame(width: 64)
-                Text(verbatim: "✓").frame(width: 44)
+                Image(systemName: "checkmark").frame(width: 44).accessibilityHidden(true)
             }
-            .htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
             ForEach(model.rows(for: exercise)) { set in
                 SetRow(model: model, exercise: exercise, set: set)
             }
@@ -373,17 +354,17 @@ private struct ExerciseTable: View {
                 Label("Adicionar série", systemImage: "plus").htsTextStyle(.caption)
                     .frame(minHeight: 44)
             }
-            .foregroundStyle(Color.hts.bone)
+            .foregroundStyle(Color.hts.primary)
         }
     }
 
     private var amountHeader: LocalizedStringKey {
         switch exercise.unit {
-        case .reps: "REPS"
-        case .seconds: "SEG"
-        case .minutes: "MIN"
+        case .reps: "Reps"
+        case .seconds: "Seg"
+        case .minutes: "Min"
         case .meters: "M"
-        case .calories: "CAL"
+        case .calories: "Cal"
         }
     }
 
@@ -407,10 +388,10 @@ private struct SetRow: View {
         let previous = model.previous(for: exercise, setNumber: set.setNumber)
         let target = exercise.targets.target(forSet: set.setNumber - 1)
         HStack(spacing: HTSSpacing.space2) {
-            Text(verbatim: String(format: "%02d", set.setNumber)).htsTextStyle(.dataSm)
+            Text(verbatim: String(set.setNumber)).htsTextStyle(.dataSm)
                 .frame(width: 52, alignment: .leading)
             Text(verbatim: previous?.summary(unit: exercise.unit) ?? "—").htsTextStyle(.dataSm)
-                .foregroundStyle(Color.hts.greyApp)
+                .foregroundStyle(Color.hts.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             NumberField(
                 value: set.weightKg, prompt: previous?.weightKg.map(LoggedSet.format) ?? "kg",
@@ -433,15 +414,18 @@ private struct SetRow: View {
             } label: {
                 Image(systemName: "checkmark")
                     .fontWeight(.semibold)
-                    .foregroundStyle(set.completed ? Color.hts.black : Color.clear)
+                    .foregroundStyle(set.completed ? Color.hts.onPrimary : Color.clear)
                     .frame(width: 32, height: 32)
-                    .background(set.completed ? Color.hts.bone : Color.clear)
-                    .overlay(Rectangle().strokeBorder(set.completed ? Color.clear : Color.hts.lineStrong))
+                    .background(set.completed ? Color.hts.primary : Color.clear, in: .circle)
+                    .overlay(
+                        Circle().strokeBorder(
+                            set.completed ? Color.clear : Color.hts.lineStrong, lineWidth: HTSStroke.rule)
+                    )
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(set.completed ? "Desmarcar série \(set.setNumber)" : "Concluir série \(set.setNumber)")
         }
-        .foregroundStyle(Color.hts.bone)
+        .foregroundStyle(Color.hts.primary)
         .contextMenu {
             Button("Remover série", role: .destructive) { Task { await model.remove(set) } }
         }
@@ -474,7 +458,7 @@ struct NumberField: View {
     let value: Decimal?
     let prompt: String
     let keyboard: UIKeyboardType
-    /// Completed set: the value is final, shown in `bone` on `track` (#104).
+    /// Completed set: the value is final, shown bolder (#104).
     var done = false
     let onChange: (Decimal?) -> Void
 
@@ -482,7 +466,7 @@ struct NumberField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(text: $text, prompt: Text(verbatim: prompt).foregroundStyle(Color.hts.tabIdle)) {
+        TextField(text: $text, prompt: Text(verbatim: prompt).foregroundStyle(Color.hts.tertiary)) {
             Text(verbatim: prompt)
         }
         .keyboardType(keyboard)
@@ -490,9 +474,9 @@ struct NumberField: View {
         .multilineTextAlignment(.center)
         .htsTextStyle(.dataSm)
         .fontWeight(done ? .semibold : nil)
-        .foregroundStyle(Color.hts.bone)
+        .foregroundStyle(Color.hts.primary)
         .frame(minHeight: 44)
-        .background(done ? Color.hts.track : Color.hts.surface)
+        .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
         .onAppear { text = value.map(LoggedSet.format) ?? "" }
         .onChange(of: value) { _, newValue in
             // Also while focused: checking a set fills the empty field with its placeholder value (#104).
@@ -544,14 +528,16 @@ struct ActiveSessionBar: View {
                     Text(verbatim: "·")
                     ElapsedClock(since: session.startedAt).htsTextStyle(.dataSm)
                     Spacer()
-                    Image(systemName: "chevron.up").fontWeight(.light)
+                    Image(systemName: "chevron.up")
                 }
-                .foregroundStyle(Color.hts.bone)
+                .foregroundStyle(Color.hts.primary)
                 .padding(.horizontal, HTSSpacing.space5)
                 .frame(minHeight: 52)
-                .background(Color.hts.surface)
-                .overlay(alignment: .top) { Rectangle().fill(Color.hts.blood).frame(height: HTSStroke.rule) }
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .padding(.horizontal, HTSSpacing.space5)
+                .padding(.bottom, HTSSpacing.space2)
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("Abrir treino em andamento")
         }
     }

@@ -15,11 +15,10 @@ enum AppTab: String, Hashable, CaseIterable {
         }
     }
 
-    /// Stroke icon until the brand icon set exists: SF Symbol at light weight.
     var symbol: String {
         switch self {
-        case .home: "shield"
-        case .arcs: "line.3.horizontal"
+        case .home: "square.grid.2x2"
+        case .arcs: "dumbbell"
         case .journal: "calendar"
         case .profile: "person"
         }
@@ -32,34 +31,29 @@ struct RootView: View {
     @State private var selection =
         UserDefaults.standard.string(forKey: "HTSInitialTab").flatMap(AppTab.init(rawValue:)) ?? .home
 
-    /// `-HTSOpenProgress YES` opens Progresso over the Home (screenshots).
-    @State private var homePath: [Route] = UserDefaults.standard.bool(forKey: "HTSOpenProgress") ? [.progress] : []
+    @State private var homePath: [Route] = []
     @State private var arcsPath: [Route] = []
     @State private var profilePath: [Route] = []
     /// Bumped when the selected tab is tapped on its first page: that page scrolls to the top (#106).
     @State private var scrollToTop: [AppTab: Int] = [:]
 
     var body: some View {
-        // The system tab bar is hidden: Liquid Glass ignores the brand colors and adds blur, and the compatibility
-        // key does not hold on every iOS version (docs/decisions/0022). TabView still keeps each tab's state.
-        TabView(selection: $selection) {
-            Tab(value: AppTab.home) {
+        // The system tab bar, tinted white (docs/decisions/0043).
+        TabView(selection: tabSelection) {
+            Tab(AppTab.home.title, systemImage: AppTab.home.symbol, value: AppTab.home) {
                 TabStack(path: $homePath) { HomeScreen() }.scrollToTopSignal(scrollToTop[.home])
-                    .toolbar(.hidden, for: .tabBar)
             }
-            Tab(value: AppTab.arcs) {
+            Tab(AppTab.arcs.title, systemImage: AppTab.arcs.symbol, value: AppTab.arcs) {
                 TabStack(path: $arcsPath) { ArcsScreen() }.scrollToTopSignal(scrollToTop[.arcs])
-                    .toolbar(.hidden, for: .tabBar)
             }
-            Tab(value: AppTab.journal) {
-                JournalScreen().scrollToTopSignal(scrollToTop[.journal]).toolbar(.hidden, for: .tabBar)
+            Tab(AppTab.journal.title, systemImage: AppTab.journal.symbol, value: AppTab.journal) {
+                JournalScreen().scrollToTopSignal(scrollToTop[.journal])
             }
-            Tab(value: AppTab.profile) {
+            Tab(AppTab.profile.title, systemImage: AppTab.profile.symbol, value: AppTab.profile) {
                 TabStack(path: $profilePath) { ProfileScreen() }.scrollToTopSignal(scrollToTop[.profile])
-                    .toolbar(.hidden, for: .tabBar)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { BrandTabBar(selection: $selection, onReselect: reselect) }
+        .tint(Color.hts.primary)
         // A tab left behind goes back to its first page (#98).
         .onChange(of: selection) { old, _ in
             switch old {
@@ -88,8 +82,13 @@ struct RootView: View {
 #if DEBUG
     extension RootView {
         /// `-HTSOpenArc Forja` (and `-HTSOpenWorkout "Teste de Potência"`) open an arc on Arcos, and a workout of it
-        /// (screenshots).
+        /// (screenshots). `-HTSOpenPage progress` opens a page over the Home; see `Route.init(pageName:)`.
         fileprivate func openDemoPages() async {
+            if app.athlete != nil, homePath.isEmpty,
+                let route = UserDefaults.standard.string(forKey: "HTSOpenPage").flatMap(Route.init(pageName:))
+            {
+                homePath = [route]
+            }
             guard arcsPath.isEmpty, let name = UserDefaults.standard.string(forKey: "HTSOpenArc"),
                 let database = app.database, let athlete = app.athlete
             else { return }
@@ -113,6 +112,15 @@ struct RootView: View {
 #endif
 
 extension RootView {
+    /// The system writes the same value when the selected tab is tapped again.
+    fileprivate var tabSelection: Binding<AppTab> {
+        Binding {
+            selection
+        } set: { tab in
+            if tab == selection { reselect(tab) } else { selection = tab }
+        }
+    }
+
     /// Tapping the selected tab: pages on the stack go away; on the first page, it scrolls to the top (#106).
     fileprivate func reselect(_ tab: AppTab) {
         switch tab {
@@ -124,41 +132,6 @@ extension RootView {
     }
 }
 
-/// Opaque `black` bar with a `line` divider: `tab-idle` for inactive tabs and `bone` for the selected one.
-struct BrandTabBar: View {
-    /// Height above the home indicator. Screens add it as a bottom margin: the inset on the TabView does not
-    /// reach the tabs' scroll views.
-    static let height: CGFloat = 49 + HTSSpacing.space1
-
-    @Binding var selection: AppTab
-    var onReselect: (AppTab) -> Void = { _ in }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(AppTab.allCases, id: \.self) { tab in
-                let selected = tab == selection
-                Button {
-                    if selected { onReselect(tab) } else { selection = tab }
-                } label: {
-                    VStack(spacing: HTSSpacing.space1) {
-                        Image(systemName: tab.symbol).font(.title3).fontWeight(.light).frame(height: 24)
-                        Text(tab.title).font(.custom(HTSFontFamily.body.postScriptName(weight: 500), size: 11))
-                    }
-                    .foregroundStyle(selected ? Color.hts.bone : Color.hts.tabIdle)
-                    .frame(maxWidth: .infinity, minHeight: Self.height - HTSSpacing.space1)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
-            }
-        }
-        .padding(.top, HTSSpacing.space1)
-        .background(Color.hts.black.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
-    }
-}
-
 #Preview {
-    HTSFonts.register()
-    return RootView().environment(AppModel(database: try? .inMemory(), apiConfiguration: nil))
+    RootView().environment(AppModel(database: try? .inMemory(), apiConfiguration: nil))
 }

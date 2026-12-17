@@ -42,12 +42,12 @@ describe("renderSwift", () => {
 
   it("emits resolved colors and text styles", () => {
     expect(swift).toContain(
-      "public let onBlood = Color(.sRGB, red: 0.929, green: 0.902, blue: 0.855) // #EDE6DA",
+      "public let primary = Color(.sRGB, red: 1, green: 1, blue: 1) // #FFFFFF",
     );
     expect(swift).toContain(
-      'public static let brandApp = HTSTextStyle(name: "brand-app", family: .stencil, size: 22, weight: 900, lineHeight: 22, tracking: 0.44, uppercase: true)',
+      'public static let uiTitle = HTSTextStyle(name: "ui-title", size: 32, weight: 700, lineHeight: 36.8, tracking: -0.32)',
     );
     expect(swift).toContain("public static let space5: CGFloat = 20");
-    expect(swift).toContain("public static let sm: CGFloat = 8");
+    expect(swift).toContain("public static let lg: CGFloat = 26");
   });
 });

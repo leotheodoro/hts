@@ -1,0 +1,77 @@
+{
+  "name": "Hard To Submit · App",
+  "version": 2,
+  "color": {
+    "note": "Tokens do app iOS (docs/decisions/0043). Pretos e cinzas neutros; branco é a cor principal. A marca e o site usam tokens.json.",
+    "tokens": [
+      { "name": "background", "value": "#0B0B0F", "usage": "Fundo de toda tela." },
+      { "name": "surface", "value": "#1B1B20", "usage": "Cards." },
+      { "name": "surface-raised", "value": "#2B2B32", "usage": "Sobre `surface` ou `background`: botão secundário, botão de ícone, campo, chip." },
+      { "name": "line", "value": "#2A2A31", "usage": "Borda fina de card e divisor. Decorativa." },
+      { "name": "line-strong", "value": "#5A5A65", "usage": "Contorno de controle vazio, como o check de série." },
+      { "name": "track", "value": "#3A3A43", "usage": "Trilho de anel e barra, ponto vazio do calendário." },
+      { "name": "primary", "value": "#FFFFFF", "usage": "Cor principal: texto, botão principal, progresso, item selecionado." },
+      { "name": "on-primary", "value": "#0B0B0F", "usage": "Texto e ícone sobre `primary`." },
+      { "name": "secondary", "value": "#A3A3AE", "usage": "Texto de apoio (6:1 ou mais sobre `surface`)." },
+      { "name": "tertiary", "value": "#858591", "usage": "Placeholder, chevron e ícone discreto (4.5:1 ou mais sobre `surface`)." },
+      { "name": "danger", "value": "#FF6B63", "usage": "Só erro e exclusão. Nunca destaque." },
+      { "name": "garmin", "value": "#007CC3", "usage": "Azul do Garmin: botão Conectar Garmin e selo das atividades importadas." },
+      { "name": "on-garmin", "value": "#FFFFFF", "usage": "Texto sobre `garmin`." }
+    ]
+  },
+  "type": {
+    "families": { "system": "San Francisco" },
+    "groups": [
+      {
+        "name": "App",
+        "family": "system",
+        "styles": [
+          { "name": "ui-display", "fontSize": "48px", "lineHeight": 1.05, "fontWeight": 600, "letterSpacing": "-0.02em", "usage": "Número em destaque: descanso, nível, XP ganho." },
+          { "name": "ui-title", "fontSize": "32px", "lineHeight": 1.15, "fontWeight": 700, "letterSpacing": "-0.01em", "usage": "Título de tela." },
+          { "name": "ui-section", "fontSize": "20px", "lineHeight": 1.2, "fontWeight": 600, "letterSpacing": "-0.01em", "usage": "Título de card e de exercício." },
+          { "name": "body", "fontSize": "16px", "lineHeight": "22px", "fontWeight": 400, "usage": "Textos e linhas de lista." },
+          { "name": "body-strong", "fontSize": "16px", "lineHeight": "22px", "fontWeight": 600, "usage": "Botão e item em destaque." },
+          { "name": "caption", "fontSize": "14px", "lineHeight": "19px", "fontWeight": 400, "usage": "Apoio, em `secondary`." },
+          { "name": "data", "fontSize": "22px", "lineHeight": 1.2, "fontWeight": 600, "usage": "Valor em card." },
+          { "name": "data-sm", "fontSize": "15px", "lineHeight": "20px", "fontWeight": 500, "usage": "Valor em linha e em campo." },
+          { "name": "label", "fontSize": "13px", "lineHeight": "18px", "fontWeight": 500, "usage": "Rótulo curto em `secondary`. Nunca em caixa alta." }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      { "name": "space-1", "value": "4px", "usage": "Entre título e legenda colados." },
+      { "name": "space-2", "value": "8px", "usage": "Entre ícone e rótulo." },
+      { "name": "space-3", "value": "12px", "usage": "Entre cards da grade e linhas relacionadas." },
+      { "name": "space-4", "value": "16px", "usage": "Entre blocos de um card." },
+      { "name": "space-5", "value": "20px", "usage": "Margem lateral e padding de card." },
+      { "name": "space-6", "value": "24px", "usage": "Entre grupos." },
+      { "name": "space-7", "value": "28px", "usage": "Entre seções de uma tela." },
+      { "name": "space-8", "value": "32px", "usage": "Respiro grande." }
+    ]
+  },
+  "radius": {
+    "note": "Curva contínua. Botão, chip e barra são cápsulas.",
+    "tokens": [
+      { "name": "radius-sm", "value": "8px", "usage": "Quadrado pequeno de calendário." },
+      { "name": "radius-md", "value": "14px", "usage": "Campo, patente." },
+      { "name": "radius-lg", "value": "26px", "usage": "Card." }
+    ]
+  },
+  "stroke": {
+    "tokens": [
+      { "name": "stroke-hair", "value": "1px", "usage": "Borda de card e divisor." },
+      { "name": "stroke-rule", "value": "2px", "usage": "Linha de gráfico." },
+      { "name": "stroke-bar", "value": "4px", "usage": "Barra e anel de progresso." }
+    ]
+  },
+  "opacity": {
+    "tokens": [
+      { "name": "opacity-next", "value": "0.55", "usage": "Item ainda não liberado." },
+      { "name": "opacity-scrim", "value": "0.7", "usage": "`background` sobre a foto fora da moldura, no recorte." },
+      { "name": "opacity-locked", "value": "0.4", "usage": "Patente ainda não alcançada." },
+      { "name": "opacity-radar", "value": "0.15", "usage": "Área do radar de atributos." }
+    ]
+  }
+}

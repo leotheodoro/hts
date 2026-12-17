@@ -1,7 +1,7 @@
 import HTSDesign
 import SwiftUI
 
-/// The only screen without a session (docs/decisions/0031): 不屈 and the wordmark in the middle, username or e-mail,
+/// The only screen without a session (docs/decisions/0031): the name in the middle, username or e-mail,
 /// password and Entrar. No sign-up and no password reset: accounts are created on the server.
 struct LoginScreen: View {
     @Environment(AppModel.self) private var app
@@ -18,18 +18,18 @@ struct LoginScreen: View {
                     brand
                     VStack(alignment: .leading, spacing: HTSSpacing.space5) {
                         HTSTextField(
-                            label: "USERNAME OU E-MAIL", text: $identifier, contentType: .username
+                            label: "Username ou e-mail", text: $identifier, contentType: .username
                         )
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.emailAddress)
-                        HTSTextField(label: "SENHA", text: $password, secure: true, contentType: .password)
+                        HTSTextField(label: "Senha", text: $password, secure: true, contentType: .password)
                             .onSubmit(submit)
                         HTSButton(signingIn ? "Entrando…" : "Entrar", action: submit)
                             .disabled(!canSubmit)
                             .opacity(canSubmit || signingIn ? 1 : 0.4)
                         if let error {
-                            Text(message(for: error)).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                            Text(message(for: error)).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
                         }
                     }
                     Spacer(minLength: HTSSpacing.space8)
@@ -39,20 +39,13 @@ struct LoginScreen: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(Color.hts.black)
+        .background(Color.hts.background)
         .preferredColorScheme(.dark)
     }
 
     private var brand: some View {
-        VStack(spacing: HTSSpacing.space3) {
-            Text(verbatim: "不屈").htsTextStyle(.kanji).foregroundStyle(Color.hts.tabIdle)
-                .accessibilityHidden(true)
-            Text(Wordmark.text)
-                .htsTextStyle(.brandApp)
-                .font(.custom(HTSFontFamily.stencil.postScriptName(weight: 900), size: HTSTextStyle.uiTitle.size))
-                .accessibilityLabel("Hard To Submit")
-                .accessibilityAddTraits(.isHeader)
-        }
+        Text(verbatim: "Hard To Submit").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var canSubmit: Bool {
@@ -85,7 +78,7 @@ struct AuthGate: View {
 
     var body: some View {
         switch app.authState {
-        case .checking: Color.hts.black.ignoresSafeArea()
+        case .checking: Color.hts.background.ignoresSafeArea()
         case .signedOut: LoginScreen()
         case .signedIn: RootView()
         }

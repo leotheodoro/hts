@@ -23,15 +23,15 @@ struct HabitDetailScreen: View {
     var body: some View {
         DetailScaffold {
             if let summary {
-                Text(verbatim: summary.habit.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+                Text(verbatim: summary.habit.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
                 statsCard(summary)
                 gridCard()
                 if failed {
                     Text("Não foi possível salvar o hábito.").htsTextStyle(.caption)
-                        .foregroundStyle(Color.hts.redText)
+                        .foregroundStyle(Color.hts.danger)
                 }
                 HTSButton("Editar nome", kind: .ghost) { renaming = true }
-                HTSButton("Excluir hábito", kind: .ghost) { confirmDelete = true }
+                HTSButton("Excluir hábito", kind: .destructive) { confirmDelete = true }
                     .confirmationDialog("Excluir este hábito?", isPresented: $confirmDelete, titleVisibility: .visible)
                 {
                     Button("Excluir hábito", role: .destructive) { Task { await delete() } }
@@ -49,15 +49,15 @@ struct HabitDetailScreen: View {
     private func statsCard(_ summary: HabitSummary) -> some View {
         let multiplierDay = Progression().rules.habit.multiplierFromDay
         let next = summary.daysToNextXP
-        return NotchCard {
+        return HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                statRow("SEQUÊNCIA") {
+                statRow("Sequência") {
                     Text("\(Self.dayCount(summary.streak.current)) · melhor \(summary.streak.best)")
                 }
-                statRow("MULTIPLICADOR") {
+                statRow("Multiplicador") {
                     Text(summary.multiplied ? "×2 desde o dia \(multiplierDay)" : "a partir do dia \(multiplierDay)")
                 }
-                statRow("PRÓXIMO XP") {
+                statRow("Próximo XP") {
                     Text(next == 1 ? LocalizedStringKey("em 1 dia") : LocalizedStringKey("em \(next) dias"))
                 }
             }
@@ -70,7 +70,7 @@ struct HabitDetailScreen: View {
 
     private func statRow(_ label: LocalizedStringKey, @ViewBuilder value: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+            Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
             Spacer()
             value().htsTextStyle(.dataSm).monospacedDigit()
         }
@@ -79,9 +79,9 @@ struct HabitDetailScreen: View {
     private func gridCard() -> some View {
         let today = LocalDate.today
         let cells = (0..<Self.gridDays).map { today.adding(days: $0 - (Self.gridDays - 1)) }
-        return NotchCard {
+        return HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                Text("ÚLTIMOS 30 DIAS").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                Text("Últimos 30 dias").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: HTSSpacing.space1), count: Self.columns),
                     spacing: HTSSpacing.space1
@@ -94,18 +94,21 @@ struct HabitDetailScreen: View {
 
     @ViewBuilder private func cell(_ day: LocalDate, today: LocalDate) -> some View {
         let done = days.contains(day)
-        let square = Rectangle().fill(done ? Color.hts.bone : Color.hts.track).aspectRatio(1, contentMode: .fit)
+        let square = RoundedRectangle.hts(HTSRadius.sm).fill(done ? Color.hts.primary : Color.hts.track).aspectRatio(
+            1, contentMode: .fit)
         if day == today || day == today.adding(days: -1) {
             Button {
                 Task { await set(day, done: !done, today: today) }
             } label: {
                 // Hit area of at least 44 pt: wider and taller than the square, with the same layout size.
-                square.overlay(Rectangle().strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair))
-                    .padding(.vertical, HTSSpacing.space2)
-                    .padding(.trailing, day == today ? HTSSpacing.space4 : 0)
-                    .contentShape(Rectangle())
-                    .padding(.vertical, -HTSSpacing.space2)
-                    .padding(.trailing, day == today ? -HTSSpacing.space4 : 0)
+                square.overlay(
+                    RoundedRectangle.hts(HTSRadius.sm).strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair)
+                )
+                .padding(.vertical, HTSSpacing.space2)
+                .padding(.trailing, day == today ? HTSSpacing.space4 : 0)
+                .contentShape(Rectangle())
+                .padding(.vertical, -HTSSpacing.space2)
+                .padding(.trailing, day == today ? -HTSSpacing.space4 : 0)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(day == today ? "Hoje" : "Ontem"))

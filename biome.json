@@ -12,6 +12,7 @@
       "!apps/ios",
       "!apps/api/drizzle/meta",
       "!packages/design-tokens/tokens.json",
+      "!packages/design-tokens/app-tokens.json",
       "!packages/contracts/openapi.json",
       "!pnpm-lock.yaml",
       "!**/*.md"

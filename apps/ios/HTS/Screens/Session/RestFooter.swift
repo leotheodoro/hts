@@ -11,15 +11,15 @@ struct RestFooter: View {
         if let rest = model.rest {
             TimelineView(.periodic(from: .now, by: 0.25)) { context in
                 VStack(spacing: HTSSpacing.space3) {
-                    HStack(alignment: .firstTextBaseline) {
+                    HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                            Text("DESCANSO").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                            Text("Descanso").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                             Text(verbatim: model.restExerciseName).htsTextStyle(.caption)
-                                .foregroundStyle(Color.hts.greyApp).lineLimit(1)
+                                .foregroundStyle(Color.hts.secondary).lineLimit(1)
                         }
                         Spacer()
                         Text(verbatim: RestTimer.format(rest.remaining(at: context.date)))
-                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.bone)
+                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.primary)
                             .accessibilityLabel("Descanso restante")
                     }
                     ProgressBar(value: rest.progress(at: context.date))
@@ -35,18 +35,17 @@ struct RestFooter: View {
                     model.restDidFinish()
                 }
             }
-            .padding(.horizontal, HTSSpacing.space5)
-            .padding(.vertical, HTSSpacing.space4)
-            .background(Color.hts.surface)
-            .overlay(alignment: .top) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
+            .padding(HTSSpacing.space5)
+            .background(Color.hts.surface, in: .hts(HTSRadius.lg))
+            .padding(.horizontal, HTSSpacing.space3)
         }
     }
 
     private func footerButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).htsTextStyle(.bodyStrong).frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.hts.surfaceRaised, in: .capsule)
         }
-        .foregroundStyle(Color.hts.bone)
-        .overlay(Rectangle().strokeBorder(Color.hts.lineStrong, lineWidth: HTSStroke.hair))
+        .foregroundStyle(Color.hts.primary)
     }
 }

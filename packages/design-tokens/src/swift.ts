@@ -9,9 +9,6 @@ import {
   type TokenFile,
 } from "./tokens.js";
 
-// Families written in caps per docs/design/design-system.md.
-const UPPERCASE_FAMILIES = new Set(["stencil", "display"]);
-
 const num = (n: number) => {
   const rounded = Math.round(n * 1000) / 1000;
   return Number.isInteger(rounded) ? rounded.toFixed(0) : String(rounded);
@@ -49,9 +46,6 @@ export function renderSwift(tokens: TokenFile): string {
     })
     .join("\n");
 
-  const families = Object.keys(tokens.type.families);
-  const familyEnum = families.map((f) => `    case ${f}`).join("\n");
-
   const styleMembers = tokens.type.groups
     .flatMap((group) =>
       group.styles.map((s) => {
@@ -59,12 +53,10 @@ export function renderSwift(tokens: TokenFile): string {
         const tracking = s.letterSpacing ? parseEm(s.letterSpacing, size) : 0;
         const args = [
           `name: "${s.name}"`,
-          `family: .${group.family}`,
           `size: ${num(size)}`,
           `weight: ${s.fontWeight}`,
           `lineHeight: ${num(lineHeightPoints(s.lineHeight, size))}`,
           `tracking: ${num(tracking)}`,
-          `uppercase: ${UPPERCASE_FAMILIES.has(group.family)}`,
         ].join(", ");
         return `${doc(s.usage, "    ")}    public static let ${camelCase(s.name)} = HTSTextStyle(${args})`;
       }),
@@ -72,13 +64,13 @@ export function renderSwift(tokens: TokenFile): string {
     .join("\n");
 
   return `// Arquivo gerado, não editar.
-// Fonte: packages/design-tokens/tokens.json (v${tokens.version}). Rode \`pnpm sync:shared\`.
+// Fonte: packages/design-tokens/app-tokens.json (v${tokens.version}). Rode \`pnpm sync:shared\`.
 // swift-format-ignore-file
 
 import CoreGraphics
 import SwiftUI
 
-/// Cores da marca. Use \`Color.hts.<nome>\`.
+/// Cores do app. Use \`Color.hts.<nome>\`.
 public struct HTSColors: Sendable {
 ${colorMembers}
 }
@@ -88,23 +80,16 @@ extension Color {
 }
 
 ${numberEnum("HTSSpacing", "Espaçamentos em pt (base de 4).", tokens.spacing.tokens, "space", parsePx)}
-${numberEnum("HTSNotch", "Tamanho do corte do entalhe, em pt.", tokens.notch.tokens, "notch", parsePx)}
+${numberEnum("HTSRadius", "Raios de canto, em pt.", tokens.radius.tokens, "radius", parsePx)}
 ${numberEnum("HTSStroke", "Espessuras de traço, em pt.", tokens.stroke.tokens, "stroke", parsePx)}
 ${numberEnum("HTSOpacity", "Opacidades.", tokens.opacity.tokens, "opacity", Number)}
-/// Família tipográfica, pela chave de tokens.json.
-public enum HTSFontFamily: String, Sendable, CaseIterable {
-${familyEnum}
-}
-
-/// Estilo de texto. \`lineHeight\` e \`tracking\` em pt.
+/// Estilo de texto na fonte do sistema. \`lineHeight\` e \`tracking\` em pt.
 public struct HTSTextStyle: Sendable, Hashable {
     public let name: String
-    public let family: HTSFontFamily
     public let size: CGFloat
     public let weight: Int
     public let lineHeight: CGFloat
     public let tracking: CGFloat
-    public let uppercase: Bool
 }
 
 extension HTSTextStyle {

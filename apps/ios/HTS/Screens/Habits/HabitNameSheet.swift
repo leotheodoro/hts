@@ -31,24 +31,24 @@ struct HabitNameSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-                HTSTextField(label: "NOME", text: $name, prompt: "Beber 4 L de água")
+                HTSTextField(label: "Nome", text: $name, prompt: "Beber 4 L de água")
                 if let error {
-                    Text(error).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                    Text(error).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
                 }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, HTSSpacing.space5)
             .padding(.vertical, HTSSpacing.space4)
-            .background(Color.hts.black)
+            .background(Color.hts.background)
             .navigationTitle(isNew ? "Novo hábito" : "Editar nome")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }.tint(Color.hts.bone)
+                    Button("Cancelar") { dismiss() }.tint(Color.hts.primary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Salvar") { Task { await save() } }
-                        .tint(Color.hts.bone)
+                        .tint(Color.hts.primary)
                         .disabled(!isValid || saving)
                 }
             }

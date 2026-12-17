@@ -16,9 +16,9 @@ struct VideoButton: View {
         Button {
             showing = true
         } label: {
-            Image(systemName: "play.rectangle").fontWeight(.light).frame(width: 44, height: 44)
+            Image(systemName: "play.circle").frame(width: 44, height: 44)
         }
-        .foregroundStyle(Color.hts.bone)
+        .foregroundStyle(Color.hts.primary)
         .accessibilityLabel("Ver vídeo de \(exerciseName)")
         .sheet(isPresented: $showing) {
             if let video = YouTubeVideo(url: url) {
@@ -39,18 +39,19 @@ private struct VideoPlayerSheet: View {
     var body: some View {
         VStack(spacing: HTSSpacing.space4) {
             HStack(spacing: HTSSpacing.space2) {
-                Text(verbatim: exerciseName).htsTextStyle(.uiSection).foregroundStyle(Color.hts.bone).lineLimit(2)
+                Text(verbatim: exerciseName).htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary).lineLimit(2)
                 Spacer(minLength: 0)
                 IconButton(symbol: "xmark", label: "Fechar vídeo") { dismiss() }
             }
             YouTubePlayer(video: video)
                 .aspectRatio(video.isShort ? 9 / 16 : 16 / 9, contentMode: .fit)
+                .clipShape(.hts(HTSRadius.lg))
                 .frame(maxWidth: .infinity)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, HTSSpacing.space5)
         .padding(.top, HTSSpacing.space4)
-        .presentationBackground(Color.hts.black)
+        .presentationBackground(Color.hts.background)
         .preferredColorScheme(.dark)
     }
 }

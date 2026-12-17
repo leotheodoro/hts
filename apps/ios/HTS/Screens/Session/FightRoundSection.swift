@@ -9,19 +9,19 @@ struct FightRoundSection: View {
     let block: PlanSnapshot.Block
 
     var body: some View {
-        NotchCard {
+        HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                 timer
                 counter
                 ForEach(block.exercises, id: \.prescribedExerciseId) { exercise in
                     HStack(spacing: HTSSpacing.space3) {
                         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                            Text(verbatim: exercise.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.bone)
+                            Text(verbatim: exercise.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.primary)
                             Text(
                                 verbatim: TargetNotation.format(
                                     exercise.targets, unit: exercise.unit, perSide: exercise.perSide)
                             )
-                            .htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                            .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                         }
                         Spacer()
                         if let video = model.videos[exercise.exerciseId] {
@@ -44,10 +44,10 @@ struct FightRoundSection: View {
             TimelineView(.periodic(from: .now, by: 0.25)) { context in
                 VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                     HStack {
-                        FieldLabel(text: "ROUND")
+                        FieldLabel(text: "Round")
                         Spacer()
                         Text(verbatim: RestTimer.format(running.remaining(at: context.date)))
-                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.bone)
+                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.primary)
                     }
                     ProgressBar(value: running.progress(at: context.date))
                     HTSButton("Parar round", kind: .ghost) { model.stopRoundTimer(block) }
@@ -60,10 +60,10 @@ struct FightRoundSection: View {
             }
         } else {
             HStack {
-                FieldLabel(text: "ROUND")
+                FieldLabel(text: "Round")
                 Spacer()
                 Text(verbatim: RestTimer.format(TimeInterval(duration))).htsTextStyle(.uiDisplay)
-                    .foregroundStyle(Color.hts.greyApp)
+                    .foregroundStyle(Color.hts.secondary)
             }
             HTSButton("Iniciar round", kind: .ghost) { model.startRoundTimer(block) }
         }
@@ -72,12 +72,12 @@ struct FightRoundSection: View {
     private var counter: some View {
         let count = model.rounds[block.blockId]?.roundsCompleted ?? 0
         return HStack(spacing: HTSSpacing.space3) {
-            FieldLabel(text: "ROUNDS COMPLETOS")
+            FieldLabel(text: "Rounds completos")
             Spacer()
             IconButton(symbol: "minus", label: "Tirar um round") {
                 model.setRoundsCompleted(count - 1, block: block)
             }
-            Text(verbatim: String(format: "%02d", count)).htsTextStyle(.data).foregroundStyle(Color.hts.bone)
+            Text(verbatim: String(count)).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
             IconButton(symbol: "plus", label: "Somar um round") {
                 model.setRoundsCompleted(count + 1, block: block)
             }

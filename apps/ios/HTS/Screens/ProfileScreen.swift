@@ -49,7 +49,7 @@ struct ProfileScreen: View {
             } label: {
                 AvatarView(url: account?.avatarUrl.flatMap(URL.init(string:)), name: name)
                     .overlay {
-                        if uploading { ProgressView().tint(Color.hts.bone) }
+                        if uploading { ProgressView().tint(Color.hts.primary) }
                     }
             }
             .disabled(uploading)
@@ -95,13 +95,13 @@ struct ProfileScreen: View {
                 }
             }
             if let photoError {
-                Text(photoError).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                Text(photoError).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
             }
-            Text(verbatim: name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+            Text(verbatim: name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
                 .multilineTextAlignment(.center)
             HStack(spacing: HTSSpacing.space2) {
                 Text(verbatim: subtitle(username: account?.username)).htsTextStyle(.caption)
-                    .foregroundStyle(Color.hts.greyApp)
+                    .foregroundStyle(Color.hts.secondary)
                 if let history { PrestigeStars(count: history.prestige) }
             }
         }
@@ -140,30 +140,30 @@ struct ProfileScreen: View {
     }
 
     private var menu: some View {
-        VStack(spacing: 0) {
-            row("Minha conta", .account)
-            row("Configurações de treino", .trainingSettings)
-            row("A Batalha", .battle)
-            row("Conquistas", .titles)
-            row("Atributos", .attributes)
-            row("Hábitos", .habits)
-            row("Evolução", .evolution)
-            row("Integrações", .integrations)
+        HTSCard(vertical: HTSSpacing.space2) {
+            VStack(spacing: 0) {
+                row("Minha conta", .account)
+                row("Configurações de treino", .trainingSettings)
+                row("A Batalha", .battle)
+                row("Conquistas", .titles)
+                row("Atributos", .attributes)
+                row("Hábitos", .habits)
+                row("Evolução", .evolution)
+                row("Integrações", .integrations)
+            }
         }
-        .overlay(alignment: .top) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
     }
 
     private func row(_ title: LocalizedStringKey, _ route: Route) -> some View {
         NavigationLink(value: route) {
             HStack {
-                Text(title).htsTextStyle(.body).foregroundStyle(Color.hts.bone)
+                Text(title).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
                 Spacer()
-                Image(systemName: "chevron.right").fontWeight(.light).foregroundStyle(Color.hts.grey)
+                Chevron()
             }
             .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
     }
 
     private var footer: some View {
@@ -176,7 +176,7 @@ struct ProfileScreen: View {
                 }
             }
             .htsTextStyle(.caption)
-            .foregroundStyle(Color.hts.greyApp)
+            .foregroundStyle(Color.hts.secondary)
             HTSButton("Sair", kind: .ghost) { confirmSignOut = true }
                 .confirmationDialog("Sair da conta?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                     Button("Sair", role: .destructive) { Task { await app.signOut() } }
@@ -210,13 +210,13 @@ struct AccountScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Minha conta").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+            Text("Minha conta").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
             VStack(alignment: .leading, spacing: HTSSpacing.space5) {
-                HTSTextField(label: "NOME", text: $name, contentType: .name)
-                HTSTextField(label: "USERNAME", text: $username, contentType: .username)
+                HTSTextField(label: "Nome", text: $name, contentType: .name)
+                HTSTextField(label: "Username", text: $username, contentType: .username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                HTSTextField(label: "E-MAIL", text: $email, contentType: .emailAddress)
+                HTSTextField(label: "E-mail", text: $email, contentType: .emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.emailAddress)
@@ -227,11 +227,11 @@ struct AccountScreen: View {
                 message(accountMessage)
             }
             VStack(alignment: .leading, spacing: HTSSpacing.space5) {
-                Text("Senha").htsTextStyle(.uiSection).foregroundStyle(Color.hts.bone)
-                HTSTextField(label: "SENHA ATUAL", text: $current, secure: true, contentType: .password)
-                HTSTextField(label: "NOVA SENHA", text: $new, secure: true, contentType: .newPassword)
+                Text("Senha").htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
+                HTSTextField(label: "Senha atual", text: $current, secure: true, contentType: .password)
+                HTSTextField(label: "Nova senha", text: $new, secure: true, contentType: .newPassword)
                 HTSTextField(
-                    label: "CONFIRMAR NOVA SENHA", text: $confirmation, secure: true, contentType: .newPassword)
+                    label: "Confirmar nova senha", text: $confirmation, secure: true, contentType: .newPassword)
                 HTSButton(changing ? "Alterando…" : "Alterar senha", kind: .ghost) { changePassword() }
                     .disabled(changing || current.isEmpty || new.isEmpty || confirmation.isEmpty)
                 message(passwordMessage)
@@ -262,7 +262,7 @@ struct AccountScreen: View {
     @ViewBuilder private func message(_ message: Message?) -> some View {
         if let message {
             Text(message.text).htsTextStyle(.caption)
-                .foregroundStyle(message.isError ? Color.hts.redText : Color.hts.greyApp)
+                .foregroundStyle(message.isError ? Color.hts.danger : Color.hts.secondary)
         }
     }
 
@@ -328,18 +328,18 @@ struct TrainingSettingsScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Configurações de treino").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+            Text("Configurações de treino").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                HTSStepper("DESCANSO PADRÃO", value: $rest, in: 15...600, step: 15) {
+                HTSStepper("Descanso padrão", value: $rest, in: 15...600, step: 15) {
                     RestTimer.format(TimeInterval($0))
                 }
                 .onChange(of: rest) { save() }
                 Text("Vale para exercícios sem descanso próprio.").htsTextStyle(.caption)
-                    .foregroundStyle(Color.hts.greyApp)
+                    .foregroundStyle(Color.hts.secondary)
             }
-            NotchCard {
+            HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space3) {
-                    Text("ORIENTAÇÕES DE CARGA").htsTextStyle(.label).foregroundStyle(Color.hts.grey)
+                    Text("Orientações de carga").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     ForEach(LoadGuide.allCases, id: \.self) { guide in
                         HStack {
                             Text(verbatim: guide.repRange).htsTextStyle(.body)
@@ -374,33 +374,32 @@ struct TitlesScreen: View {
     var body: some View {
         DetailScaffold {
             HStack(alignment: .firstTextBaseline) {
-                Text("Conquistas").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
+                Text("Conquistas").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
                 Spacer()
                 Text(verbatim: "\(titles.count)/\(TitleID.allCases.count)").htsTextStyle(.dataSm)
-                    .foregroundStyle(Color.hts.bone)
+                    .foregroundStyle(Color.hts.primary)
             }
-            VStack(spacing: HTSSpacing.space3) {
-                ForEach(TitleID.allCases, id: \.self) { id in
-                    let unlocked = titles.first { $0.id == id }
-                    HStack(alignment: .top, spacing: HTSSpacing.space3) {
-                        VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                            Text(id.name).htsTextStyle(.bodyStrong)
-                                .foregroundStyle(unlocked != nil ? Color.hts.oliveInk : Color.hts.greyApp)
-                            Text(id.condition).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+            HTSCard(vertical: HTSSpacing.space3) {
+                VStack(spacing: 0) {
+                    ForEach(TitleID.allCases, id: \.self) { id in
+                        let unlocked = titles.first { $0.id == id }
+                        HStack(spacing: HTSSpacing.space3) {
+                            HabitCheckbox(done: unlocked != nil)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(id.name).htsTextStyle(.bodyStrong)
+                                    .foregroundStyle(unlocked != nil ? Color.hts.primary : Color.hts.secondary)
+                                Text(id.condition).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            if let unlocked {
+                                Text(verbatim: unlocked.unlockedOn.short).htsTextStyle(.caption)
+                                    .foregroundStyle(Color.hts.secondary)
+                            }
                         }
-                        Spacer()
-                        if let unlocked {
-                            Text(verbatim: unlocked.unlockedOn.short).htsTextStyle(.dataSm)
-                                .foregroundStyle(Color.hts.oliveInk)
-                        }
+                        .padding(.vertical, HTSSpacing.space3)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityValue(unlocked != nil ? "Desbloqueada" : "Bloqueada")
                     }
-                    .padding(HTSSpacing.space3)
-                    .background(unlocked != nil ? Color.hts.olive : Color.clear)
-                    .overlay(
-                        Rectangle().strokeBorder(
-                            unlocked != nil ? Color.clear : Color.hts.line, lineWidth: HTSStroke.hair)
-                    )
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -420,26 +419,25 @@ struct AttributesScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Atributos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
-            NotchCard {
+            Text("Atributos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                     ForEach(Attribute.allCases, id: \.self) { attribute in
                         let level = attributes[attribute] ?? AttributeLevel(xp: 0, level: 1)
                         let progress = Progression().levelProgress(xp: level.xp)
                         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(verbatim: attribute.abbreviation).htsTextStyle(.data).frame(
-                                    width: 64, alignment: .leading)
-                                Text(attribute.label).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                                Text(attribute.label).htsTextStyle(.bodyStrong)
                                 Spacer()
-                                Text(verbatim: "NÍVEL \(level.level)").htsTextStyle(.label)
+                                Text(verbatim: "Nível \(level.level)").htsTextStyle(.caption).foregroundStyle(
+                                    Color.hts.secondary)
                             }
                             ProgressBar(value: progress.fraction)
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    extraRow("DIS", label: "Disciplina", level: discipline)
-                    extraRow("TÉC", label: "Técnica", level: technique)
+                    extraRow("Disciplina", level: discipline)
+                    extraRow("Técnica", level: technique)
                 }
             }
         }
@@ -456,13 +454,12 @@ struct AttributesScreen: View {
     }
 
     /// DIS and TÉC are not `Attribute`s (habits and jiu-jitsu feed them), but show like one.
-    private func extraRow(_ abbreviation: String, label: LocalizedStringKey, level: AttributeLevel) -> some View {
+    private func extraRow(_ label: LocalizedStringKey, level: AttributeLevel) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: abbreviation).htsTextStyle(.data).frame(width: 64, alignment: .leading)
-                Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.greyApp)
+                Text(label).htsTextStyle(.bodyStrong)
                 Spacer()
-                Text(verbatim: "NÍVEL \(level.level)").htsTextStyle(.label)
+                Text(verbatim: "Nível \(level.level)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
             ProgressBar(value: Progression().levelProgress(xp: level.xp).fraction)
         }
@@ -480,18 +477,18 @@ struct BattleSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-            Text("A Batalha").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.bone)
-            HTSTextField(label: "COMPETIÇÃO", text: $name, prompt: "Copa Hard To Submit")
-            HTSDateField("DATA", date: $date)
+            Text("A Batalha").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            HTSTextField(label: "Competição", text: $name, prompt: "Copa Hard To Submit")
+            HTSDateField("Data", date: $date)
             if let battle, battle.daysUntil(.today) <= 0 {
                 VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                    FieldLabel(text: "RESULTADO")
+                    FieldLabel(text: "Resultado")
                     Picker("Resultado", selection: Binding(get: { battle.result }, set: { save(result: $0) })) {
                         Text("Sem resultado").tag(BattleResult?.none)
                         ForEach(BattleResult.allCases, id: \.self) { Text($0.label).tag(BattleResult?.some($0)) }
                     }
                     .pickerStyle(.menu)
-                    .tint(Color.hts.bone)
+                    .tint(Color.hts.primary)
                 }
             }
             if hasChanges {
@@ -500,7 +497,7 @@ struct BattleSettings: View {
                 }
             }
             if let error {
-                Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.redText)
+                Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
             }
         }
         .task(id: app.athlete?.id) {

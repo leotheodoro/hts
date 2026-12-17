@@ -21,18 +21,20 @@ struct JiuJitsuDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: HTSSpacing.space6) {
                     Text("Jiu-jitsu").htsTextStyle(.uiTitle)
-                    VStack(spacing: 0) {
-                        row("Dia", training.localDate.short)
-                        row("Duração", JiuJitsuDuration.label(training.durationMinutes))
-                        row("XP", "+\(xp.xp)")
-                        row("GÁS", "+\(xp.conditioningXP)")
-                        row("TÉC", "+\(xp.techniqueXP)")
+                    HTSCard(vertical: HTSSpacing.space2) {
+                        VStack(spacing: 0) {
+                            row("Dia", training.localDate.short)
+                            row("Duração", JiuJitsuDuration.label(training.durationMinutes))
+                            row("XP", "+\(xp.xp)")
+                            row("GÁS", "+\(xp.conditioningXP)")
+                            row("TÉC", "+\(xp.techniqueXP)")
+                        }
                     }
                     if failed {
                         Text("Não foi possível excluir o registro.").htsTextStyle(.caption)
-                            .foregroundStyle(Color.hts.redText)
+                            .foregroundStyle(Color.hts.danger)
                     }
-                    HTSButton("Excluir registro", kind: .ghost) { confirmDelete = true }
+                    HTSButton("Excluir registro", kind: .destructive) { confirmDelete = true }
                         .disabled(leaving)
                         .confirmationDialog(
                             "Excluir este registro?", isPresented: $confirmDelete, titleVisibility: .visible
@@ -42,14 +44,14 @@ struct JiuJitsuDetailSheet: View {
                             Text("O XP deste treino sai da sua progressão.")
                         }
                 }
-                .foregroundStyle(Color.hts.bone)
+                .foregroundStyle(Color.hts.primary)
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
             }
-            .background(Color.hts.black)
+            .background(Color.hts.background)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Fechar") { dismiss() }.tint(Color.hts.bone)
+                    Button("Fechar") { dismiss() }.tint(Color.hts.primary)
                 }
             }
         }
@@ -58,12 +60,12 @@ struct JiuJitsuDetailSheet: View {
 
     private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack {
-            Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.greyApp)
+            Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.secondary)
             Spacer()
-            Text(verbatim: value).htsTextStyle(.data).monospacedDigit()
+            Text(verbatim: value).htsTextStyle(.dataSm)
         }
         .padding(.vertical, HTSSpacing.space3)
-        .overlay(alignment: .bottom) { Rectangle().fill(Color.hts.line).frame(height: HTSStroke.hair) }
+
     }
 
     private func delete() async {

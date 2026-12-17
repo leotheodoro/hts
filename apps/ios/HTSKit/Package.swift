@@ -21,8 +21,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "HTSDesign",
-            resources: [.process("Resources")]
+            name: "HTSDesign"
         ),
         .testTarget(name: "HTSDesignTests", dependencies: ["HTSDesign"]),
         .target(
