@@ -29,7 +29,7 @@ struct Fixture<Input: Decodable & Sendable, Expected: Decodable & Sendable>: Dec
 struct XPInput: Decodable, Sendable { let xp: Int }
 struct LevelOutput: Decodable, Sendable { let level: Int }
 struct LevelInput: Decodable, Sendable { let level: Int }
-struct RankOutput: Decodable, Sendable { let id: String, name: String }
+struct RankOutput: Decodable, Sendable { let id: String }
 
 @Suite struct SharedFixtureTests {
     let progression = Progression()
@@ -48,7 +48,6 @@ struct RankOutput: Decodable, Sendable { let id: String, name: String }
     func rankForLevel(_ c: Fixture<LevelInput, RankOutput>.Case) {
         let rank = progression.rank(forLevel: c.input.level)
         #expect(rank.id.rawValue == c.expected.id)
-        #expect(rank.name == c.expected.name)
     }
 
     @Test(arguments: Fixture<SessionXPInput, SessionXP>.load("xp-for-session"))
@@ -107,7 +106,6 @@ struct HistoryOutput: Decodable, Sendable {
     }
     let sessions: [Session]
     let totalXp: Int
-    let prestige: Int
     let level: Int
     let rank: String
 }
@@ -118,7 +116,6 @@ struct HistoryOutput: Decodable, Sendable {
         let history = Progression().history(
             c.input.sessions, activities: c.input.activities ?? [], extraXP: c.input.extraXp ?? 0)
         #expect(history.totalXp == c.expected.totalXp)
-        #expect(history.prestige == c.expected.prestige)
         #expect(history.level == c.expected.level)
         #expect(history.rank.id.rawValue == c.expected.rank)
         #expect(history.sessions.map(\.xp) == c.expected.sessions.map(\.xp))

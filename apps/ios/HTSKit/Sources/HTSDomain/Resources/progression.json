@@ -10,7 +10,7 @@
     }
   },
   "level": {
-    "note": "XP acumulado ao fim do nível n = round(base × n^exponent). Base 108 e exponent 1.5 (decisão do Leo, #17): nível 7 termina em 2000 XP e a patente S (nível 30) chega em 17.745 XP, cerca de 8 meses a 3 treinos por semana.",
+    "note": "XP acumulado ao fim do nível n = round(base × n^exponent). Base 108 e exponent 1.5 (decisão do Leo, #17): nível 7 termina em 2000 XP e o rank S (nível 30) chega em 17.745 XP, cerca de 8 meses a 3 treinos por semana.",
     "base": 108,
     "exponent": 1.5
   },
@@ -88,59 +88,11 @@
     "techniqueXp": 75
   },
   "ranks": [
-    {
-      "id": "E",
-      "name": "Recruta",
-      "minLevel": 1
-    },
-    {
-      "id": "D",
-      "name": "Soldado",
-      "minLevel": 5
-    },
-    {
-      "id": "C",
-      "name": "Cabo",
-      "minLevel": 10
-    },
-    {
-      "id": "B",
-      "name": "Sargento",
-      "minLevel": 15
-    },
-    {
-      "id": "A",
-      "name": "Tenente",
-      "minLevel": 22
-    },
-    {
-      "id": "S",
-      "name": "Comandante",
-      "minLevel": 30
-    },
-    {
-      "id": "S+",
-      "name": "Major",
-      "minLevel": 40
-    },
-    {
-      "id": "SS",
-      "name": "Coronel",
-      "minLevel": 52
-    },
-    {
-      "id": "SS+",
-      "name": "General",
-      "minLevel": 66
-    },
-    {
-      "id": "H",
-      "name": "Herói de Guerra",
-      "minLevel": 82
-    }
-  ],
-  "prestige": {
-    "note": "Prestígio automático (ADR 0041): a volta tem cycleLevels níveis; ao acumular o XP do último nível da volta (xpToCompleteLevel(cycleLevels), 106384 com a curva atual) o atleta ganha 1 prestígio e recomeça no nível 1. Só o atleta usa a volta; atributos seguem a curva sem teto.",
-    "cycleLevels": 99
-  }
+    { "id": "E", "minLevel": 1 },
+    { "id": "D", "minLevel": 5 },
+    { "id": "C", "minLevel": 10 },
+    { "id": "B", "minLevel": 15 },
+    { "id": "A", "minLevel": 22 },
+    { "id": "S", "minLevel": 30 }
+  ]
 }

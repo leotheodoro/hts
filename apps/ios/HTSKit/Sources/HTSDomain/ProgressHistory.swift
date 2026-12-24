@@ -82,8 +82,6 @@ public struct SessionProgress: Hashable, Sendable {
 public struct ProgressHistory: Hashable, Sendable {
     public let sessions: [SessionProgress]
     public let totalXp: Int
-    /// Completed laps of `cycleXp`; `level` and `rank` are the ones inside the current lap.
-    public let prestige: Int
     public let level: Int
     public let rank: Rank
 }
@@ -136,9 +134,7 @@ extension Progression {
             total += activityXP(activityType: activity.activityType, durationSeconds: activity.durationSeconds).xp
         }
         total += extraXP
-        let athlete = athleteLevel(xp: total)
-        return ProgressHistory(
-            sessions: results, totalXp: total, prestige: athlete.prestige, level: athlete.level,
-            rank: rank(forLevel: athlete.level))
+        let level = level(forXP: total)
+        return ProgressHistory(sessions: results, totalXp: total, level: level, rank: rank(forLevel: level))
     }
 }

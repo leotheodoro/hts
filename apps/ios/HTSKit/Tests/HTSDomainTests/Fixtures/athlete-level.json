@@ -2,102 +2,133 @@
   "function": "athleteLevel",
   "cases": [
     {
-      "name": "zero XP is level 1, rank E",
+      "name": "0 XP is level 1, rank E",
       "input": {
         "xp": 0
       },
       "expected": {
-        "prestige": 0,
         "level": 1,
         "rank": "E"
       }
     },
     {
-      "name": "17745 XP is still level 30, Comandante",
+      "name": "863 XP is level 4, rank E",
       "input": {
-        "xp": 17745
+        "xp": 863
       },
       "expected": {
-        "prestige": 0,
+        "level": 4,
+        "rank": "E"
+      }
+    },
+    {
+      "name": "864 XP is level 5, rank D",
+      "input": {
+        "xp": 864
+      },
+      "expected": {
+        "level": 5,
+        "rank": "D"
+      }
+    },
+    {
+      "name": "2916 XP is level 10, rank C",
+      "input": {
+        "xp": 2916
+      },
+      "expected": {
+        "level": 10,
+        "rank": "C"
+      }
+    },
+    {
+      "name": "5657 XP is level 15, rank B",
+      "input": {
+        "xp": 5657
+      },
+      "expected": {
+        "level": 15,
+        "rank": "B"
+      }
+    },
+    {
+      "name": "10393 XP is level 22, rank A",
+      "input": {
+        "xp": 10393
+      },
+      "expected": {
+        "level": 22,
+        "rank": "A"
+      }
+    },
+    {
+      "name": "16865 XP is level 29, rank A",
+      "input": {
+        "xp": 16865
+      },
+      "expected": {
+        "level": 29,
+        "rank": "A"
+      }
+    },
+    {
+      "name": "16866 XP is level 30, rank S",
+      "input": {
+        "xp": 16866
+      },
+      "expected": {
         "level": 30,
         "rank": "S"
       }
     },
     {
-      "name": "17746 XP starts level 31",
+      "name": "17746 XP is level 31, rank S",
       "input": {
         "xp": 17746
       },
       "expected": {
-        "prestige": 0,
         "level": 31,
         "rank": "S"
       }
     },
     {
-      "name": "end of level 39 reaches level 40, Major",
-      "input": {
-        "xp": 26304
-      },
-      "expected": {
-        "prestige": 0,
-        "level": 40,
-        "rank": "S+"
-      }
-    },
-    {
-      "name": "end of level 81 reaches level 82, Herói de Guerra",
-      "input": {
-        "xp": 78732
-      },
-      "expected": {
-        "prestige": 0,
-        "level": 82,
-        "rank": "H"
-      }
-    },
-    {
-      "name": "one XP before the lap ends is level 99",
+      "name": "106383 XP is level 99, rank S",
       "input": {
         "xp": 106383
       },
       "expected": {
-        "prestige": 0,
         "level": 99,
-        "rank": "H"
+        "rank": "S"
       }
     },
     {
-      "name": "a full lap is prestige 1, level 1",
+      "name": "106384 XP is level 100, rank S",
       "input": {
         "xp": 106384
       },
       "expected": {
-        "prestige": 1,
-        "level": 1,
-        "rank": "E"
+        "level": 100,
+        "rank": "S"
       }
     },
     {
-      "name": "prestige 2 at level 2",
+      "name": "108000 XP is level 101, rank S",
       "input": {
-        "xp": 212876
+        "xp": 108000
       },
       "expected": {
-        "prestige": 2,
-        "level": 2,
-        "rank": "E"
+        "level": 101,
+        "rank": "S"
       }
     },
     {
-      "name": "four laps is prestige 4, level 1",
+      "name": "424349 XP is level 250, rank S",
       "input": {
-        "xp": 425536
+        "xp": 424349
       },
       "expected": {
-        "prestige": 4,
-        "level": 1,
-        "rank": "E"
+        "level": 250,
+        "rank": "S"
       }
     }
   ]

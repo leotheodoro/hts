@@ -57,10 +57,9 @@ describe("athleteLevel", () => {
 });
 
 describe("rankForLevel", () => {
-  const fixture = load<{ level: number }, { id: string; name: string }>("rank-for-level.json");
+  const fixture = load<{ level: number }, { id: string }>("rank-for-level.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
-    const { id, name } = rankForLevel(input.level);
-    expect({ id, name }).toEqual(expected);
+    expect({ id: rankForLevel(input.level).id }).toEqual(expected);
   });
 });
 

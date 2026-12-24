@@ -95,11 +95,12 @@ extension ProgressServiceTests {
         #expect(!completion.attributeGains.contains(.conditioning))
     }
 
-    @Test func completionThatCrossesALapIsPrestigeNotRankUp() async throws {
+    /// Past level 99 the level keeps counting and the rank stays S (docs/decisions/0044).
+    @Test func completionPastLevelNinetyNineKeepsRankS() async throws {
         let (database, athlete, _, plans) = try await setUp()
         let repository = JiuJitsuRepository(database)
         let earlier = t0.addingTimeInterval(-3600)
-        // 118 × 900 + 150 = 106350 XP, 34 short of one lap (106384), all logged before the workout.
+        // 118 × 900 + 150 = 106350 XP, 34 short of the end of level 99 (106384), all logged before the workout.
         for _ in 0..<118 {
             _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 180, today: today, now: earlier)
         }
@@ -108,12 +109,32 @@ extension ProgressServiceTests {
 
         let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
         #expect(completion.before.totalXp == 106_350)
-        #expect(completion.before.prestige == 0)
-        #expect(completion.before.rank.id == .hero)
-        #expect(completion.after.prestige == 1)
-        #expect(completion.after.level == 1)
-        #expect(completion.after.rank.id == .e)
-        #expect(completion.prestiged)
+        #expect(completion.before.level == 99)
+        #expect(completion.before.rank.id == .s)
+        #expect(completion.after.level == 100)
+        #expect(completion.after.rank.id == .s)
+        #expect(completion.leveledUp)
         #expect(!completion.rankedUp)
+    }
+
+    /// Level 29 ends at 16866 XP: the workout that crosses it is the promotion to S.
+    @Test func reachingLevelThirtyIsARankUpToS() async throws {
+        let (database, athlete, _, plans) = try await setUp()
+        let repository = JiuJitsuRepository(database)
+        let earlier = t0.addingTimeInterval(-3600)
+        // 18 × 900 + 4 × 150 = 16800 XP, 66 short of level 30.
+        for _ in 0..<18 {
+            _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 180, today: today, now: earlier)
+        }
+        _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 120, today: today, now: earlier)
+        let session = try await workout(database, plans[0], kg: 60, day: 0)
+
+        let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
+        #expect(completion.before.totalXp == 16_800)
+        #expect(completion.before.level == 29)
+        #expect(completion.before.rank.id == .a)
+        #expect(completion.after.level == 30)
+        #expect(completion.after.rank.id == .s)
+        #expect(completion.rankedUp)
     }
 }
