@@ -38,12 +38,16 @@ struct ActivityDetailSheet: View {
                             if let calories = activity.calories { row("Calorias", "\(calories) kcal") }
                         }
                     }
-                    if !entry.xp.attributes.isEmpty {
+                    if !entry.xp.attributes.gains.isEmpty {
                         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                             Text("Atributos").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-                            AttributeBadges(attributes: entry.xp.attributes)
-                            Text("+\(entry.xp.attributeXP) XP em cada um").htsTextStyle(.caption)
-                                .foregroundStyle(Color.hts.secondary)
+                            HTSCard(vertical: HTSSpacing.space2) {
+                                VStack(spacing: 0) {
+                                    ForEach(entry.xp.attributes.gains, id: \.attribute) { gain in
+                                        row(gain.attribute.label, "+\(gain.xp)")
+                                    }
+                                }
+                            }
                         }
                     }
                     Text("Atividades do Garmin dão XP, mas não contam para a meta da semana nem para a sequência.")

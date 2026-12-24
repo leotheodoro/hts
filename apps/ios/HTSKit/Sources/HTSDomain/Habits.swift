@@ -63,7 +63,7 @@ public struct HabitStreak: Hashable, Sendable, Decodable {
 }
 
 extension Progression {
-    /// DIS and athlete XP of habit checks. In each run of consecutive marked days of a habit, day n closes a cycle
+    /// VIT and athlete XP of habit checks. In each run of consecutive marked days of a habit, day n closes a cycle
     /// when n is a multiple of `cycleDays`; from `multiplierFromDay` a cycle is worth `multiplier` times. Cycles are
     /// ordered by date, then habit. Must match `habitXp` in packages/progression; both run
     /// packages/fixtures/habit-xp.json.

@@ -29,19 +29,21 @@ import Testing
 
     @Test func eachAttributeShowsItsChangeOverTheMonth() {
         let now: [Attribute: AttributeLevel] = [
-            .conditioning: AttributeLevel(xp: 900, level: 7), .strength: AttributeLevel(xp: 400, level: 4),
+            .vitality: AttributeLevel(xp: 900, level: 7), .strength: AttributeLevel(xp: 400, level: 4),
         ]
-        let before: [Attribute: AttributeLevel] = [.conditioning: AttributeLevel(xp: 500, level: 5)]
+        let before: [Attribute: AttributeLevel] = [.vitality: AttributeLevel(xp: 500, level: 5)]
         let rows = ProgressModel.attributeRows(now: now, before: before)
-        #expect(rows.map(\.attribute) == Attribute.allCases)
-        let conditioning = rows.first { $0.attribute == .conditioning }
-        #expect(conditioning?.level == 7)
-        #expect(conditioning?.change == 2)
-        #expect(conditioning?.levelBefore == 5)
+        // Always the five, in the FOR, AGI, PER, VIT, INT order.
+        #expect(rows.map(\.attribute) == [.strength, .agility, .perception, .vitality, .intelligence])
+        let vitality = rows.first { $0.attribute == .vitality }
+        #expect(vitality?.level == 7)
+        #expect(vitality?.change == 2)
+        #expect(vitality?.levelBefore == 5)
         #expect(rows.first { $0.attribute == .strength }?.change == 3)
-        let mobility = rows.first { $0.attribute == .mobility }
-        #expect(mobility?.level == 1)
-        #expect(mobility?.change == 0)
+        // Nothing feeds INT yet: it still shows, at level 1.
+        let intelligence = rows.first { $0.attribute == .intelligence }
+        #expect(intelligence?.level == 1)
+        #expect(intelligence?.change == 0)
     }
 
     /// The model reads the records: 30 days ago is measured from `now`.
@@ -56,12 +58,13 @@ import Testing
         let model = ProgressModel(database: database, athleteId: athlete.id)
 
         await model.load(now: start.addingTimeInterval(10 * 86_400))
-        let recent = model.attributes.first { $0.attribute == .conditioning }
+        let recent = model.attributes.first { $0.attribute == .agility }
         #expect((model.history?.totalXp ?? 0) == 300)
         #expect(recent?.levelBefore == 1)
         #expect((recent?.change ?? 0) > 0)
 
         await model.load(now: start.addingTimeInterval(31 * 86_400))
-        #expect(model.attributes.first { $0.attribute == .conditioning }?.change == 0)
+        #expect(model.attributes.first { $0.attribute == .agility }?.change == 0)
+        #expect(model.attributes.count == 5)
     }
 }

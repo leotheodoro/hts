@@ -5,7 +5,7 @@ import Testing
 
 @testable import HTSPersistence
 
-/// Habit XP in the progress and the DIS level (spec 2026-11-29 habits).
+/// Habit XP in the progress and the VIT they give (spec 2026-11-29 habits).
 extension ProgressServiceTests {
     /// Marks `days` consecutive days from `first`, straight in the database.
     @discardableResult

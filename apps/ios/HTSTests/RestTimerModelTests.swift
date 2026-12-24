@@ -76,7 +76,7 @@ actor FakeRestAlerts: RestAlerts {
 
     @Test func comboRestsOnlyAfterItsLastExercise() async throws {
         let combo = TemplateDraft.BlockDraft(
-            kind: .combo, attributes: [.power],
+            kind: .combo, stimuli: [.power],
             exercises: [
                 .init(name: "Salto", setsText: "3", targetText: "5"),
                 .init(name: "Arremesso", setsText: "3", targetText: "5", restSeconds: 120),
@@ -92,7 +92,7 @@ actor FakeRestAlerts: RestAlerts {
 
     @Test func fightRoundStoresRoundsAndLoads() async throws {
         let round = TemplateDraft.BlockDraft(
-            kind: .fightRound, attributes: [.conditioning], durationMinutes: 6,
+            kind: .fightRound, stimuli: [.conditioning], durationMinutes: 6,
             exercises: [
                 .init(name: "Swing Russo", setsText: "1", targetText: "máx")
             ])
