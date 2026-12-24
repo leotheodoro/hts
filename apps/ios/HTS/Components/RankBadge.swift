@@ -2,7 +2,7 @@ import HTSDesign
 import HTSDomain
 import SwiftUI
 
-/// Rank mark on `surface-raised`: the letter, E to S (docs/decisions/0044).
+/// Rank mark on `surface-raised`: the letter, E to S (docs/decisions/0045).
 struct RankBadge: View {
     let rank: Rank
     /// The small mark of the rank ladder on the Progresso page.

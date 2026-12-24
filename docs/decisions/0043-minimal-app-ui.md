@@ -16,4 +16,4 @@ O Leo não quer mais o visual "quadrado e vermelho". A referência é o app Drop
 - O ícone do app vira um ensō branco (círculo de um traço só) sobre `background`, no lugar do 不屈 vermelho (escolha do Leo). Fonte: `docs/design/app-icon.svg`.
 
 ## Consequências
-O app e a marca deixam de ter a mesma cara; o site segue a marca até outra decisão. O visual da barra e do botão voltar passa a acompanhar as versões do iOS.
+O app e a marca deixam de ter a mesma cara; o site seguiu a marca até a 0044. O visual da barra e do botão voltar passa a acompanhar as versões do iOS.

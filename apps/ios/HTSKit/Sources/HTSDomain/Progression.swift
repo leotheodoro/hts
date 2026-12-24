@@ -159,7 +159,7 @@ extension Progression {
     }
 }
 
-/// The athlete's level and rank from total XP (docs/decisions/0044).
+/// The athlete's level and rank from total XP (docs/decisions/0045).
 public struct AthleteLevel: Hashable, Sendable, Decodable {
     public let level: Int
     public let rank: RankID

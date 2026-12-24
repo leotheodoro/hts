@@ -176,7 +176,7 @@ git commit -m "💄 Show letter ranks and remove prestige from the app"
 ### Task 3: Site, ADR and docs
 
 **Files:**
-- Create: `docs/decisions/0044-letter-ranks.md`
+- Create: `docs/decisions/0045-letter-ranks.md`
 - Modify: `docs/decisions/0041-prestige.md` (status line only), `docs/decisions/README.md`, `docs/product/handoff-produto.md`, `docs/product/handoff-landing-page.md`, `docs/design/app-design-system.md`, `docs/design/design-system.md`, `CLAUDE.md`, `README.md`, `handoff.md`, `packages/design-tokens/app-tokens.json`, `packages/design-tokens/tokens.json` (the `usage` texts only)
 - Modify: `apps/web/src/i18n.ts`, `apps/web/src/components/Landing.astro`
 
@@ -187,14 +187,14 @@ git commit -m "💄 Show letter ranks and remove prestige from the app"
 Run: `pnpm --filter web build && pnpm lint && pnpm typecheck`
 Expected: PASS; the built landing shows E D C B A S with no military word (`grep -riE "recruta|recruit|commander|comandante|patente" apps/web/dist` prints nothing).
 
-- [ ] **Step 2: ADR 0044**
+- [ ] **Step 2: ADR 0045**
 
-Same format as 0041 (`Data · Status: aceita · Substitui 0041`), in pt-BR, with: context (the Leo wants the Solo Leveling structure and S as the permanent top), decision (the Global Constraints of this plan; `athleteLevel(xp) = { level: levelForXp(xp), rank: rankForLevel(level) }`; no prestige), consequences (S arrives around 8 months and nothing new comes after it, by choice, "por enquanto"; an athlete who had prestige now sees level 100 or more and rank S). Set 0041's status to "substituída pela 0044" and update the index in `docs/decisions/README.md`.
+Same format as 0041 (`Data · Status: aceita · Substitui 0041`), in pt-BR, with: context (the Leo wants the Solo Leveling structure and S as the permanent top), decision (the Global Constraints of this plan; `athleteLevel(xp) = { level: levelForXp(xp), rank: rankForLevel(level) }`; no prestige), consequences (S arrives around 8 months and nothing new comes after it, by choice, "por enquanto"; an athlete who had prestige now sees level 100 or more and rank S). Set 0041's status to "substituída pela 0045" and update the index in `docs/decisions/README.md`.
 
 - [ ] **Step 3: Product and design docs**
 
 - `handoff-produto.md`: glossary row "Patente" becomes "Rank: de E a S; S é permanente e o nível segue subindo"; the "Patentes" bullet lists E (1 a 4), D (5 a 9), C (10 a 14), B (15 a 21), A (22 a 29), S (30 em diante); the "Prestígio" bullet is removed; other "patente" mentions become "rank".
-- `CLAUDE.md`: product bullet says "rank (E a S; S é permanente, o nível não tem teto, ADR 0044)"; glossary row is `Rank | Rank`.
+- `CLAUDE.md`: product bullet says "rank (E a S; S é permanente, o nível não tem teto, ADR 0045)"; glossary row is `Rank | Rank`.
 - `app-design-system.md`, `README.md`, `handoff.md`, `handoff-landing-page.md`, token `usage` texts: "patente" becomes "rank"; remove prestige and military names. `handoff.md`: next ADR is 0045 and #233 is no longer open.
 - `docs/design/design-system.md` (brand): the scale line lists E, D, C, B, A, S without names; the prestige line is removed. Leave the shield and chevron visual language as is: whether the brand keeps it is a separate decision for the Leo (say so in the PR body).
 
@@ -212,5 +212,5 @@ Expected: PASS, and no uncommitted generated file after `pnpm --filter api contr
 
 ```bash
 git add -A
-git commit -m "📝 Record letter ranks in ADR 0044, the docs and the site"
+git commit -m "📝 Record letter ranks in ADR 0045, the docs and the site"
 ```

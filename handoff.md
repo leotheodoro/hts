@@ -83,7 +83,7 @@ Também é preciso entrar no `gh` (`gh auth login`, com o escopo `project` para 
 - **Arcos**: "Novembro e Dezembro" foi removido da produção; "Janeiro" é o atual, com início em 2026-12-21.
 - **Sem conferência visual** no estilo novo: detalhe de treino no Diário, detalhe de hábito, recorte da foto e tela de novo rank.
 - **Garmin**: o pedido do programa Starter (só Activity API) foi enviado em 2026-10-31. Confirme com o Leo se a aprovação saiu. Se o uso de dados do app mudar, a política de privacidade e as respostas ao Garmin mudam junto.
-- **Backlog aberto**: #241 (refazer os screenshots do site com os ranks por letra). Próxima ADR: 0045.
+- **Backlog aberto**: #241 (refazer os screenshots do site com os ranks por letra). Próxima ADR: 0046.
 
 ## 5. Produção: cuidados
 

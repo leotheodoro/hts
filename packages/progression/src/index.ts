@@ -63,7 +63,7 @@ export function rankForLevel(level: number, r: ProgressionRules = rules): Rank {
   return current;
 }
 
-/** The athlete's level and rank from total XP. S is the top rank; the level has no cap (docs/decisions/0044). */
+/** The athlete's level and rank from total XP. S is the top rank; the level has no cap (docs/decisions/0045). */
 export function athleteLevel(
   xp: number,
   r: ProgressionRules = rules,

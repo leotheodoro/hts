@@ -1,5 +1,5 @@
-// Site copy in pt-BR and English. Voice of the brand: short imperative lines, no exclamation, no emoji,
-// buttons start with a verb (docs/design/design-system.md).
+// Site copy in pt-BR and English. Voice of the app: short lines, no exclamation, no emoji,
+// buttons start with a verb (docs/design/app-design-system.md).
 
 export type Lang = "pt" | "en";
 
@@ -50,6 +50,15 @@ export const copy = {
     },
     ranks: {
       label: "Ranks",
+      list: [
+        ["E", "1"],
+        ["D", "5"],
+        ["C", "10"],
+        ["B", "15"],
+        ["A", "22"],
+        ["S", "30"],
+      ],
+      levelLabel: "Nível",
     },
     attributes: {
       label: "Atributos",
@@ -120,6 +129,15 @@ export const copy = {
     },
     ranks: {
       label: "Ranks",
+      list: [
+        ["E", "1"],
+        ["D", "5"],
+        ["C", "10"],
+        ["B", "15"],
+        ["A", "22"],
+        ["S", "30"],
+      ],
+      levelLabel: "Level",
     },
     attributes: {
       label: "Attributes",

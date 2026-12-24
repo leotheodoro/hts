@@ -173,7 +173,7 @@ import Testing
         #expect(model.history?.totalXp == 1200)
     }
 
-    /// Past level 99 the level keeps counting (ADR 0044): 118 × 3 h (106200 XP) plus a 20-min run (100 XP) sit at
+    /// Past level 99 the level keeps counting (ADR 0045): 118 × 3 h (106200 XP) plus a 20-min run (100 XP) sit at
     /// level 99; 30 min more (106450 XP) reach level 100, still rank S, so there is no new rank to show.
     @Test func recordingJiuJitsuPastLevelNinetyNineIsOnlyALevelUp() async throws {
         let database = try AppDatabase.inMemory()

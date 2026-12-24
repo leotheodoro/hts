@@ -86,7 +86,7 @@ O entalhe é a assinatura formal. Os outros aparecem um ou dois por peça, nunca
 ## Ranks e linha de produtos
 
 - A linha de produtos se separa por rank: cada versão leva um rank, uma rashguard por rank.
-- Escala: E, D, C, B (divisas `khaki`), A e S (divisas `bone`). S é o topo (ADR 0044).
+- Escala: E, D, C, B (divisas `khaki`), A e S (divisas `bone`). S é o topo (ADR 0045).
 - No app, os mesmos ranks marcam o nível do atleta.
 
 ## Ilustração e foto

@@ -1,4 +1,4 @@
-# 0044 · Ranks de E a S, sem nomes militares e sem prestígio
+# 0045 · Ranks de E a S, sem nomes militares e sem prestígio
 
 Data: 2026-12-24 · Status: aceita · Substitui 0041 · Complementa 0010 e 0023
 

@@ -62,7 +62,7 @@ sem nada novo para perseguir depois do S.
 **Site (`apps/web`):** a seção "Patentes" vira "Ranks" com a lista E, D, C, B, A, S; o texto "from Recruit to
 Commander" vira "from E to S" (pt e en).
 
-**Docs:** ADR nova 0044 (substitui a 0041 e marca ela como substituída); `handoff-produto.md`, `CLAUDE.md`
+**Docs:** ADR nova 0045 (substitui a 0041 e marca ela como substituída); `handoff-produto.md`, `CLAUDE.md`
 (produto e glossário: Patente → Rank), `app-design-system.md` e README onde citam patentes ou prestígio.
 
 **Dados:** nada muda no banco nem na API. Tudo é derivado (ADR 0010), sem migração.

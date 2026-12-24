@@ -82,7 +82,7 @@ final class ProgressModel {
             level: tec.level, levelBefore: tecBefore.level, fraction: Progression().levelProgress(xp: tec.xp).fraction)
     }
 
-    /// The six ranks, E to S, with the XP still missing for the next one. S is the top for good (ADR 0044).
+    /// The six ranks, E to S, with the XP still missing for the next one. S is the top for good (ADR 0045).
     static func ladder(totalXp: Int, progression: Progression = Progression()) -> [Step] {
         let current = progression.rank(forLevel: progression.level(forXP: totalXp))
         let ranks = progression.rules.ranks

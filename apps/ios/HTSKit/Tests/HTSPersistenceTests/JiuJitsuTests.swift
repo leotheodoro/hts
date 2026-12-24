@@ -95,7 +95,7 @@ extension ProgressServiceTests {
         #expect(!completion.attributeGains.contains(.conditioning))
     }
 
-    /// Past level 99 the level keeps counting and the rank stays S (docs/decisions/0044).
+    /// Past level 99 the level keeps counting and the rank stays S (docs/decisions/0045).
     @Test func completionPastLevelNinetyNineKeepsRankS() async throws {
         let (database, athlete, _, plans) = try await setUp()
         let repository = JiuJitsuRepository(database)

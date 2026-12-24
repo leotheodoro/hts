@@ -7,39 +7,32 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = copy[lang];
-const rankIds = ["E", "D", "C", "B", "A", "S"];
 ---
 
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <span class="kanji hero-kanji" aria-hidden="true">不屈</span>
-      <h1 class="stencil hero-title">
-        {t.hero.title.map((line) => <span>{line}</span>)}
-      </h1>
-      <p class="hero-lead">{t.hero.lead}</p>
-      <p class="soon">
-        <img src="/icon.png" alt="" width="28" height="28" />
-        {t.soon}
-      </p>
-    </div>
-    <figure class="phone hero-phone">
-      <img src={t.hero.image} alt={t.hero.imageAlt} width="660" height="1434" />
-    </figure>
+<section class="wrap hero">
+  <div class="hero-copy">
+    <h1 class="hero-title">
+      {t.hero.title.map((line) => <span>{line}</span>)}
+    </h1>
+    <p class="hero-lead">{t.hero.lead}</p>
+    <p class="soon">
+      <img src="/icon.png" alt="" width="32" height="32" />
+      {t.soon}
+    </p>
   </div>
+  <figure class="phone hero-phone">
+    <img src={t.hero.image} alt={t.hero.imageAlt} width="660" height="1434" />
+  </figure>
 </section>
 
 <section class="wrap section">
-  <h2 class="label">{t.how.label}</h2>
+  <h2 class="section-title">{t.how.label}</h2>
   <div class="how">
     {
-      t.how.items.map((item, index) => (
+      t.how.items.map((item) => (
         <article class="card">
-          <div class="card-body">
-            <span class="label num">{String(index + 1).padStart(2, "0")}</span>
-            <h3 class="ui-title how-title">{item.title}</h3>
-            <p class="muted">{item.body}</p>
-          </div>
+          <h3 class="ui-title card-title">{item.title}</h3>
+          <p class="muted">{item.body}</p>
         </article>
       ))
     }
@@ -48,24 +41,25 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
 
 <section class="wrap section ladder">
   <div>
-    <h2 class="label">{t.ranks.label}</h2>
+    <h2 class="section-title">{t.ranks.label}</h2>
     <ol class="ranks">
       {
-        rankIds.map((id) => (
+        t.ranks.list.map(([id, level]) => (
           <li>
-            <span class="display rank-id">{id}</span>
+            <span class="rank-id num">{id}</span>
+            <span class="label num">{t.ranks.levelLabel} {level}</span>
           </li>
         ))
       }
     </ol>
   </div>
   <div>
-    <h2 class="label">{t.attributes.label}</h2>
+    <h2 class="section-title">{t.attributes.label}</h2>
     <ul class="attributes">
       {
         t.attributes.list.map(([code, name]) => (
           <li>
-            <span class="display attr-code">{code}</span>
+            <span class="attr-code">{code}</span>
             <span class="muted">{name}</span>
           </li>
         ))
@@ -75,7 +69,7 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
 </section>
 
 <section class="wrap section">
-  <h2 class="label">{t.screens.label}</h2>
+  <h2 class="section-title">{t.screens.label}</h2>
   <div class="screens">
     {
       t.screens.items.map((screen) => (
@@ -88,11 +82,11 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
 </section>
 
 <section class="wrap section">
-  <h2 class="label">{t.more.label}</h2>
+  <h2 class="section-title">{t.more.label}</h2>
   <dl class="more">
     {
       t.more.items.map(([title, body]) => (
-        <div>
+        <div class="card">
           <dt class="ui-title">{title}</dt>
           <dd class="muted">{body}</dd>
         </div>
@@ -102,62 +96,41 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
 </section>
 
 <section class="wrap section">
-  <h2 class="label">{t.integrations.label}</h2>
-  <p class="integration">{t.integrations.body}</p>
+  <h2 class="section-title">{t.integrations.label}</h2>
+  <p class="integration muted">{t.integrations.body}</p>
 </section>
 
 <section class="wrap closing">
-  <p class="stencil closing-line">{t.closing}</p>
+  <p class="closing-line">{t.closing}</p>
   <p class="soon">
-    <img src="/icon.png" alt="" width="28" height="28" />
+    <img src="/icon.png" alt="" width="32" height="32" />
     {t.soon}
   </p>
 </section>
 
 <style>
   .hero {
-    position: relative;
-    overflow: hidden;
-    border-bottom: var(--stroke-hair) solid var(--line);
-  }
-
-  /* Monochrome grain over black: allowed on banners and heroes, never in the app. */
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: var(--opacity-grain);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    pointer-events: none;
-  }
-
-  .hero-grid {
-    position: relative;
     display: grid;
-    gap: var(--space-12);
-    padding-top: var(--space-12);
-    padding-bottom: var(--space-16);
+    gap: var(--space-8);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
     align-items: center;
   }
 
   @media (min-width: 900px) {
-    .hero-grid {
+    .hero {
       grid-template-columns: 1.2fr 0.8fr;
-      padding-top: var(--space-16);
-      padding-bottom: var(--space-20);
+      padding-top: calc(var(--space-8) * 2);
+      padding-bottom: calc(var(--space-8) * 2);
     }
-  }
-
-  .hero-kanji {
-    display: block;
-    font-size: 40px;
-    color: var(--tab-idle);
-    margin-bottom: var(--space-5);
   }
 
   .hero-title {
     margin: 0;
-    font-size: clamp(64px, 14vw, 132px);
+    font-size: clamp(48px, 11vw, 88px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
   }
 
   .hero-title span {
@@ -165,37 +138,55 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
   }
 
   .hero-lead {
-    max-width: 30em;
-    margin: var(--space-6) 0 var(--space-8);
-    font-size: 18px;
-    color: var(--bone);
+    max-width: 28em;
+    margin: var(--space-6) 0 var(--space-7);
+    font-size: 19px;
+    color: var(--secondary);
   }
 
   .phone {
     margin: 0;
-    border: var(--stroke-hair) solid var(--line-strong);
-    background: var(--black);
-    padding: var(--space-2);
-    max-width: 320px;
+    max-width: 300px;
     justify-self: center;
+    border: var(--stroke-hair) solid var(--line);
+    border-radius: calc(var(--radius-lg) + var(--space-2));
+    background: var(--surface);
+    padding: var(--space-2);
+    overflow: hidden;
   }
 
   .phone img {
     width: 100%;
     height: auto;
+    border-radius: var(--radius-lg);
   }
 
   .section {
-    padding-top: var(--space-16);
+    padding-top: calc(var(--space-8) * 2);
   }
 
-  .section h2 {
-    margin: 0 0 var(--space-6);
+  .section-title {
+    margin: 0 0 var(--space-5);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .card-title {
+    margin: 0 0 var(--space-2);
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .card p,
+  .card dd {
+    margin: 0;
   }
 
   .how {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   @media (min-width: 720px) {
@@ -204,29 +195,15 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
     }
   }
 
-  @media (min-width: 1040px) {
-    .how {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .how-title {
-    font-size: 20px;
-    margin: var(--space-3) 0 var(--space-2);
-  }
-
-  .how p {
-    margin: 0;
-  }
-
   .ladder {
     display: grid;
-    gap: var(--space-12);
+    gap: calc(var(--space-8) * 1.5);
+    align-items: start;
   }
 
   @media (min-width: 900px) {
     .ladder {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.2fr 0.8fr;
     }
   }
 
@@ -235,23 +212,30 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: var(--stroke-hair) solid var(--line);
+    display: grid;
+    gap: var(--space-2);
   }
 
   .ranks li,
   .attributes li {
     display: flex;
-    align-items: baseline;
-    gap: var(--space-5);
-    padding: var(--space-3) 0;
-    border-bottom: var(--stroke-hair) solid var(--line);
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border: var(--stroke-hair) solid var(--line);
+    border-radius: var(--radius-md);
   }
 
   .rank-id,
   .attr-code {
-    font-size: 28px;
     min-width: 2.6em;
-    color: var(--bone);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .ranks .label {
+    margin-left: auto;
   }
 
   .screens {
@@ -267,11 +251,17 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
 
   .more {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-3);
     margin: 0;
   }
 
   @media (min-width: 720px) {
+    .more {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1040px) {
     .more {
       grid-template-columns: repeat(4, 1fr);
     }
@@ -279,10 +269,7 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
 
   .more dt {
     font-size: 18px;
-  }
-
-  .more dd {
-    margin: var(--space-1) 0 0;
+    margin-bottom: var(--space-1);
   }
 
   .integration {
@@ -292,12 +279,14 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
   }
 
   .closing {
-    padding-top: var(--space-20);
+    padding-top: calc(var(--space-8) * 2.5);
     text-align: center;
   }
 
   .closing-line {
-    font-size: clamp(48px, 10vw, 96px);
-    margin: 0 0 var(--space-8);
+    font-size: clamp(36px, 8vw, 64px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--space-6);
   }
 </style>
