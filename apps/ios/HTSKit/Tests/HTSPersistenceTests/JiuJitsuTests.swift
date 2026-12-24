@@ -97,8 +97,40 @@ extension ProgressServiceTests {
         #expect(completion.after.totalXp - completion.before.totalXp == completion.progress.xp)
         #expect((completion.attributesBefore[.perception]?.xp ?? 0) == 360)
         #expect(completion.attributesAfter[.perception]?.xp == completion.attributesBefore[.perception]?.xp)
-        #expect(!completion.attributeGains.contains(.perception))
-        #expect(!completion.attributeGains.contains(.intelligence))
+        #expect(completion.attributeGains == [.strength, .vitality])
+    }
+
+    /// A log made after the workout started, for that day or an earlier one, is cut like on the progress page (#247):
+    /// by the start of its day, so it is in both pictures and "Treino concluído" does not lag behind.
+    @Test func completionCountsJiuLoggedAfterTheWorkoutStarted() async throws {
+        let (database, athlete, _, plans) = try await setUp()
+        let session = try await workout(database, plans[0], kg: 60, day: 0)
+        let later = t0.addingTimeInterval(6 * 3600)
+        let repository = JiuJitsuRepository(database)
+        _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 90, today: today, now: later)
+        _ = try await repository.record(
+            athleteId: athlete.id, on: today.adding(days: -2), minutes: 30, today: today, now: later)
+        let service = ProgressService(database)
+        let completion = try #require(try await service.completion(sessionId: session.id))
+        #expect(completion.before.totalXp == 600)
+        #expect(completion.after.totalXp - completion.before.totalXp == completion.progress.xp)
+        #expect(completion.attributesBefore[.perception]?.xp == 480)
+        #expect(completion.attributeGains == [.strength, .vitality])
+        // The same cut as the progress page right after the workout.
+        let levels = try await service.attributeLevels(athleteId: athlete.id, asOf: later)
+        #expect(completion.attributesAfter == levels)
+    }
+
+    /// A log of a later day is not part of this workout's picture.
+    @Test func completionLeavesOutJiuOfALaterDay() async throws {
+        let (database, athlete, _, plans) = try await setUp()
+        let session = try await workout(database, plans[0], kg: 60, day: 0)
+        let tomorrow = today.adding(days: 1)
+        _ = try await JiuJitsuRepository(database).record(
+            athleteId: athlete.id, on: tomorrow, minutes: 90, today: tomorrow, now: t0.addingTimeInterval(86_400))
+        let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
+        #expect(completion.before.totalXp == 0)
+        #expect(completion.attributesAfter[.perception]?.xp == 0)
     }
 
     /// Past level 99 the level keeps counting and the rank stays S (docs/decisions/0045).

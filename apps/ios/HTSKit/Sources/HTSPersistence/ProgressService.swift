@@ -70,6 +70,13 @@ public struct ProgressService: Sendable {
         progression.habitXP(try HabitRepository.checkDays(athleteId: athleteId, db)).cycles
     }
 
+    /// The jiu-jitsu logs whose day started before `date` (all of them when nil), whenever they were written: the one
+    /// cut for "Treino concluído" and the progress page (#247).
+    private static func jiuJitsu(athleteId: UUID, before date: Date?, _ db: Database) throws -> [JiuJitsuTraining] {
+        try JiuJitsuRepository.trainings(athleteId: athleteId, db)
+            .filter { training in date.map { training.localDate.startOfDay() < $0 } ?? true }
+    }
+
     /// What each jiu-jitsu log gives to the attributes (PER above all).
     private func attributeXP(_ trainings: [JiuJitsuTraining]) -> [[Attribute: Int]] {
         trainings.map { progression.jiuJitsuXP(minutes: $0.durationMinutes).attributes }
@@ -135,9 +142,8 @@ public struct ProgressService: Sendable {
             let cycles = try habitCycles(athleteId: session.athleteId, db)
                 .filter { $0.localDate.startOfDay() < session.startedAt }
             let habitXP = cycles.reduce(0) { $0 + $1.athleteXP }
-            // Jiu-jitsu logged before this workout counts in both too.
-            let jiu = try JiuJitsuRepository.trainings(athleteId: session.athleteId, db)
-                .filter { $0.createdAt < session.startedAt }
+            // Jiu-jitsu of days that started before this workout counts in both too.
+            let jiu = try Self.jiuJitsu(athleteId: session.athleteId, before: session.startedAt, db)
             let jiuXP = jiu.reduce(0) { $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp }
             let after = progression.history(
                 Array(sets[...index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP + jiuXP)
@@ -173,8 +179,7 @@ public struct ProgressService: Sendable {
             let sets = try sessions.flatMap { try Self.attributeSets($0, db) }
             let activities = try entries(athleteId: athleteId, sessions: sessions, db)
                 .filter { entry in asOf.map { entry.activity.startedAt < $0 } ?? true }
-            let jiu = try JiuJitsuRepository.trainings(athleteId: athleteId, db)
-                .filter { training in asOf.map { training.localDate.startOfDay() < $0 } ?? true }
+            let jiu = try Self.jiuJitsu(athleteId: athleteId, before: asOf, db)
             let cycles = try habitCycles(athleteId: athleteId, db)
                 .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
             return progression.attributeLevels(
