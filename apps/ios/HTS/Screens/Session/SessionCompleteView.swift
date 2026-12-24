@@ -60,7 +60,7 @@ struct SessionCompleteView: View {
                 }
                 HTSButton("Voltar para Home", action: onClose)
             }
-            .foregroundStyle(Color.hts.primary)
+            .foregroundStyle(Color.hts.text)
             .padding(.horizontal, HTSSpacing.space5)
             .padding(.vertical, HTSSpacing.space8)
         }
@@ -235,7 +235,7 @@ private struct RankMark: View {
 
     var body: some View {
         Text(verbatim: rank.id.rawValue).htsTextStyle(.uiMark)
-            .foregroundStyle(Color.hts.primary)
+            .foregroundStyle(rank.id.color)
             .accessibilityLabel(rank.label)
     }
 }

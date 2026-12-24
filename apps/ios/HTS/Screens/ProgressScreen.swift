@@ -11,7 +11,7 @@ struct ProgressScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             if let athlete = app.athlete, let model {
                 currentCard(athlete, model)
                 section("Ranks") { ladderCard(model) }
@@ -123,7 +123,7 @@ struct ProgressScreen: View {
                 .frame(width: 28, alignment: .trailing)
             Text(verbatim: change > 0 ? "+\(change)" : "=").htsTextStyle(.dataSm)
                 .monospacedDigit()
-                .foregroundStyle(change > 0 ? Color.hts.primary : Color.hts.secondary)
+                .foregroundStyle(change > 0 ? Color.hts.text : Color.hts.secondary)
                 .frame(width: 32, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
@@ -137,7 +137,7 @@ struct ProgressScreen: View {
                 Text("Agora e há 30 dias").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 AttributeRadar(rows: model.attributes).frame(height: 220)
                 HStack(spacing: HTSSpacing.space4) {
-                    Text("Agora").foregroundStyle(Color.hts.primary)
+                    Text("Agora").foregroundStyle(Color.hts.text)
                     Text("Há 30 dias (tracejado)").foregroundStyle(Color.hts.secondary)
                 }
                 .htsTextStyle(.label)

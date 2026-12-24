@@ -30,7 +30,7 @@ struct AvatarView: View {
     private var initials: some View {
         Text(verbatim: Initials.of(name))
             .htsTextStyle(.uiTitle)
-            .foregroundStyle(Color.hts.primary)
+            .foregroundStyle(Color.hts.text)
             .minimumScaleFactor(0.5)
     }
 }

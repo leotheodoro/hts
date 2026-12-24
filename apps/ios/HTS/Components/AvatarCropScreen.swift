@@ -21,7 +21,7 @@ struct AvatarCropScreen: View {
         GeometryReader { geometry in
             let side = geometry.size.width - 2 * HTSSpacing.space5
             VStack(spacing: HTSSpacing.space5) {
-                Text("Ajuste a foto").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+                Text("Ajuste a foto").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
                     .padding(.top, HTSSpacing.space5)
                 editor(side: side)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -41,7 +41,7 @@ public struct HTSButtonStyle: ButtonStyle {
     private var label: Color {
         switch kind {
         case .primary: Color.hts.onPrimary
-        case .ghost: Color.hts.primary
+        case .ghost: Color.hts.text
         case .destructive: Color.hts.danger
         case .garmin: Color.hts.onGarmin
         }

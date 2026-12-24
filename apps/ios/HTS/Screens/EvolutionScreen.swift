@@ -11,7 +11,7 @@ struct EvolutionScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Evolução").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Evolução").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             if let model, model.loaded {
                 if model.exercises.isEmpty {
                     PlaceholderCard(
@@ -43,7 +43,7 @@ struct EvolutionScreen: View {
         NavigationLink(value: Route.exerciseEvolution(exercise.exerciseId)) {
             HStack(spacing: HTSSpacing.space3) {
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                    Text(verbatim: exercise.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.primary)
+                    Text(verbatim: exercise.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.text)
                     if let best = exercise.latest?.best {
                         Text("Último treino \(best.plate)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                     }
@@ -51,7 +51,7 @@ struct EvolutionScreen: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: HTSSpacing.space1) {
                     Text(verbatim: "\(exercise.latest?.estimatedMax.wholeKg ?? "—") kg").htsTextStyle(.data)
-                        .monospacedDigit().foregroundStyle(Color.hts.primary)
+                        .monospacedDigit().foregroundStyle(Color.hts.text)
                     ChangeLabel(change: exercise.change(now: .now))
                 }
                 Chevron()
@@ -72,7 +72,7 @@ struct ChangeLabel: View {
             if let change {
                 let whole = Int(NSDecimalNumber(decimal: change).doubleValue.rounded())
                 Text(verbatim: whole > 0 ? "+\(whole)" : (whole < 0 ? "\(whole)" : "="))
-                    .foregroundStyle(whole > 0 ? Color.hts.primary : Color.hts.secondary)
+                    .foregroundStyle(whole > 0 ? Color.hts.text : Color.hts.secondary)
             } else {
                 Text("novo").foregroundStyle(Color.hts.secondary)
             }
@@ -109,7 +109,7 @@ struct ExerciseEvolutionScreen: View {
     var body: some View {
         DetailScaffold {
             if let exercise = model?.exercise(exerciseId) {
-                Text(verbatim: exercise.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+                Text(verbatim: exercise.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
                 maxCard(exercise)
                 monthCard(exercise)
                 startCard(exercise)
@@ -233,7 +233,7 @@ struct ExerciseEvolutionScreen: View {
             Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
             Text(verbatim: value).htsTextStyle(.dataSm).monospacedDigit()
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
         }
     }
 

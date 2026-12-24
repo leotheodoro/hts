@@ -17,14 +17,14 @@ struct IntegrationsScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Integrações").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Integrações").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                     HStack {
                         GarminBadge()
                         Spacer()
                         if app.garminStatus?.connected == true {
-                            Text("Conectado").htsTextStyle(.label).foregroundStyle(Color.hts.primary)
+                            Text("Conectado").htsTextStyle(.label).foregroundStyle(Color.hts.text)
                         }
                     }
                     if let status = app.garminStatus {
@@ -90,7 +90,7 @@ struct IntegrationsScreen: View {
                         Text(verbatim: "·")
                         Text(lastActivity.startedAt.formatted(.relative(presentation: .named)))
                     }
-                    .htsTextStyle(.body).foregroundStyle(Color.hts.primary)
+                    .htsTextStyle(.body).foregroundStyle(Color.hts.text)
                 }
             }
             field("Treinos importados", String(importedCount))
@@ -144,7 +144,7 @@ struct IntegrationsScreen: View {
     private func field(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
             Text(label).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-            Text(verbatim: value).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
+            Text(verbatim: value).htsTextStyle(.data).foregroundStyle(Color.hts.text)
         }
     }
 

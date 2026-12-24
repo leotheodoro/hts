@@ -6,7 +6,7 @@ struct ExerciseNotes: View {
     let text: String
 
     var body: some View {
-        Text(verbatim: text).htsTextStyle(.caption).foregroundStyle(Color.hts.primary)
+        Text(verbatim: text).htsTextStyle(.caption).foregroundStyle(Color.hts.text)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(Text("Observações: \(text)"))
     }

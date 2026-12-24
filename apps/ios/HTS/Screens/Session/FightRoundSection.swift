@@ -16,7 +16,7 @@ struct FightRoundSection: View {
                 ForEach(block.exercises, id: \.prescribedExerciseId) { exercise in
                     HStack(spacing: HTSSpacing.space3) {
                         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                            Text(verbatim: exercise.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.primary)
+                            Text(verbatim: exercise.name).htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.text)
                             Text(
                                 verbatim: TargetNotation.format(
                                     exercise.targets, unit: exercise.unit, perSide: exercise.perSide)
@@ -47,7 +47,7 @@ struct FightRoundSection: View {
                         FieldLabel(text: "Round")
                         Spacer()
                         Text(verbatim: RestTimer.format(running.remaining(at: context.date)))
-                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.primary)
+                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.text)
                     }
                     ProgressBar(value: running.progress(at: context.date))
                     HTSButton("Parar round", kind: .ghost) { model.stopRoundTimer(block) }
@@ -77,7 +77,7 @@ struct FightRoundSection: View {
             IconButton(symbol: "minus", label: "Tirar um round") {
                 model.setRoundsCompleted(count - 1, block: block)
             }
-            Text(verbatim: String(count)).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
+            Text(verbatim: String(count)).htsTextStyle(.data).foregroundStyle(Color.hts.text)
             IconButton(symbol: "plus", label: "Somar um round") {
                 model.setRoundsCompleted(count + 1, block: block)
             }

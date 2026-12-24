@@ -51,11 +51,11 @@ public struct HTSStepper: View {
 
     public var body: some View {
         HStack(spacing: HTSSpacing.space3) {
-            Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
+            Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.text)
             Spacer()
             button("minus", enabled: value - step >= range.lowerBound) { value -= step }
                 .accessibilityLabel("Diminuir")
-            Text(verbatim: format(value)).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
+            Text(verbatim: format(value)).htsTextStyle(.data).foregroundStyle(Color.hts.text)
                 .frame(minWidth: 64)
                 .accessibilityHidden(true)
             button("plus", enabled: value + step <= range.upperBound) { value += step }
@@ -70,7 +70,7 @@ public struct HTSStepper: View {
             Image(systemName: symbol).frame(width: 44, height: 44)
                 .background(Color.hts.surfaceRaised, in: .circle)
         }
-        .foregroundStyle(enabled ? Color.hts.primary : Color.hts.tertiary)
+        .foregroundStyle(enabled ? Color.hts.text : Color.hts.tertiary)
         .disabled(!enabled)
     }
 }
@@ -92,12 +92,12 @@ public struct HTSDateField: View {
                 open.toggle()
             } label: {
                 HStack {
-                    Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
+                    Text(label).htsTextStyle(.body).foregroundStyle(Color.hts.text)
                     Spacer()
                     Text(verbatim: date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year(.twoDigits)))
-                        .htsTextStyle(.data).foregroundStyle(Color.hts.primary)
+                        .htsTextStyle(.data).foregroundStyle(Color.hts.text)
                     Image(systemName: open ? "chevron.up" : "chevron.down")
-                        .foregroundStyle(Color.hts.primary)
+                        .foregroundStyle(Color.hts.text)
                 }
                 .frame(minHeight: 44)
             }

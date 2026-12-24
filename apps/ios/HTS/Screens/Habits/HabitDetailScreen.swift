@@ -23,7 +23,7 @@ struct HabitDetailScreen: View {
     var body: some View {
         DetailScaffold {
             if let summary {
-                Text(verbatim: summary.habit.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+                Text(verbatim: summary.habit.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
                 statsCard(summary)
                 gridCard()
                 if failed {

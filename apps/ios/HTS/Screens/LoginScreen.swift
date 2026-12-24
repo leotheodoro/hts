@@ -44,7 +44,7 @@ struct LoginScreen: View {
     }
 
     private var brand: some View {
-        Text(verbatim: "Hard To Submit").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+        Text(verbatim: "Hard To Submit").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             .accessibilityAddTraits(.isHeader)
     }
 

@@ -88,7 +88,7 @@ struct JiuJitsuSheet: View {
                 if let rank = levelUp.rank { RankBadge(rank: rank).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                     Text("Nível \(levelUp.level)").htsTextStyle(.uiSection).monospacedDigit()
-                        .foregroundStyle(Color.hts.primary)
+                        .foregroundStyle(Color.hts.text)
                     if let rank = levelUp.rank {
                         Text(verbatim: rank.label).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     }
@@ -128,7 +128,7 @@ private struct DayChip: View {
             title
                 .font(.hts(.label))
                 .lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(selected ? Color.hts.onPrimary : Color.hts.primary)
+                .foregroundStyle(selected ? Color.hts.onPrimary : Color.hts.text)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Color.hts.primary : Color.hts.surfaceRaised, in: .capsule)
                 .contentShape(.capsule)

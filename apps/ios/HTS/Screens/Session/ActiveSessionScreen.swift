@@ -92,10 +92,10 @@ struct ActiveSessionScreen: View {
             HStack {
                 IconButton(symbol: "chevron.down", label: "Minimizar treino") { app.showsActiveSession = false }
                 Spacer()
-                ElapsedClock(since: model.session.startedAt).htsTextStyle(.data).foregroundStyle(Color.hts.primary)
+                ElapsedClock(since: model.session.startedAt).htsTextStyle(.data).foregroundStyle(Color.hts.text)
             }
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                Text(verbatim: model.snapshot.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+                Text(verbatim: model.snapshot.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
                 Text(numberLabel).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
             PageBullets(model: model, current: currentPage) { go(to: $0) }
@@ -171,7 +171,7 @@ struct ActiveSessionScreen: View {
                 Text(
                     "\(String(model.setCount - model.uncheckedCount)) de \(String(model.setCount)) séries"
                 )
-                .htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
+                .htsTextStyle(.uiSection).foregroundStyle(Color.hts.text)
             }
             HTSCard(vertical: HTSSpacing.space2) {
                 VStack(spacing: 0) {
@@ -182,7 +182,7 @@ struct ActiveSessionScreen: View {
                             HStack(spacing: HTSSpacing.space3) {
                                 HabitCheckbox(done: model.isDone(block))
                                 Text(verbatim: block.exercises.map(\.name).joined(separator: " + "))
-                                    .htsTextStyle(.body).foregroundStyle(Color.hts.primary).lineLimit(2)
+                                    .htsTextStyle(.body).foregroundStyle(Color.hts.text).lineLimit(2)
                                     .multilineTextAlignment(.leading)
                                 Spacer()
                             }
@@ -223,7 +223,7 @@ struct ActiveSessionScreen: View {
             HTSButton("Voltar ao treino", kind: .ghost) { confirmingFinish = false }
         }
         .padding(HTSSpacing.space5)
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
         .background(Color.hts.surface, in: .hts(HTSRadius.lg))
     }
 
@@ -267,7 +267,7 @@ private struct PageBullets: View {
             }
             button(blocks.count) {
                 Image(systemName: current == blocks.count ? "flag.fill" : "flag").font(.hts(.label))
-                    .foregroundStyle(current == blocks.count ? Color.hts.primary : Color.hts.secondary)
+                    .foregroundStyle(current == blocks.count ? Color.hts.text : Color.hts.secondary)
                     .frame(width: 28)
             }
             .accessibilityLabel("Finalizar treino")
@@ -329,7 +329,7 @@ private struct ExerciseTable: View {
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space2) {
             HStack(alignment: .top, spacing: HTSSpacing.space2) {
-                Text(verbatim: exercise.name).htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
+                Text(verbatim: exercise.name).htsTextStyle(.uiSection).foregroundStyle(Color.hts.text)
                 Spacer(minLength: 0)
                 if let video = model.videos[exercise.exerciseId] {
                     VideoButton(url: video, exerciseName: exercise.name).padding(.vertical, -HTSSpacing.space3)
@@ -354,7 +354,7 @@ private struct ExerciseTable: View {
                 Label("Adicionar série", systemImage: "plus").htsTextStyle(.caption)
                     .frame(minHeight: 44)
             }
-            .foregroundStyle(Color.hts.primary)
+            .foregroundStyle(Color.hts.text)
         }
     }
 
@@ -425,7 +425,7 @@ private struct SetRow: View {
             }
             .accessibilityLabel(set.completed ? "Desmarcar série \(set.setNumber)" : "Concluir série \(set.setNumber)")
         }
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
         .contextMenu {
             Button("Remover série", role: .destructive) { Task { await model.remove(set) } }
         }
@@ -474,7 +474,7 @@ struct NumberField: View {
         .multilineTextAlignment(.center)
         .htsTextStyle(.dataSm)
         .fontWeight(done ? .semibold : nil)
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
         .frame(minHeight: 44)
         .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
         .onAppear { text = value.map(LoggedSet.format) ?? "" }
@@ -530,7 +530,7 @@ struct ActiveSessionBar: View {
                     Spacer()
                     Image(systemName: "chevron.up")
                 }
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
                 .padding(.horizontal, HTSSpacing.space5)
                 .frame(minHeight: 52)
                 .glassEffect(.regular.interactive(), in: .capsule)

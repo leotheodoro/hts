@@ -154,7 +154,7 @@ struct ArcFormSheet: View {
                     .accessibilityLabel("Remover \(item.name)")
                 }
 
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
             }
             HStack(spacing: HTSSpacing.space3) {
                 HTSButton("Adicionar treino", kind: .ghost) {
@@ -207,7 +207,7 @@ struct ArcFormSheet: View {
         HStack {
             Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
-            Text(value).htsTextStyle(.dataSm).foregroundStyle(Color.hts.primary)
+            Text(value).htsTextStyle(.dataSm).foregroundStyle(Color.hts.text)
         }
     }
 
