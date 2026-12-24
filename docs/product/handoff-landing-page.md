@@ -31,7 +31,7 @@ Hard To Submit é um app de iPhone para registrar a preparação física de quem
   - **Temporadas e arcos.** O ano se divide em temporadas (ex.: Jiu-Jitsu), e cada temporada em arcos: fases com treinos e duração em semanas, liberados em ordem. Os arcos de Manutenção ficam sempre disponíveis.
   - **Treino ativo.** A tela mostra cada exercício com séries, carga e repetições, o valor da última vez ("Anterior") e o timer de descanso, com notificação. Também há vídeo do exercício.
   - **Progressão.** Cada série concluída dá XP. O XP define o nível e o rank: E, D, C, B, A e S.
-  - **Atributos.** São cinco: FOR (força), EXP (explosão), GÁS (resistência), COR (core) e MOB (mobilidade). Cada bloco do treino alimenta os seus.
+  - **Atributos.** São cinco: FOR (força), AGI (agilidade), PER (percepção), VIT (vitalidade) e INT (inteligência). Cada tipo de treino alimenta os seus.
   - **Recordes:** "Limite Quebrado" é uma carga nova máxima num exercício.
   - **Sequência:** semanas seguidas batendo a meta de treinos.
   - **Títulos:** conquistas desbloqueadas pelo treino.

@@ -3,7 +3,7 @@
 ## Produto
 
 - App iOS nativo para registrar treinos de preparação física para jiu-jitsu, série por série, com timer de descanso.
-- Camada de progressão: cada série concluída vira XP, nível, rank (E a S; S é permanente e o nível não tem teto, ADR 0045) e atributos (FOR, EXP, GÁS, COR, MOB). Hábitos diários (até 5) dão XP e o atributo DIS (ADR 0039). Treinos de jiu-jitsu registrados pela Início dão XP, GÁS e o atributo TÉC (ADR 0040).
+- Camada de progressão: cada série concluída vira XP, nível, rank (E a S; S é permanente e o nível não tem teto, ADR 0045) e atributos (FOR, AGI, PER, VIT, INT, derivados do estímulo de cada bloco, ADR 0046). Hábitos diários (até 5) dão XP e VIT (ADR 0039). Treinos de jiu-jitsu registrados pela Início dão XP e PER, com um pouco dos outros quatro (ADR 0040).
 - O atleta organiza os arcos em temporadas (uma ativa por vez; hoje só a Jiu-Jitsu, sem tela de troca, ADR 0042; arcos liberados em ordem; arcos mensais abrem juntos depois dos iniciais, ADR 0035); a Manutenção fica fora delas, sempre disponível. Cada arco tem treinos-modelo e uma duração em semanas.
 - Offline-first: o app grava no SQLite local e sincroniza com a API (Postgres) depois.
 - Só entra quem tem conta (login por username ou e-mail; contas criadas pelo seed, sem cadastro no app). Hoje é uma conta só, mas todo dado já é multiusuário (`athlete_id`) e a API só serve o atleta da sessão (ADR 0031).
@@ -27,7 +27,8 @@ Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/desi
 | Batalha | `Battle` |
 | Título | `Title` |
 | Rank | `Rank` |
-| Atributo | `Attribute`: FOR=`strength`, EXP=`power`, GÁS=`conditioning`, COR=`core`, MOB=`mobility`. DIS=`discipline` e TÉC=`technique` ficam fora do enum (só hábitos e jiu-jitsu) |
+| Atributo | `Attribute`: FOR=`strength`, AGI=`agility`, PER=`perception`, VIT=`vitality`, INT=`intelligence` (derivado, nunca gravado) |
+| Estímulo | `Stimulus`: `strength`, `power`, `conditioning`, `core`, `mobility` (gravado em `block.attributes` e `exercise.default_attribute`) |
 | Sequência | `Streak` |
 | Atleta | `Athlete` |
 | Hábito | `Habit` |

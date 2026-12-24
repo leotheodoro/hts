@@ -2,6 +2,8 @@
 
 Data: 2026-11-29 · Status: aceita · Complementa 0010
 
+> O atributo DIS foi substituído pela 0046: o ciclo de hábito dá Vitalidade (VIT).
+
 ## Contexto
 O atleta quer marcar hábitos fora do treino (água, proteína, creatina) e ver isso na progressão, sem confundir com o
 XP de treino.

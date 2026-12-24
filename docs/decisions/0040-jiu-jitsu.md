@@ -2,6 +2,8 @@
 
 Data: 2026-11-30 · Status: aceita · Complementa 0010 e 0039
 
+> GÁS e TÉC foram substituídos pela 0046: o jiu-jitsu dá Percepção (PER) e um pouco dos outros quatro atributos.
+
 ## Contexto
 O atleta treina jiu-jitsu fora do app e quer ver esse treino na progressão, sem montar uma sessão de séries.
 
