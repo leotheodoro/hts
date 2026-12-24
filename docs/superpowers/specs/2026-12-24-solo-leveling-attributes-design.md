@@ -91,7 +91,7 @@ Entrada: séries (`{ stimuli, completed }`) e uma lista de extras por atributo (
 hábitos somam). Saída: os cinco atributos com `xp` e `level` (curva do atleta, sem teto, ADR 0023).
 
 - Série concluída: cada atributo recebe o maior peso entre os estímulos do bloco, nunca a soma (ex.: força + core dá
-  FOR 10, VIT 6; mobilidade + cardio dá AGI 10, VIT 10). Decisão do Claude no plano, a confirmar com o Leo. Round de luta completo conta como uma série, como hoje.
+  FOR 10, VIT 6; mobilidade + cardio dá AGI 10, VIT 10). Proposta do Claude no plano, confirmada pelo Leo. Round de luta completo conta como uma série, como hoje.
 - Atividade Garmin: `attributeXp` continua sendo `round(minutos × 10 / 4)` (até 60 min). Cada atributo ganha, pelo maior peso entre os estímulos do tipo,
   `floor((attributeXp × peso + 5) / 10)`. Atividade ligada a um treino HTS não dá nada, como hoje.
 - Jiu-jitsu: `jiuJitsuXp(minutos)` devolve `{ xp, attributes }`, com cada atributo multiplicado pelos blocos de 30 min.
