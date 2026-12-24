@@ -20,12 +20,12 @@ export interface ProgressionRules {
     maxMinutes: number;
     attributeXp: number;
     minutesPerAttributeXp: number;
-    /** Garmin activity type (upper case) → attributes it feeds; unknown types feed none. */
-    attributes: Record<string, Attribute[]>;
+    /** Garmin activity type (upper case) → stimuli it counts as; unknown types feed no attribute. */
+    stimuli: Record<string, Stimulus[]>;
   };
   habit: {
     cycleDays: number;
-    disciplineXp: number;
+    vitalityXp: number;
     athleteXp: number;
     multiplierFromDay: number;
     multiplier: number;
@@ -35,9 +35,11 @@ export interface ProgressionRules {
     blockMinutes: number;
     maxMinutes: number;
     athleteXp: number;
-    conditioningXp: number;
-    techniqueXp: number;
+    /** Attribute XP of one block of `blockMinutes`. */
+    attributes: Partial<AttributeXp>;
   };
+  /** XP one completed set gives to each attribute, by stimulus of its block (docs/decisions/0046). */
+  attributes: { stimulus: Record<Stimulus, Partial<AttributeXp>> };
   ranks: Rank[];
 }
 
@@ -375,31 +377,63 @@ export function titles(sessions: TitleSession[], pauses: PauseInterval[] = []): 
   return unlocked;
 }
 
-export const ATTRIBUTES = ["strength", "power", "conditioning", "core", "mobility"] as const;
+/** What a block stores (Postgres enum `attribute`, column `block.attributes`): the kind of work its sets are. */
+export const STIMULI = ["strength", "power", "conditioning", "core", "mobility"] as const;
+export type Stimulus = (typeof STIMULI)[number];
+
+/** The athlete's attributes: FOR, AGI, PER, VIT, INT. Derived, never stored (docs/decisions/0046). */
+export const ATTRIBUTES = [
+  "strength",
+  "agility",
+  "perception",
+  "vitality",
+  "intelligence",
+] as const;
 export type Attribute = (typeof ATTRIBUTES)[number];
+/** Always the five keys; 0 when nothing. */
+export type AttributeXp = Record<Attribute, number>;
+
+const noAttributeXp = (): AttributeXp =>
+  Object.fromEntries(ATTRIBUTES.map((a) => [a, 0])) as AttributeXp;
+
+/** Attribute XP of one completed set of these stimuli: per attribute, the largest weight, never the sum. */
+export function stimulusWeights(stimuli: Stimulus[], r: ProgressionRules = rules): AttributeXp {
+  const weights = noAttributeXp();
+  for (const stimulus of stimuli) {
+    for (const attribute of ATTRIBUTES) {
+      weights[attribute] = Math.max(
+        weights[attribute],
+        r.attributes.stimulus[stimulus][attribute] ?? 0,
+      );
+    }
+  }
+  return weights;
+}
 
 export interface AttributeSet {
-  /** Attributes of the set's block. A complete fight round is one completed set. */
-  attributes: Attribute[];
+  /** Stimuli of the set's block. A complete fight round is one completed set. */
+  stimuli: Stimulus[];
   completed: boolean;
 }
 
 /**
- * Each attribute has its own level on the athlete's curve (docs/decisions/0023): every completed set
- * gives the set XP to each attribute of its block.
+ * Each attribute has its own level on the athlete's curve, without a cap (docs/decisions/0023): every
+ * completed set gives the weights of its block's stimuli; `extra` adds what activities, jiu-jitsu logs and
+ * habit cycles give.
  */
 export function attributeLevels(
   sets: AttributeSet[],
-  activities: { attributes: Attribute[]; attributeXp: number }[] = [],
+  extra: Partial<AttributeXp>[] = [],
   r: ProgressionRules = rules,
 ): Record<Attribute, { xp: number; level: number }> {
-  const xp = Object.fromEntries(ATTRIBUTES.map((a) => [a, 0])) as Record<Attribute, number>;
+  const xp = noAttributeXp();
   for (const set of sets) {
     if (!set.completed) continue;
-    for (const attribute of new Set(set.attributes)) xp[attribute] += r.xp.setCompleted;
+    const weights = stimulusWeights(set.stimuli, r);
+    for (const attribute of ATTRIBUTES) xp[attribute] += weights[attribute];
   }
-  for (const activity of activities) {
-    for (const attribute of new Set(activity.attributes)) xp[attribute] += activity.attributeXp;
+  for (const entry of extra) {
+    for (const attribute of ATTRIBUTES) xp[attribute] += entry[attribute] ?? 0;
   }
   return Object.fromEntries(
     ATTRIBUTES.map((a) => [a, { xp: xp[a], level: levelForXp(xp[a], r) }]),
@@ -410,14 +444,14 @@ export interface ActivityXp {
   /** Whole minutes that count, up to the cap. */
   minutes: number;
   xp: number;
-  /** XP each of `attributes` gets. */
-  attributeXp: number;
-  attributes: Attribute[];
+  /** What each attribute gets. */
+  attributes: AttributeXp;
 }
 
 /**
- * XP of an imported activity (Garmin): only time counts, up to `maxMinutes`; each attribute of its type
- * gets `attributeXp` every `minutesPerAttributeXp` minutes, rounded half up.
+ * XP of an imported activity (Garmin): only time counts, up to `maxMinutes`. The attribute base is
+ * `attributeXp` every `minutesPerAttributeXp` minutes, rounded half up; each attribute gets
+ * floor((base × weight + 5) / 10) with the weights of the type's stimuli.
  */
 export function activityXp(
   activity: { activityType: string; durationSeconds: number },
@@ -425,11 +459,14 @@ export function activityXp(
 ): ActivityXp {
   const a = r.activity;
   const minutes = Math.min(Math.floor(Math.max(activity.durationSeconds, 0) / 60), a.maxMinutes);
+  const base = Math.round((minutes * a.attributeXp) / a.minutesPerAttributeXp);
+  const weights = stimulusWeights(a.stimuli[activity.activityType] ?? [], r);
   return {
     minutes,
     xp: minutes * a.xpPerMinute,
-    attributeXp: Math.round((minutes * a.attributeXp) / a.minutesPerAttributeXp),
-    attributes: a.attributes[activity.activityType] ?? [],
+    attributes: Object.fromEntries(
+      ATTRIBUTES.map((k) => [k, Math.floor((base * weights[k] + 5) / 10)]),
+    ) as AttributeXp,
   };
 }
 
@@ -463,13 +500,13 @@ export interface HabitCheckDay {
 export interface HabitCycle {
   habitId: string;
   localDate: string;
-  disciplineXp: number;
+  vitalityXp: number;
   athleteXp: number;
 }
 
 export interface HabitXp {
   cycles: HabitCycle[];
-  disciplineXp: number;
+  vitalityXp: number;
   athleteXp: number;
 }
 
@@ -488,7 +525,7 @@ function consecutiveRuns(dates: string[]): string[][] {
 }
 
 /**
- * DIS and athlete XP of habit checks (docs/decisions/0039). In each run of consecutive marked days of a habit,
+ * VIT (vitality) and athlete XP of habit checks (docs/decisions/0039). In each run of consecutive marked days of a habit,
  * day n closes a cycle when n is a multiple of `cycleDays`; from `multiplierFromDay` a cycle is worth
  * `multiplier` times. Cycles are ordered by date, then habit.
  */
@@ -510,7 +547,7 @@ export function habitXp(checks: HabitCheckDay[], r: ProgressionRules = rules): H
         cycles.push({
           habitId,
           localDate,
-          disciplineXp: r.habit.disciplineXp * factor,
+          vitalityXp: r.habit.vitalityXp * factor,
           athleteXp: r.habit.athleteXp * factor,
         });
       });
@@ -524,7 +561,7 @@ export function habitXp(checks: HabitCheckDay[], r: ProgressionRules = rules): H
   });
   return {
     cycles,
-    disciplineXp: cycles.reduce((sum, c) => sum + c.disciplineXp, 0),
+    vitalityXp: cycles.reduce((sum, c) => sum + c.vitalityXp, 0),
     athleteXp: cycles.reduce((sum, c) => sum + c.athleteXp, 0),
   };
 }
@@ -548,22 +585,23 @@ export function habitStreak(dates: string[], today: string): HabitStreak {
   return { current, best };
 }
 
-/** What a manual jiu-jitsu log gives: athlete XP, GÁS (`conditioning`) and TÉC (`technique`, outside `Attribute`). */
+/** What a manual jiu-jitsu log gives: athlete XP and attribute XP (PER above all). */
 export interface JiuJitsuXp {
   xp: number;
-  conditioningXp: number;
-  techniqueXp: number;
+  attributes: AttributeXp;
 }
 
 /**
- * XP of a jiu-jitsu log (docs/decisions/0040). Only complete blocks of `blockMinutes` count, up to `maxMinutes`.
+ * XP of a jiu-jitsu log (docs/decisions/0040, 0046). Only complete blocks of `blockMinutes` count, up to
+ * `maxMinutes`.
  */
 export function jiuJitsuXp(minutes: number, r: ProgressionRules = rules): JiuJitsuXp {
   const j = r.jiuJitsu;
   const blocks = Math.floor(Math.min(Math.max(minutes, 0), j.maxMinutes) / j.blockMinutes);
   return {
     xp: blocks * j.athleteXp,
-    conditioningXp: blocks * j.conditioningXp,
-    techniqueXp: blocks * j.techniqueXp,
+    attributes: Object.fromEntries(
+      ATTRIBUTES.map((k) => [k, blocks * (j.attributes[k] ?? 0)]),
+    ) as AttributeXp,
   };
 }

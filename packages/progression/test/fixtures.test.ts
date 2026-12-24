@@ -4,6 +4,7 @@ import {
   type ActivityXp,
   type Attribute,
   type AttributeSet,
+  type AttributeXp,
   activityXp,
   athleteLevel,
   attributeLevels,
@@ -104,11 +105,11 @@ describe("titles", () => {
 
 describe("attributeLevels", () => {
   const fixture = load<
-    { sets: AttributeSet[]; activities?: { attributes: Attribute[]; attributeXp: number }[] },
+    { sets: AttributeSet[]; extra?: Partial<AttributeXp>[] },
     Record<Attribute, { xp: number; level: number }>
   >("attribute-levels.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
-    expect(attributeLevels(input.sets, input.activities)).toEqual(expected);
+    expect(attributeLevels(input.sets, input.extra)).toEqual(expected);
   });
 });
 

@@ -33,7 +33,7 @@
       },
       "expected": {
         "cycles": [],
-        "disciplineXp": 0,
+        "vitalityXp": 0,
         "athleteXp": 0
       }
     },
@@ -76,11 +76,11 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 70,
+        "vitalityXp": 70,
         "athleteXp": 15
       }
     },
@@ -211,29 +211,29 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-14",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-21",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-28",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 280,
+        "vitalityXp": 280,
         "athleteXp": 60
       }
     },
@@ -388,35 +388,35 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-14",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-21",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-28",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-12-05",
-            "disciplineXp": 140,
+            "vitalityXp": 140,
             "athleteXp": 30
           }
         ],
-        "disciplineXp": 420,
+        "vitalityXp": 420,
         "athleteXp": 90
       }
     },
@@ -599,41 +599,41 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-14",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-21",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-28",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-12-05",
-            "disciplineXp": 140,
+            "vitalityXp": 140,
             "athleteXp": 30
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-12-13",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 490,
+        "vitalityXp": 490,
         "athleteXp": 105
       }
     },
@@ -784,29 +784,29 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-14",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-27",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-12-04",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 280,
+        "vitalityXp": 280,
         "athleteXp": 60
       }
     },
@@ -853,11 +853,11 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 70,
+        "vitalityXp": 70,
         "athleteXp": 15
       }
     },
@@ -924,11 +924,11 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 70,
+        "vitalityXp": 70,
         "athleteXp": 15
       }
     },
@@ -999,17 +999,17 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000002",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 140,
+        "vitalityXp": 140,
         "athleteXp": 30
       }
     },
@@ -1080,17 +1080,17 @@
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-07",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           },
           {
             "habitId": "00000000-0000-0000-0000-000000000001",
             "localDate": "2026-11-14",
-            "disciplineXp": 70,
+            "vitalityXp": 70,
             "athleteXp": 15
           }
         ],
-        "disciplineXp": 140,
+        "vitalityXp": 140,
         "athleteXp": 30
       }
     }

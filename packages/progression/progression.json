@@ -14,13 +14,23 @@
     "base": 108,
     "exponent": 1.5
   },
+  "attributes": {
+    "note": "Atributos (ADR 0046): FOR strength, AGI agility, PER perception, VIT vitality, INT intelligence. Cada estímulo de bloco diz quanto XP uma série concluída dá a cada atributo. Com mais de um estímulo no bloco ou no tipo Garmin vale, por atributo, o maior peso, não a soma.",
+    "stimulus": {
+      "strength": { "strength": 10, "vitality": 6 },
+      "core": { "strength": 10, "vitality": 6 },
+      "conditioning": { "agility": 10, "vitality": 6 },
+      "power": { "agility": 10, "vitality": 6 },
+      "mobility": { "vitality": 10, "agility": 3 }
+    }
+  },
   "activity": {
-    "note": "Atividades importadas (Garmin): extra, como a Manutenção. XP pelo tempo, no máximo 60 min por atividade; atributos ganham 10 XP a cada 4 min (escala de uma série). Tipos como o Garmin manda (Activity API 2.1, Apêndice A): corrida, bike, remo, elíptico/escada e caminhada/trilha → GÁS; natação → GÁS e FOR; HIIT/cardio/corda → GÁS e EXP; yoga/pilates/mobilidade → MOB; musculação → FOR; boxe/MMA → GÁS e COR; desconhecido dá só XP (decisão do Leo, spec 2026-10-31).",
+    "note": "Atividades importadas (Garmin): extra, como a Manutenção. XP pelo tempo, no máximo 60 min por atividade. Base de atributo: 10 a cada 4 min (escala de uma série), arredondada; cada atributo ganha floor((base × peso + 5) / 10), com os pesos dos estímulos do tipo. Tipos como o Garmin manda (Activity API 2.1, Apêndice A): corrida, bike, remo, elíptico/escada e caminhada/trilha → cardio; natação → cardio e força; HIIT/cardio/corda → cardio e potência; yoga/pilates/mobilidade → mobilidade; musculação → força; boxe/MMA → cardio e core; desconhecido dá só XP (decisão do Leo, spec 2026-10-31).",
     "xpPerMinute": 5,
     "maxMinutes": 60,
     "attributeXp": 10,
     "minutesPerAttributeXp": 4,
-    "attributes": {
+    "stimuli": {
       "RUNNING": ["conditioning"],
       "INDOOR_RUNNING": ["conditioning"],
       "OBSTACLE_RUN": ["conditioning"],
@@ -71,21 +81,26 @@
     }
   },
   "habit": {
-    "note": "Hábitos diários (spec 2026-11-29): a cada 7 dias seguidos o hábito dá XP de DIS e um pouco de XP do atleta; a partir do dia 30 da sequência o ciclo vale ×2.",
+    "note": "Hábitos diários (spec 2026-11-29): a cada 7 dias seguidos o hábito dá XP de VIT (Vitalidade) e um pouco de XP do atleta; a partir do dia 30 da sequência o ciclo vale ×2.",
     "cycleDays": 7,
-    "disciplineXp": 70,
+    "vitalityXp": 70,
     "athleteXp": 15,
     "multiplierFromDay": 30,
     "multiplier": 2,
     "maxActive": 5
   },
   "jiuJitsu": {
-    "note": "Treino de jiu-jitsu registrado à mão (spec 2026-11-30): cada bloco de 30 minutos completos dá XP do atleta, GÁS e TÉC; o registro vale até 180 minutos.",
+    "note": "Treino de jiu-jitsu registrado à mão (spec 2026-11-30): cada bloco de 30 minutos completos dá XP do atleta e de atributo (PER e, com menos peso, FOR, AGI, VIT e INT); o registro vale até 180 minutos.",
     "blockMinutes": 30,
     "maxMinutes": 180,
     "athleteXp": 150,
-    "conditioningXp": 120,
-    "techniqueXp": 75
+    "attributes": {
+      "perception": 120,
+      "strength": 30,
+      "agility": 30,
+      "vitality": 30,
+      "intelligence": 30
+    }
   },
   "ranks": [
     { "id": "E", "minLevel": 1 },
