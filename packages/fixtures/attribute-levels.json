@@ -261,6 +261,72 @@
       }
     },
     {
+      "name": "two stimuli with different weights give the largest of each",
+      "input": {
+        "sets": [
+          {
+            "stimuli": ["mobility", "conditioning"],
+            "completed": true
+          }
+        ]
+      },
+      "expected": {
+        "strength": {
+          "xp": 0,
+          "level": 1
+        },
+        "agility": {
+          "xp": 10,
+          "level": 1
+        },
+        "perception": {
+          "xp": 0,
+          "level": 1
+        },
+        "vitality": {
+          "xp": 10,
+          "level": 1
+        },
+        "intelligence": {
+          "xp": 0,
+          "level": 1
+        }
+      }
+    },
+    {
+      "name": "the largest weight wins in any order",
+      "input": {
+        "sets": [
+          {
+            "stimuli": ["conditioning", "mobility"],
+            "completed": true
+          }
+        ]
+      },
+      "expected": {
+        "strength": {
+          "xp": 0,
+          "level": 1
+        },
+        "agility": {
+          "xp": 10,
+          "level": 1
+        },
+        "perception": {
+          "xp": 0,
+          "level": 1
+        },
+        "vitality": {
+          "xp": 10,
+          "level": 1
+        },
+        "intelligence": {
+          "xp": 0,
+          "level": 1
+        }
+      }
+    },
+    {
       "name": "a repeated stimulus counts once",
       "input": {
         "sets": [

@@ -1,6 +1,6 @@
 # Atributos do Solo Leveling: Força, Agilidade, Percepção, Vitalidade, Inteligência
 
-Data: 2026-12-24 · Status: aguardando aprovação do Leo · Complementa a ADR 0045; substitui partes das ADRs 0023, 0039 e 0040
+Data: 2026-12-24 · Status: aprovado pelo Leo · Complementa a ADR 0045; substitui partes das ADRs 0023, 0039 e 0040
 
 ## Intenção
 
@@ -87,13 +87,13 @@ secundários.
 
 ### Cálculo (TS `attributeLevels`, Swift `Progression.attributeLevels`)
 
-Entrada: séries (`{ stimuli, completed }`), atividades (`{ stimuli, attributeXp }`) e um extra por atributo (o que
-jiu-jitsu e hábitos somam). Saída: os cinco atributos com `xp` e `level` (curva do atleta, sem teto, ADR 0023).
+Entrada: séries (`{ stimuli, completed }`) e uma lista de extras por atributo (o que atividades, jiu-jitsu e
+hábitos somam). Saída: os cinco atributos com `xp` e `level` (curva do atleta, sem teto, ADR 0023).
 
-- Série concluída: para cada estímulo distinto do bloco, soma os pesos daquele estímulo. Bloco com dois estímulos
-  soma os dois (ex.: força + core dá FOR 20, VIT 12). Round de luta completo conta como uma série, como hoje.
-- Atividade Garmin: `attributeXp` continua sendo `round(minutos × 10 / 4)` (até 60 min). Para cada estímulo do tipo,
-  cada atributo ganha `floor((attributeXp × peso + 5) / 10)`. Atividade ligada a um treino HTS não dá nada, como hoje.
+- Série concluída: cada atributo recebe o maior peso entre os estímulos do bloco, nunca a soma (ex.: força + core dá
+  FOR 10, VIT 6; mobilidade + cardio dá AGI 10, VIT 10). Decisão do Claude no plano, a confirmar com o Leo. Round de luta completo conta como uma série, como hoje.
+- Atividade Garmin: `attributeXp` continua sendo `round(minutos × 10 / 4)` (até 60 min). Cada atributo ganha, pelo maior peso entre os estímulos do tipo,
+  `floor((attributeXp × peso + 5) / 10)`. Atividade ligada a um treino HTS não dá nada, como hoje.
 - Jiu-jitsu: `jiuJitsuXp(minutos)` devolve `{ xp, attributes }`, com cada atributo multiplicado pelos blocos de 30 min.
 - Hábito: `habitXp` devolve `vitalityXp` no lugar de `disciplineXp`, por ciclo e no total.
 
