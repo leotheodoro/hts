@@ -83,12 +83,11 @@ struct HomeScreen: View {
     @ViewBuilder private func levelTile(_ model: HomeModel) -> some View {
         if let history = model.history, let level = model.levelProgress {
             NavigationLink(value: Route.progress) {
-                tile(history.rank.name, "\(history.lapXp) / \(level.end) XP") {
+                tile(history.rank.label, "\(history.totalXp) / \(level.end) XP") {
                     HStack(alignment: .firstTextBaseline, spacing: HTSSpacing.space1) {
                         Text("Nível").htsTextStyle(.body).foregroundStyle(Color.hts.secondary)
                         Text(verbatim: "\(history.level)").htsTextStyle(.uiDisplay)
                         Spacer(minLength: 0)
-                        PrestigeStars(count: history.prestige)
                     }
                     .frame(height: 64)
                 }
@@ -105,12 +104,11 @@ struct HomeScreen: View {
                 HTSCard {
                     HStack(spacing: HTSSpacing.space4) {
                         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                            Text(verbatim: history.rank.name).htsTextStyle(.bodyStrong)
-                            Text(verbatim: "\(history.lapXp) / \(level.end) XP").htsTextStyle(.caption)
+                            Text(verbatim: history.rank.label).htsTextStyle(.bodyStrong)
+                            Text(verbatim: "\(history.totalXp) / \(level.end) XP").htsTextStyle(.caption)
                                 .foregroundStyle(Color.hts.secondary)
                         }
                         Spacer(minLength: 0)
-                        PrestigeStars(count: history.prestige)
                         Text("Nível \(history.level)").htsTextStyle(.data)
                     }
                 }
