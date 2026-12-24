@@ -1,5 +1,5 @@
 /* Site rules (docs/decisions/0044, same look as the app, docs/design/app-design-system.md): black background,
-   white as the main color, rounded cards and capsule controls, system font; no shadow, gradient or glow.
+   blue as the main color (docs/decisions/0047), light text, rounded cards and capsule controls, system font; no shadow, gradient or glow.
    Values come from app-tokens.json as custom properties (src/tokens.ts). */
 
 *,

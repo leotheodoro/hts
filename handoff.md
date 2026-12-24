@@ -77,7 +77,7 @@ Também é preciso entrar no `gh` (`gh auth login`, com o escopo `project` para 
 
 ## 4. Estado em 2026-12-17
 
-- **Visual novo** (PR #238, ADR 0043): minimalista, escuro com azul como cor principal (ADR 0047), arredondado, fonte e navegação do sistema. Siga `docs/design/app-design-system.md`. Tokens do app em `app-tokens.json`; `tokens.json` é da marca e do site.
+- **Visual novo** (PR #238, ADR 0043): minimalista, escuro com azul como cor principal (ADR 0047), arredondado, fonte e navegação do sistema. Siga `docs/design/app-design-system.md`. Tokens do app em `app-tokens.json`; `tokens.json` é só da marca; o site usa `app-tokens.json` (ADR 0044).
 - **Ícone**: ensō branco (`docs/design/app-icon.svg`). O site ainda usa o ícone antigo.
 - **Temporadas** (ADR 0042): só a Jiu-Jitsu, sem tela de troca.
 - **Arcos**: "Novembro e Dezembro" foi removido da produção; "Janeiro" é o atual, com início em 2026-12-21.

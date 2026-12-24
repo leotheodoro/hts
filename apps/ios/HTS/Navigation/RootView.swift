@@ -38,7 +38,7 @@ struct RootView: View {
     @State private var scrollToTop: [AppTab: Int] = [:]
 
     var body: some View {
-        // The system tab bar, tinted white (docs/decisions/0043).
+        // The system tab bar, tinted with `primary` (docs/decisions/0043, 0047).
         TabView(selection: tabSelection) {
             Tab(AppTab.home.title, systemImage: AppTab.home.symbol, value: AppTab.home) {
                 TabStack(path: $homePath) { HomeScreen() }.scrollToTopSignal(scrollToTop[.home])

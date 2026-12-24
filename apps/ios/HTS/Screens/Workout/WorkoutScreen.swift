@@ -103,7 +103,7 @@ struct WorkoutScreen: View {
 }
 
 /// EVOLUÇÃO of a treino teste (#216): the run before and the last one, side by side, with the difference. Better in
-/// `primary`, worse in `secondary`.
+/// `text`, worse in `secondary`.
 struct EvolutionTable: View {
     let evolution: TestEvolution
 
