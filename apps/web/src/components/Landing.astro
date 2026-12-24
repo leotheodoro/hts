@@ -51,10 +51,9 @@ const rankIds = ["E", "D", "C", "B", "A", "S"];
     <h2 class="label">{t.ranks.label}</h2>
     <ol class="ranks">
       {
-        t.ranks.list.map((name, index) => (
+        rankIds.map((id) => (
           <li>
-            <span class="display rank-id">{rankIds[index]}</span>
-            <span class="label">{name}</span>
+            <span class="display rank-id">{id}</span>
           </li>
         ))
       }

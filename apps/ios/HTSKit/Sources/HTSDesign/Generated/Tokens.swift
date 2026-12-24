@@ -63,7 +63,7 @@ public enum HTSSpacing {
 public enum HTSRadius {
     /// Quadrado pequeno de calendário.
     public static let sm: CGFloat = 8
-    /// Campo, patente.
+    /// Campo, rank.
     public static let md: CGFloat = 14
     /// Card.
     public static let lg: CGFloat = 26
@@ -85,7 +85,7 @@ public enum HTSOpacity {
     public static let next: CGFloat = 0.55
     /// `background` sobre a foto fora da moldura, no recorte.
     public static let scrim: CGFloat = 0.7
-    /// Patente ainda não alcançada.
+    /// Rank ainda não alcançado.
     public static let locked: CGFloat = 0.4
     /// Área do radar de atributos.
     public static let radar: CGFloat = 0.15

@@ -23,14 +23,14 @@ As URLs da política não podem mudar depois de enviadas ao Garmin.
 
 ## O produto
 
-Hard To Submit é um app de iPhone para registrar a preparação física de quem treina jiu-jitsu, série por série, com timer de descanso. Por cima do registro existe uma camada de progressão: cada série concluída vira XP, nível, patente e atributos.
+Hard To Submit é um app de iPhone para registrar a preparação física de quem treina jiu-jitsu, série por série, com timer de descanso. Por cima do registro existe uma camada de progressão: cada série concluída vira XP, nível, rank e atributos.
 
 - **Para quem:** atletas de BJJ que seguem um programa de preparação física. Hoje o uso é fechado: as contas são criadas pelo Leo, e o app não tem cadastro aberto.
 - **Plataforma:** iPhone (iOS 26), tema escuro, uso com uma mão na academia. Funciona offline e sincroniza depois.
 - **Como funciona:**
   - **Temporadas e arcos.** O ano se divide em temporadas (ex.: Jiu-Jitsu), e cada temporada em arcos: fases com treinos e duração em semanas, liberados em ordem. Os arcos de Manutenção ficam sempre disponíveis.
   - **Treino ativo.** A tela mostra cada exercício com séries, carga e repetições, o valor da última vez ("Anterior") e o timer de descanso, com notificação. Também há vídeo do exercício.
-  - **Progressão.** Cada série concluída dá XP. O XP define o nível e a patente: E Recruta, D Soldado, C Cabo, B Sargento, A Tenente e S Comandante.
+  - **Progressão.** Cada série concluída dá XP. O XP define o nível e o rank: E, D, C, B, A e S.
   - **Atributos.** São cinco: FOR (força), EXP (explosão), GÁS (resistência), COR (core) e MOB (mobilidade). Cada bloco do treino alimenta os seus.
   - **Recordes:** "Limite Quebrado" é uma carga nova máxima num exercício.
   - **Sequência:** semanas seguidas batendo a meta de treinos.
@@ -71,7 +71,7 @@ Preto e osso ocupam cerca de 90% da página. O vermelho é munição: até 10%, 
 | `blood` | `#C8102E` | Ação principal, SUBMIT. Nunca em texto pequeno nem como fundo dominante |
 | `red-text` | `#E5383B` | Texto vermelho (sobre `black`) |
 | `blood-deep` | `#1A0B0D` | Fundo de alerta |
-| `olive` / `olive-ink` / `khaki` | `#3A3A2A` / `#D9D2B8` / `#B5A887` | Só em patentes e divisas |
+| `olive` / `olive-ink` / `khaki` | `#3A3A2A` / `#D9D2B8` / `#B5A887` | Só em ranks e divisas |
 
 ### Tipografia (Google Fonts, OFL)
 
@@ -93,7 +93,7 @@ Preto e osso ocupam cerca de 90% da página. O vermelho é munição: até 10%, 
 - **Entalhe:** é a assinatura. Cards e botões têm os cantos superior esquerdo e inferior direito cortados a 45°, com corte de cerca de 3% da menor medida (12 px num card de 390 px). Fora isso, os cantos são retos.
 - **Proibido:** sombra, gradiente, glow e neon.
 - **Grão:** um ruído monocromático fino sobre `black`, com opacidade de 0,09, pode ir em fundos de banner e no hero. É o único lugar onde o grão é permitido.
-- **Elementos gráficos:** no máximo dois por página. Opções: fita de alerta (listras `blood`/`black` a 45°), carimbo 不屈 girado de 4 a 8°, escudo de patente com divisas e dog tag (para recordes).
+- **Elementos gráficos:** no máximo dois por página. Opções: fita de alerta (listras `blood`/`black` a 45°), carimbo 不屈 girado de 4 a 8°, escudo de rank com divisas e dog tag (para recordes).
 - **Espaçamento:** escala de 4 px (4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80).
 - **Foto e ilustração:** P&B de alto contraste, com grão, nanquim ou gravura, e só figuras originais. Proibido: personagens de anime, logos de outras marcas e fotos de pessoas reais sem autorização.
 - **Ícones:** traço de 1,6 a 1,8 px, sem preenchimento.
@@ -128,7 +128,7 @@ O texto precisa ser fiel ao que o app faz hoje, mais o que a integração com o 
 ## O que fica com a sessão nova
 
 - Stack e hospedagem. Um site estático basta. Sugestões: Astro ou HTML puro, com hospedagem gratuita (Render static, Cloudflare Pages ou Vercel).
-- Layout e seções da landing, dentro da marca. Exemplo de seções: hero com wordmark e 不屈; como funciona (arcos, treino ativo, progressão e patentes, atributos); integrações (Garmin em breve); chamada final.
+- Layout e seções da landing, dentro da marca. Exemplo de seções: hero com wordmark e 不屈; como funciona (arcos, treino ativo, progressão e ranks, atributos); integrações (Garmin em breve); chamada final.
 - Textos de marketing, na voz da marca.
 
 ## Decisões do Leo

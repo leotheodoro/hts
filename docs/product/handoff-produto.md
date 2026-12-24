@@ -6,7 +6,7 @@ Este documento reúne tudo o que já foi decidido sobre como o app funciona, par
 
 ## Visão geral
 
-Hard To Submit (HTS) é um app para registrar treinos de preparação física para jiu-jitsu. Ele junta a usabilidade do Hevy com uma camada de progressão: o atleta organiza o ano em arcos, cada arco tem treinos, e cada série concluída vira XP, nível, patente e atributos. O nome anterior do projeto era Obi.
+Hard To Submit (HTS) é um app para registrar treinos de preparação física para jiu-jitsu. Ele junta a usabilidade do Hevy com uma camada de progressão: o atleta organiza o ano em arcos, cada arco tem treinos, e cada série concluída vira XP, nível, rank e atributos. O nome anterior do projeto era Obi.
 
 - **Usuário:** hoje um único atleta de BJJ (o próprio Leo), que treina preparação física 3x por semana seguindo planilhas de um preparador. A marca HTS é de vestuário de BJJ, então abrir o app para outros atletas no futuro é possível, mas ainda não foi decidido.
 - **Uso principal:** abrir no celular na academia, ver o treino do dia e registrar carga e repetições série por série, com timer de descanso.
@@ -30,7 +30,7 @@ Referências: [canvas de design](https://claude.ai/artifact/KzHW9r1MKGRutmzu1niX
 | Round de Luta | Bloco por tempo (6 a 12 min) sem pausa; registra rounds completos em vez de séries. |
 | Ativação | Bloco de aquecimento e mobilidade. |
 | Limite Quebrado | Recorde pessoal: nova carga máxima num exercício. |
-| Patente | O rank do atleta, de E (Recruta) a Herói de Guerra. Ao chegar no nível 100, o atleta ganha um prestígio (★) e volta a Recruta. |
+| Rank | O rank do atleta, de E a S. S é permanente: depois dele só o nível sobe, sem teto. |
 | Atributos | FOR (força), EXP (explosão), GÁS (resistência), NÚC (núcleo/core), MOB (mobilidade). DIS (disciplina) vem só dos hábitos; TÉC (técnica) vem só dos treinos de jiu-jitsu. |
 | Sequência | Semanas seguidas batendo a meta semanal de treinos (antes "Chama"). |
 | A Batalha | Competição com data cadastrada; o chefe final da temporada. |
@@ -57,7 +57,7 @@ Este é um rascunho de entidades a partir das regras de produto. Nomes, tipos e 
 | Batalha | data, nome, resultado (ouro, prata, bronze, participação) | pertence ao atleta e, opcionalmente, à temporada ativa |
 | Título | nome, condição, desbloqueado em | catálogo fixo + estado por atleta |
 
-Dado derivado (calcular ou guardar fica em aberto): XP total, nível, patente, atributos, sequência semanal, "Anterior" de cada série.
+Dado derivado (calcular ou guardar fica em aberto): XP total, nível, rank, atributos, sequência semanal, "Anterior" de cada série.
 
 ## Arcos e treinos
 
@@ -112,7 +112,7 @@ A tela de treino ativo é a mais usada e a mais crítica. A tabela de séries se
 
 ## Progressão
 
-Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de manter os hábitos. Séries concluídas geram XP, o XP define nível e patente, e o tipo de exercício molda os atributos.
+Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de manter os hábitos. Séries concluídas geram XP, o XP define nível e rank, e o tipo de exercício molda os atributos.
 
 | Ação | XP |
 | --- | --- |
@@ -121,13 +121,12 @@ Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de mant
 | Limite Quebrado (nova carga máxima num exercício) | +25 cada |
 | Volume do treino | +1 a cada 500 kg, máx. +60 |
 
-**Hábitos:** o atleta marca até 5 hábitos diários (sim ou não, como beber 4 L de água ou tomar creatina). Cada 7 dias seguidos de um hábito dão 70 de DIS (Disciplina) e 15 de XP do atleta; a partir do dia 30 da sequência, o ciclo vale o dobro. Subida de nível ou de patente vinda de hábito é silenciosa. Regras e valores na ADR 0039.
+**Hábitos:** o atleta marca até 5 hábitos diários (sim ou não, como beber 4 L de água ou tomar creatina). Cada 7 dias seguidos de um hábito dão 70 de DIS (Disciplina) e 15 de XP do atleta; a partir do dia 30 da sequência, o ciclo vale o dobro. Subida de nível ou de rank vinda de hábito é silenciosa. Regras e valores na ADR 0039.
 
-**Jiu-jitsu:** o botão "Registrar jiu-jitsu" da Início abre um modal com a duração (30 min a 3 h, de 30 em 30) e o dia (hoje até 7 dias atrás). Cada 30 min dão 150 XP do atleta, 120 de GÁS e 75 de TÉC (Técnica). É um extra, como a Manutenção: fica fora da meta da semana, da sequência e dos títulos. Subida de nível ou de patente vinda do jiu aparece no modal. O registro fica no Diário e pode ser excluído. Regras e valores na ADR 0040.
+**Jiu-jitsu:** o botão "Registrar jiu-jitsu" da Início abre um modal com a duração (30 min a 3 h, de 30 em 30) e o dia (hoje até 7 dias atrás). Cada 30 min dão 150 XP do atleta, 120 de GÁS e 75 de TÉC (Técnica). É um extra, como a Manutenção: fica fora da meta da semana, da sequência e dos títulos. Subida de nível ou de rank vinda do jiu aparece no modal. O registro fica no Diário e pode ser excluído. Regras e valores na ADR 0040.
 
 - **Nível:** a curva fica mais lenta com o tempo, ou seja, cada nível pede um pouco mais de XP. A fórmula exata está em aberto. No mockup, o nível 7 vai até 2 000 XP.
-- **Patentes:** E Recruta (nível 1 a 4), D Soldado (5 a 9), C Cabo (10 a 14), B Sargento (15 a 21), A Tenente (22 a 29), S Comandante (30 a 39), S+ Major (40 a 51), SS Coronel (52 a 65), SS+ General (66 a 81), Herói de Guerra (82 a 99). Subir de patente tem tela própria, diferente de subir de nível.
-- **Prestígio:** ao chegar no nível 100, o prestígio é automático: o atleta volta a Recruta, nível 1, com mais uma estrela (★, ★★, ★★★, ★4…). Cada volta custa o XP de completar o nível 99, e os atributos não reiniciam. O prestígio tem tela própria na conclusão do treino e no modal do jiu. Regras na ADR 0041.
+- **Ranks:** E (nível 1 a 4), D (5 a 9), C (10 a 14), B (15 a 21), A (22 a 29), S (30 em diante). O rank não tem nome, só a letra ("Rank B"). S é o topo e é permanente; o nível continua subindo sem teto. Subir de rank tem tela própria, diferente de subir de nível. Regras na ADR 0044.
 - **Atributos:** cada bloco ou exercício tem um atributo, e as séries concluídas alimentam esse atributo. São 5 eixos de treino (FOR, EXP, GÁS, NÚC, MOB), mostrados como barras ou radar; DIS é um 6º eixo, alimentado só pelos hábitos, e TÉC um 7º, alimentado só pelo jiu-jitsu. A escala (0 a 100? relativa?) está em aberto.
 - **Sequência:** a meta é o número de treinos do arco atual por semana (segunda a domingo). Conta semanas seguidas com a meta batida. Não existe sequência diária. Treino de Manutenção conta. Uma semana em que o arco ficou pausado em algum dia não zera a sequência; se a meta for batida, soma (ADR 0038).
 - **Limite Quebrado:** maior kg já registrado num exercício do catálogo. Fica salvo como recorde com data e sessão.
@@ -144,7 +143,7 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Tela | O que mostra | Dados que lê / escreve |
 | --- | --- | --- |
 | Login | Nome do app, username ou e-mail, senha, Entrar | Cria a sessão e puxa os dados da conta |
-| Home | Grade de cards: dias até a Batalha, próximo treino com o anel do arco (tocar abre o treino), nível, patente e XP, calendário de três meses com os dias treinados, meta da semana e sequência, "Hábitos de hoje" (só com hábitos ativos), com toque para marcar o dia; botão + no topo para registrar jiu-jitsu | Lê atleta, arco atual, última sessão, Batalha, hábitos; escreve marcação de hábito e treino de jiu-jitsu |
+| Home | Grade de cards: dias até a Batalha, próximo treino com o anel do arco (tocar abre o treino), nível, rank e XP, calendário de três meses com os dias treinados, meta da semana e sequência, "Hábitos de hoje" (só com hábitos ativos), com toque para marcar o dia; botão + no topo para registrar jiu-jitsu | Lê atleta, arco atual, última sessão, Batalha, hábitos; escreve marcação de hábito e treino de jiu-jitsu |
 | Arcos | Temporadas com seus arcos e os arcos livres; nome, situação e anel com os treinos feitos. Tocar abre o arco | Lê temporadas e arcos |
 | Arco | Nome, situação e os treinos; tocar abre o treino | Lê o arco |
 | Treino | Somente leitura: blocos, exercícios, séries × alvo, descanso. "Iniciar treino" só no arco atual e nos arcos livres; é o único lugar que inicia treino | Lê o treino-modelo |
@@ -153,10 +152,10 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Criar treino | Letra, nome, blocos (tipo, atributo), exercícios (séries × alvo, descanso) | Escreve treino-modelo, blocos, prescrições, catálogo |
 | Treino ativo | Cabeçalho (nº, nome, cronômetro, bullets), uma página por bloco, slide de finalizar, timer de descanso | Escreve sessão e séries em tempo real; lê "Anterior" |
 | Treino concluído | XP ganho, barra de nível, séries, volume, tempo, recordes, próximo treino | Calcula e grava XP, recordes, títulos |
-| Rank up / abertura de arco | Telas de momento: nova patente; novo arco com kanji | Lê eventos da conclusão |
+| Rank up / abertura de arco | Telas de momento: novo rank; novo arco com kanji | Lê eventos da conclusão |
 | Diário | Totais (treinos, séries, volume), recordes por exercício, lista de treinos mais recentes primeiro | Lê sessões, recordes |
 | Detalhe do treino | Todas as séries feitas, excluir | Lê/exclui sessão |
-| Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · patente · nível; lista: Minha conta, Configurações de treino, A Batalha, Conquistas, Atributos, Hábitos; última sincronização e Sair por último | Lê conta, atleta e progresso |
+| Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · rank · nível; lista: Minha conta, Configurações de treino, A Batalha, Conquistas, Atributos, Hábitos; última sincronização e Sair por último | Lê conta, atleta e progresso |
 | Hábitos | Cartão "ATIVOS" com `n/5` e um hábito por linha; "Adicionar hábito" (some com 5 ativos). Tocar abre o detalhe | Lê e escreve hábitos |
 | Detalhe do hábito | Nome; cartões SEQUÊNCIA (atual e melhor), MULTIPLICADOR e PRÓXIMO XP; grade dos últimos 30 dias (ontem e hoje tocáveis); "Editar nome" e "Excluir hábito" com confirmação | Lê marcações; escreve marcação de ontem e hoje, hábito e exclusão |
 | Minha conta | Nome, username, e-mail (únicos) e troca de senha com a atual | Escreve a conta na API |
