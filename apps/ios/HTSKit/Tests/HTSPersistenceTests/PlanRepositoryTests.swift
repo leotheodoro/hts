@@ -34,9 +34,9 @@ struct PlanFixture {
             position: 0, createdAt: now)
         let block = Block(
             id: UUIDv7.make(), athleteId: athlete.id, workoutTemplateId: template.id, kind: .strength,
-            attributes: [.strength], position: 0, createdAt: now)
+            stimuli: [.strength], position: 0, createdAt: now)
         let exercise = try await ExerciseCatalog(database).findOrCreate(
-            name: "Zercher Squat", athleteId: athlete.id, defaultAttribute: .strength, now: now)
+            name: "Zercher Squat", athleteId: athlete.id, defaultStimulus: .strength, now: now)
         let prescription = PrescribedExercise(
             id: UUIDv7.make(), athleteId: athlete.id, blockId: block.id, exerciseId: exercise.id, setsMin: 4,
             targets: [.fixed(6), .fixed(6), .fixed(3), .fixed(3)], restSeconds: 120, position: 0, createdAt: now)

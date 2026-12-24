@@ -15,19 +15,19 @@ public struct HabitCheckDay: Hashable, Sendable, Decodable {
 public struct HabitCycle: Hashable, Sendable, Decodable {
     public let habitId: UUID
     public let localDate: LocalDate
-    public let disciplineXP: Int
+    public let vitalityXP: Int
     public let athleteXP: Int
 
     private enum CodingKeys: String, CodingKey {
         case habitId, localDate
-        case disciplineXP = "disciplineXp"
+        case vitalityXP = "vitalityXp"
         case athleteXP = "athleteXp"
     }
 
-    public init(habitId: UUID, localDate: LocalDate, disciplineXP: Int, athleteXP: Int) {
+    public init(habitId: UUID, localDate: LocalDate, vitalityXP: Int, athleteXP: Int) {
         self.habitId = habitId
         self.localDate = localDate
-        self.disciplineXP = disciplineXP
+        self.vitalityXP = vitalityXP
         self.athleteXP = athleteXP
     }
 }
@@ -35,18 +35,18 @@ public struct HabitCycle: Hashable, Sendable, Decodable {
 /// What habit checks give. Mirrors `HabitXp`.
 public struct HabitXP: Hashable, Sendable, Decodable {
     public let cycles: [HabitCycle]
-    public let disciplineXP: Int
+    public let vitalityXP: Int
     public let athleteXP: Int
 
     private enum CodingKeys: String, CodingKey {
         case cycles
-        case disciplineXP = "disciplineXp"
+        case vitalityXP = "vitalityXp"
         case athleteXP = "athleteXp"
     }
 
-    public init(cycles: [HabitCycle], disciplineXP: Int, athleteXP: Int) {
+    public init(cycles: [HabitCycle], vitalityXP: Int, athleteXP: Int) {
         self.cycles = cycles
-        self.disciplineXP = disciplineXP
+        self.vitalityXP = vitalityXP
         self.athleteXP = athleteXP
     }
 }
@@ -81,7 +81,7 @@ extension Progression {
                     cycles.append(
                         HabitCycle(
                             habitId: habitId, localDate: localDate,
-                            disciplineXP: habit.disciplineXp * factor, athleteXP: habit.athleteXp * factor))
+                            vitalityXP: habit.vitalityXp * factor, athleteXP: habit.athleteXp * factor))
                 }
             }
         }
@@ -91,7 +91,7 @@ extension Progression {
         }
         return HabitXP(
             cycles: cycles,
-            disciplineXP: cycles.reduce(0) { $0 + $1.disciplineXP },
+            vitalityXP: cycles.reduce(0) { $0 + $1.vitalityXP },
             athleteXP: cycles.reduce(0) { $0 + $1.athleteXP })
     }
 

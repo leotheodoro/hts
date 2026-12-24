@@ -28,18 +28,18 @@ import Testing
         draft.focus = "Força"
         draft.blocks = [
             .init(
-                kind: .activation, attributes: [.mobility],
+                kind: .activation, stimuli: [.mobility],
                 exercises: [
                     .init(name: "Prancha", unit: .seconds, setsText: "3", targetText: "30-45 s")
                 ]),
             .init(
-                kind: .strength, attributes: [.strength],
+                kind: .strength, stimuli: [.strength],
                 exercises: [
                     .init(name: "Zercher Squat", setsText: "4", targetText: "6-6-3-3", restSeconds: 150),
                     .init(name: "Afundo Búlgaro", setsText: "3 a 4", targetText: "10/10"),
                 ]),
             .init(
-                kind: .fightRound, attributes: [.conditioning, .power], durationMinutes: 8,
+                kind: .fightRound, stimuli: [.conditioning, .power], durationMinutes: 8,
                 exercises: [
                     .init(name: "Swing Russo", setsText: "1", targetText: "máx", restSeconds: 30)
                 ]),
@@ -51,7 +51,7 @@ import Testing
         #expect(saved.focus == "Força")
         #expect(saved.blocks.map(\.kind) == [.activation, .strength, .fightRound])
         #expect(saved.blocks[2].durationMinutes == 8)
-        #expect(saved.blocks[2].attributes == [.conditioning, .power])
+        #expect(saved.blocks[2].stimuli == [.conditioning, .power])
         let typed = saved.blocks.flatMap(\.exercises).map { "\($0.name) \($0.setsText) × \($0.targetText)" }
         #expect(
             typed == [
@@ -96,7 +96,7 @@ import Testing
         var draft = try #require(try await service.draft(templateId: templateId))
         draft.blocks = [
             .init(
-                kind: .strength, attributes: [.strength],
+                kind: .strength, stimuli: [.strength],
                 exercises: [
                     .init(
                         name: "Back Squat", setsText: "1", targetText: "20",

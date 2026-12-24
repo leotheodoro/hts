@@ -36,18 +36,32 @@ extension ProgressServiceTests {
         try await habitDays(database, athlete, from: cycleFirstDay, days: 7)
         let service = ProgressService(database)
         #expect(try await service.history(athleteId: athlete.id).history.totalXp == 15)
-        let discipline = try await service.discipline(athleteId: athlete.id)
-        #expect(discipline.xp == 70)
-        #expect(discipline.level == Progression().level(forXP: 70))
+        let levels = try await service.attributeLevels(athleteId: athlete.id)
+        #expect(levels[.vitality] == AttributeLevel(xp: 70, level: Progression().level(forXP: 70)))
+        for attribute in [Attribute.strength, .agility, .perception, .intelligence] {
+            #expect(levels[attribute]?.xp == 0)
+        }
     }
 
-    @Test func disciplineAsOfCountsOnlyDaysThatStartedBefore() async throws {
+    /// A cycle closed before the workout is in both pictures: its VIT is there, but it is not a gain of the session.
+    @Test func completionCountsHabitVitalityOnBothSides() async throws {
+        let (database, athlete, _, plans) = try await setUp()
+        try await habitDays(database, athlete, from: cycleFirstDay, days: 7)
+        let session = try await workout(database, plans[0], kg: 60, day: 0)
+        let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
+        #expect(completion.attributesBefore[.vitality]?.xp == 70)
+        #expect(completion.attributesAfter[.vitality]?.xp == 70 + 18)
+        #expect(completion.attributeGains == [.strength, .vitality])
+    }
+
+    @Test func vitalityAsOfCountsOnlyDaysThatStartedBefore() async throws {
         let (database, athlete, _, _) = try await setUp()
         try await habitDays(database, athlete, from: cycleFirstDay, days: 7)
         let service = ProgressService(database)
-        #expect(try await service.discipline(athleteId: athlete.id, asOf: startOfDay(cycleDay)).xp == 0)
+        #expect(
+            try await service.attributeLevels(athleteId: athlete.id, asOf: startOfDay(cycleDay))[.vitality]?.xp == 0)
         let next = startOfDay(cycleDay.adding(days: 1))
-        #expect(try await service.discipline(athleteId: athlete.id, asOf: next).xp == 70)
+        #expect(try await service.attributeLevels(athleteId: athlete.id, asOf: next)[.vitality]?.xp == 70)
     }
 
     @Test func deletingTheHabitKeepsItsXp() async throws {
@@ -56,7 +70,7 @@ extension ProgressServiceTests {
         try await HabitRepository(database).delete(habit.id, now: t0)
         let service = ProgressService(database)
         #expect(try await service.history(athleteId: athlete.id).history.totalXp == 15)
-        #expect(try await service.discipline(athleteId: athlete.id).xp == 70)
+        #expect(try await service.attributeLevels(athleteId: athlete.id)[.vitality]?.xp == 70)
     }
 
     @Test func completionKeepsEarlierHabitXpOnBothSides() async throws {

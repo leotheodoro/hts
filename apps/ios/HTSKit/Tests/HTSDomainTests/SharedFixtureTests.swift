@@ -164,13 +164,17 @@ struct TitlesOutput: Decodable, Sendable { let titles: [UnlockedTitle] }
 
 struct AttributeInput: Decodable, Sendable {
     let sets: [AttributeSet]
-    let activities: [ActivityAttributeXP]?
+    let extra: [[String: Int]]?
 }
 
 @Suite struct AttributeLevelsFixtureTests {
     @Test(arguments: Fixture<AttributeInput, [String: AttributeLevel]>.load("attribute-levels"))
     func attributeLevels(_ c: Fixture<AttributeInput, [String: AttributeLevel]>.Case) {
-        let levels = Progression().attributeLevels(c.input.sets, activities: c.input.activities ?? [])
+        let extra = (c.input.extra ?? []).map { entry in
+            Dictionary(uniqueKeysWithValues: entry.map { (Attribute(rawValue: $0.key)!, $0.value) })
+        }
+        let levels = Progression().attributeLevels(c.input.sets, extra: extra)
+        #expect(Set(levels.keys) == Set(Attribute.allCases))
         #expect(Dictionary(uniqueKeysWithValues: levels.map { ($0.key.rawValue, $0.value) }) == c.expected)
     }
 }

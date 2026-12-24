@@ -1,14 +1,16 @@
-/// Attributes fed by completed sets. Raw values match the Postgres enum `attribute`.
-public enum Attribute: String, Codable, Sendable, CaseIterable {
-    /// FOR
+/// The kind of work a block's sets are: what the block stores. Raw values match the Postgres enum `attribute`
+/// and the column `block.attributes`, which keep their names (docs/decisions/0046). The athlete's attributes are
+/// derived from it by weight: see `Attribute`.
+public enum Stimulus: String, Codable, Sendable, CaseIterable, CodingKeyRepresentable {
+    /// Força
     case strength
-    /// EXP
+    /// Potência
     case power
-    /// GÁS
+    /// Cardio
     case conditioning
-    /// COR
+    /// Core
     case core
-    /// MOB
+    /// Mobilidade
     case mobility
 }
 

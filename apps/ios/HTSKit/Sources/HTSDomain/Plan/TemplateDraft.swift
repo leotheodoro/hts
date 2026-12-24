@@ -7,24 +7,24 @@ public struct TemplateDraft: Hashable, Sendable {
         /// Nil for blocks added in this edit.
         public var existingId: UUID?
         public var kind: BlockKind
-        public var attributes: [Attribute]
+        public var stimuli: [Stimulus]
         public var durationMinutes: Int
         public var exercises: [ExerciseDraft]
 
         public init(
             id: UUID = UUID(), existingId: UUID? = nil, kind: BlockKind = .strength,
-            attributes: [Attribute] = [.strength], durationMinutes: Int = 8, exercises: [ExerciseDraft] = []
+            stimuli: [Stimulus] = [.strength], durationMinutes: Int = 8, exercises: [ExerciseDraft] = []
         ) {
             self.id = id
             self.existingId = existingId
             self.kind = kind
-            self.attributes = attributes
+            self.stimuli = stimuli
             self.durationMinutes = durationMinutes
             self.exercises = exercises
         }
 
         public var isValid: Bool {
-            !attributes.isEmpty && !exercises.isEmpty && exercises.allSatisfy(\.isValid)
+            !stimuli.isEmpty && !exercises.isEmpty && exercises.allSatisfy(\.isValid)
                 && (kind != .fightRound || (1...60).contains(durationMinutes))
         }
     }
@@ -92,7 +92,7 @@ public struct TemplateDraft: Hashable, Sendable {
         focus = plan.template.focus ?? ""
         blocks = plan.blocks.map { blockPlan in
             BlockDraft(
-                existingId: blockPlan.block.id, kind: blockPlan.block.kind, attributes: blockPlan.block.attributes,
+                existingId: blockPlan.block.id, kind: blockPlan.block.kind, stimuli: blockPlan.block.stimuli,
                 durationMinutes: blockPlan.block.durationMinutes ?? 8,
                 exercises: blockPlan.exercises.map { planned in
                     ExerciseDraft(

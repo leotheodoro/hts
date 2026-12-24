@@ -1,22 +1,15 @@
 import Foundation
 
-/// What a manual jiu-jitsu log gives. Mirrors `JiuJitsuXp` in packages/progression. TÉC (`technique`) is not an
-/// `Attribute`: like DIS it lives outside the training enum.
+/// What a manual jiu-jitsu log gives: athlete XP and attribute XP (PER above all). Mirrors `JiuJitsuXp` in
+/// packages/progression.
 public struct JiuJitsuXP: Hashable, Sendable, Decodable {
     public let xp: Int
-    public let conditioningXP: Int
-    public let techniqueXP: Int
+    /// The five attributes; 0 when nothing.
+    public let attributes: [Attribute: Int]
 
-    private enum CodingKeys: String, CodingKey {
-        case xp
-        case conditioningXP = "conditioningXp"
-        case techniqueXP = "techniqueXp"
-    }
-
-    public init(xp: Int, conditioningXP: Int, techniqueXP: Int) {
+    public init(xp: Int, attributes: [Attribute: Int]) {
         self.xp = xp
-        self.conditioningXP = conditioningXP
-        self.techniqueXP = techniqueXP
+        self.attributes = attributes
     }
 }
 
@@ -28,7 +21,7 @@ extension Progression {
         let blocks = min(max(minutes, 0), jiu.maxMinutes) / jiu.blockMinutes
         return JiuJitsuXP(
             xp: blocks * jiu.athleteXp,
-            conditioningXP: blocks * jiu.conditioningXp,
-            techniqueXP: blocks * jiu.techniqueXp)
+            attributes: Dictionary(
+                uniqueKeysWithValues: Attribute.allCases.map { ($0, blocks * (jiu.attributes[$0] ?? 0)) }))
     }
 }
