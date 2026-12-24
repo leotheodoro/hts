@@ -38,7 +38,7 @@ struct ProgressScreen: View {
         HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                 HStack(spacing: HTSSpacing.space4) {
-                    if let rank = model.history?.rank { RankBadge(rank: rank) }
+                    if let rank = model.history?.rank { RankBadge(rank: rank).accessibilityHidden(true) }
                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                         Text(verbatim: athlete.displayName).htsTextStyle(.uiSection)
                         if let history = model.history {
@@ -75,7 +75,7 @@ struct ProgressScreen: View {
 
     private func ladderRow(_ step: ProgressModel.Step) -> some View {
         HStack(spacing: HTSSpacing.space3) {
-            RankBadge(rank: step.rank, compact: true)
+            RankBadge(rank: step.rank, compact: true).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                 Text(verbatim: step.rank.label).htsTextStyle(.bodyStrong)
                 if let note = note(step) {

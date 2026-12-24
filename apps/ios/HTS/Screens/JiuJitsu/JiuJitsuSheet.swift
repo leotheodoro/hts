@@ -81,7 +81,7 @@ struct JiuJitsuSheet: View {
     private func levelUpView(_ levelUp: JiuJitsuLevelUp) -> some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space5) {
             HStack(spacing: HTSSpacing.space4) {
-                if let rank = levelUp.rank { RankBadge(rank: rank) }
+                if let rank = levelUp.rank { RankBadge(rank: rank).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                     Text("Nível \(levelUp.level)").htsTextStyle(.uiSection).monospacedDigit()
                         .foregroundStyle(Color.hts.primary)

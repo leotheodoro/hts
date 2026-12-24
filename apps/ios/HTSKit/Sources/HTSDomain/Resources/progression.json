@@ -10,7 +10,7 @@
     }
   },
   "level": {
-    "note": "XP acumulado ao fim do nível n = round(base × n^exponent). Base 108 e exponent 1.5 (decisão do Leo, #17): nível 7 termina em 2000 XP e o rank S (nível 30) chega em 17.745 XP, cerca de 8 meses a 3 treinos por semana.",
+    "note": "XP acumulado ao fim do nível n = round(base × n^exponent). Base 108 e exponent 1.5 (decisão do Leo, #17): nível 7 termina em 2000 XP e o rank S (nível 30) começa em 16.866 XP, cerca de 8 meses a 3 treinos por semana.",
     "base": 108,
     "exponent": 1.5
   },

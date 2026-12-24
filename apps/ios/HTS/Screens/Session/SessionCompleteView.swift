@@ -234,7 +234,7 @@ private struct RankMark: View {
     let rank: Rank
 
     var body: some View {
-        Text(verbatim: rank.id.rawValue).font(.system(size: 80, weight: .bold))
+        Text(verbatim: rank.id.rawValue).htsTextStyle(.uiMark)
             .foregroundStyle(Color.hts.primary)
             .accessibilityLabel(rank.label)
     }
