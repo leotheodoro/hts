@@ -66,14 +66,16 @@ describe("renderSwift", () => {
 describe("app colours", () => {
   const colors = resolveTokens(loadTokens().color.tokens);
   const luminance = (name: string) => {
-    const [r, g, b] = parseHex(colors.get(name) ?? "").map((c) => {
+    const channel = (c: number) => {
       const v = c / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    });
+    };
+    const [r = 0, g = 0, b = 0] = parseHex(colors.get(name) ?? "").map(channel);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const contrast = (a: string, b: string) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    const hi = Math.max(luminance(a), luminance(b));
+    const lo = Math.min(luminance(a), luminance(b));
     return (hi + 0.05) / (lo + 0.05);
   };
 

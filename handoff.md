@@ -77,13 +77,13 @@ Também é preciso entrar no `gh` (`gh auth login`, com o escopo `project` para 
 
 ## 4. Estado em 2026-12-17
 
-- **Visual novo** (PR #238, ADR 0043): minimalista, preto e branco, arredondado, fonte e navegação do sistema. Siga `docs/design/app-design-system.md`. Tokens do app em `app-tokens.json`; `tokens.json` é da marca e do site.
+- **Visual novo** (PR #238, ADR 0043): minimalista, escuro com azul como cor principal (ADR 0047), arredondado, fonte e navegação do sistema. Siga `docs/design/app-design-system.md`. Tokens do app em `app-tokens.json`; `tokens.json` é da marca e do site.
 - **Ícone**: ensō branco (`docs/design/app-icon.svg`). O site ainda usa o ícone antigo.
 - **Temporadas** (ADR 0042): só a Jiu-Jitsu, sem tela de troca.
 - **Arcos**: "Novembro e Dezembro" foi removido da produção; "Janeiro" é o atual, com início em 2026-12-21.
 - **Sem conferência visual** no estilo novo: detalhe de treino no Diário, detalhe de hábito, recorte da foto e tela de novo rank.
 - **Garmin**: o pedido do programa Starter (só Activity API) foi enviado em 2026-10-31. Confirme com o Leo se a aprovação saiu. Se o uso de dados do app mudar, a política de privacidade e as respostas ao Garmin mudam junto.
-- **Backlog aberto**: #241 (refazer os screenshots do site com os ranks por letra e os cinco atributos novos). Próxima ADR: 0047.
+- **Backlog aberto**: #241 (refazer os screenshots do site com os ranks por letra e os cinco atributos novos). Próxima ADR: 0048.
 
 ## 5. Produção: cuidados
 
