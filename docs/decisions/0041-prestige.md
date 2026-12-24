@@ -1,6 +1,6 @@
 # 0041 · Prestígio automático e patentes até o nível 100
 
-Data: 2026-11-30 · Status: aceita · Complementa 0010 e 0023
+Data: 2026-11-30 · Status: substituída pela 0045 · Complementa 0010 e 0023
 
 ## Contexto
 A curva de nível não tem teto e a última patente (S, nível 30) chegou cedo demais: o atleta passa dela sem nada novo para buscar.

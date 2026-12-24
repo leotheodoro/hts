@@ -187,13 +187,7 @@
     "Técnica" : {
 
     },
-    "PRESTÍGIO" : {
-
-    },
-    "Prestígio %lld" : {
-
-    },
-    "Patente %@" : {
+    "Rank %@" : {
 
     }
   },

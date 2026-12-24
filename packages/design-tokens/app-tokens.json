@@ -55,7 +55,7 @@
     "note": "Curva contínua. Botão, chip e barra são cápsulas.",
     "tokens": [
       { "name": "radius-sm", "value": "8px", "usage": "Quadrado pequeno de calendário." },
-      { "name": "radius-md", "value": "14px", "usage": "Campo, patente." },
+      { "name": "radius-md", "value": "14px", "usage": "Campo, rank." },
       { "name": "radius-lg", "value": "26px", "usage": "Card." }
     ]
   },
@@ -70,7 +70,7 @@
     "tokens": [
       { "name": "opacity-next", "value": "0.55", "usage": "Item ainda não liberado." },
       { "name": "opacity-scrim", "value": "0.7", "usage": "`background` sobre a foto fora da moldura, no recorte." },
-      { "name": "opacity-locked", "value": "0.4", "usage": "Patente ainda não alcançada." },
+      { "name": "opacity-locked", "value": "0.4", "usage": "Rank ainda não alcançado." },
       { "name": "opacity-radar", "value": "0.15", "usage": "Área do radar de atributos." }
     ]
   }

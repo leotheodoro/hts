@@ -11,7 +11,7 @@ private struct PhotoToCrop: Identifiable {
     let image: UIImage
 }
 
-/// Avatar, name, @username · patente · nível, then the list of pages and, last, Sair (#143).
+/// Avatar, name, @username · rank · nível, then the list of pages and, last, Sair (#143).
 struct ProfileScreen: View {
     @Environment(AppModel.self) private var app
     @State private var history: ProgressHistory?
@@ -99,11 +99,8 @@ struct ProfileScreen: View {
             }
             Text(verbatim: name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
                 .multilineTextAlignment(.center)
-            HStack(spacing: HTSSpacing.space2) {
-                Text(verbatim: subtitle(username: account?.username)).htsTextStyle(.caption)
-                    .foregroundStyle(Color.hts.secondary)
-                if let history { PrestigeStars(count: history.prestige) }
-            }
+            Text(verbatim: subtitle(username: account?.username)).htsTextStyle(.caption)
+                .foregroundStyle(Color.hts.secondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -128,12 +125,12 @@ struct ProfileScreen: View {
             }
     }
 
-    /// "@leotheodoro · Recruta · Nível 3".
+    /// "@leotheodoro · Rank E · Nível 3".
     private func subtitle(username: String?) -> String {
         var parts: [String] = []
         if let username { parts.append("@\(username)") }
         if let history {
-            parts.append(history.rank.name)
+            parts.append(history.rank.label)
             parts.append(String(localized: "Nível \(history.level)"))
         }
         return parts.joined(separator: " · ")

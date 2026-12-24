@@ -44,19 +44,14 @@ const t = copy[lang];
     <h2 class="section-title">{t.ranks.label}</h2>
     <ol class="ranks">
       {
-        t.ranks.list.map(([id, name, level]) => (
+        t.ranks.list.map(([id, level]) => (
           <li>
             <span class="rank-id num">{id}</span>
-            <span class="rank-name">{name}</span>
             <span class="label num">{t.ranks.levelLabel} {level}</span>
           </li>
         ))
       }
     </ol>
-    <div class="card prestige">
-      <h3 class="ui-title card-title">{t.ranks.prestige.title}</h3>
-      <p class="muted">{t.ranks.prestige.body}</p>
-    </div>
   </div>
   <div>
     <h2 class="section-title">{t.attributes.label}</h2>
@@ -239,14 +234,8 @@ const t = copy[lang];
     font-weight: 700;
   }
 
-  .rank-name {
-    flex: 1;
-    font-weight: 500;
-  }
-
-  .prestige {
-    margin-top: var(--space-3);
-    height: auto;
+  .ranks .label {
+    margin-left: auto;
   }
 
   .screens {

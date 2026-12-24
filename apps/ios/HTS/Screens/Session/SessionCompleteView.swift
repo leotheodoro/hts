@@ -3,8 +3,8 @@ import HTSDomain
 import HTSPersistence
 import SwiftUI
 
-/// "Treino concluído": XP earned, level bar, sets, volume, time, records and the next workout. A new rank or a
-/// prestige (ADR 0041) gets its own screen first.
+/// "Treino concluído": XP earned, level bar, sets, volume, time, records and the next workout. A new rank gets its own
+/// screen first.
 struct SessionCompleteView: View {
     let completion: ProgressService.Completion
     /// The arc that became current because this session closed the previous one.
@@ -21,15 +21,12 @@ struct SessionCompleteView: View {
         self.promotedArc = promotedArc
         self.nextWorkout = nextWorkout
         self.onClose = onClose
-        _showsRankUp = State(initialValue: completion.rankedUp || completion.prestiged)
+        _showsRankUp = State(initialValue: completion.rankedUp)
     }
 
     var body: some View {
         if showsRankUp {
-            RankUpView(
-                rank: completion.after.rank, level: completion.after.level,
-                prestige: completion.prestiged ? completion.after.prestige : nil
-            ) { showsRankUp = false }
+            RankUpView(rank: completion.after.rank, level: completion.after.level) { showsRankUp = false }
         } else {
             summary
         }
@@ -122,10 +119,8 @@ struct XPProgressCard: View {
     var body: some View {
         let progress = completion.progress
         let rules = Progression().rules.xp
-        let shown = Progression().athleteProgress(xp: Int(shownXp.rounded()))
-        let level = shown.progress
-        // A lap restarts the level, so a new level is a higher (prestige, level).
-        let newLevel = (shown.prestige, level.level) > (completion.before.prestige, completion.before.level)
+        let level = Progression().levelProgress(xp: Int(shownXp.rounded()))
+        let newLevel = level.level > completion.before.level
         HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
                 Text(verbatim: "+\(progress.xp) XP").htsTextStyle(.uiDisplay)
@@ -142,7 +137,7 @@ struct XPProgressCard: View {
                     Text(newLevel ? "Novo nível \(level.level)" : "Nível \(level.level)")
                         .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     Spacer()
-                    Text(verbatim: "\(Int(shownXp.rounded()) % Progression().cycleXp) / \(level.end) XP")
+                    Text(verbatim: "\(Int(shownXp.rounded())) / \(level.end) XP")
                         .htsTextStyle(.dataSm)
                         .monospacedDigit()
                 }
@@ -213,26 +208,17 @@ struct XPProgressCard: View {
     }
 }
 
-/// Moment screen for a new rank (E Recruta → D Soldado…), different from a new level. A prestige (ADR 0041) shows
-/// "PRESTÍGIO" with the new stars and Recruta instead.
+/// Moment screen for a new rank (E → D … → S), different from a new level.
 struct RankUpView: View {
     let rank: Rank
     let level: Int
-    /// The new prestige, when the session completed a lap.
-    var prestige: Int?
     let onContinue: () -> Void
 
     var body: some View {
         VStack(spacing: HTSSpacing.space6) {
             Spacer()
-            if let prestige {
-                Text("Prestígio").htsTextStyle(.label).foregroundStyle(Color.hts.secondary).accessibilityHidden(true)
-                PrestigeStars(count: prestige, style: .uiTitle)
-            } else {
-                Text("Nova patente").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-                RankMark(rank: rank)
-            }
-            Text(verbatim: rank.name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Novo rank").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
+            RankMark(rank: rank)
             Text("Nível \(level)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
             HTSButton("Continuar", action: onContinue)
@@ -243,20 +229,13 @@ struct RankUpView: View {
     }
 }
 
-/// The big rank mark of the moment screen: the letters, or the `rank-hero` skull for Herói de Guerra.
+/// The big rank letter of the moment screen.
 private struct RankMark: View {
     let rank: Rank
 
     var body: some View {
-        let size = CGFloat(80)
-        if rank.id == .hero {
-            Image("rank-hero").renderingMode(.template).resizable().scaledToFit()
-                .frame(width: size, height: size)
-                .foregroundStyle(Color.hts.primary)
-                .accessibilityLabel(Text(verbatim: rank.name))
-        } else {
-            Text(verbatim: rank.id.rawValue).font(.system(size: size, weight: .bold))
-                .foregroundStyle(Color.hts.primary)
-        }
+        Text(verbatim: rank.id.rawValue).font(.system(size: 80, weight: .bold))
+            .foregroundStyle(Color.hts.primary)
+            .accessibilityLabel(rank.label)
     }
 }

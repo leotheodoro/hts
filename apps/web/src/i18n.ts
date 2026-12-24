@@ -18,14 +18,14 @@ export const copy = {
   pt: {
     htmlLang: "pt-BR",
     description:
-      "App de iPhone para a preparação física do jiu-jitsu. Registre série por série; cada série vira XP, nível, patente e atributos.",
+      "App de iPhone para a preparação física do jiu-jitsu. Registre série por série; cada série vira XP, nível, rank e atributos.",
     nav: { privacy: "Privacidade", support: "Suporte", switchLabel: "English" },
     soon: "Em breve na App Store",
     hero: {
       image: "/screens/home.png",
-      imageAlt: "Tela inicial com patente, XP, a Batalha e o treino em andamento",
+      imageAlt: "Tela inicial com rank, XP, a Batalha e o treino em andamento",
       title: ["Treine.", "Não bata."],
-      lead: "Preparação física para jiu-jitsu, série por série. Cada série concluída vira XP, nível, patente e atributos.",
+      lead: "Preparação física para jiu-jitsu, série por série. Cada série concluída vira XP, nível, rank e atributos.",
     },
     how: {
       label: "Como funciona",
@@ -39,8 +39,8 @@ export const copy = {
           body: "Carga e repetições de cada série, o que você fez da última vez e o timer de descanso com aviso. Rápido antes de ser bonito.",
         },
         {
-          title: "Patentes",
-          body: "Cada série dá XP. O XP sobe o nível, e o nível sobe a patente: de Recruta a Herói de Guerra. No nível 100 vem o prestígio.",
+          title: "Ranks",
+          body: "Cada série dá XP. O XP sobe o nível, e o nível sobe o seu rank: de E a S.",
         },
         {
           title: "Atributos",
@@ -49,24 +49,16 @@ export const copy = {
       ],
     },
     ranks: {
-      label: "Patentes",
+      label: "Ranks",
       list: [
-        ["E", "Recruta", "1"],
-        ["D", "Soldado", "5"],
-        ["C", "Cabo", "10"],
-        ["B", "Sargento", "15"],
-        ["A", "Tenente", "22"],
-        ["S", "Comandante", "30"],
-        ["S+", "Major", "40"],
-        ["SS", "Coronel", "52"],
-        ["SS+", "General", "66"],
-        ["H", "Herói de Guerra", "82"],
+        ["E", "1"],
+        ["D", "5"],
+        ["C", "10"],
+        ["B", "15"],
+        ["A", "22"],
+        ["S", "30"],
       ],
       levelLabel: "Nível",
-      prestige: {
-        title: "Prestígio",
-        body: "Ao completar o nível 99, o atleta ganha uma estrela de prestígio e recomeça como Recruta. Não há limite de voltas.",
-      },
     },
     attributes: {
       label: "Atributos",
@@ -83,7 +75,7 @@ export const copy = {
       items: [
         { src: "/screens/workout.png", alt: "Treino ativo com séries, cargas e repetições" },
         { src: "/screens/arcs.png", alt: "Arcos da temporada em ordem" },
-        { src: "/screens/profile.png", alt: "Perfil com patente, nível e páginas da conta" },
+        { src: "/screens/profile.png", alt: "Perfil com rank, nível e páginas da conta" },
       ],
     },
     more: {
@@ -127,7 +119,7 @@ export const copy = {
         },
         {
           title: "Ranks",
-          body: "Every set gives XP. XP raises your level, and your level raises your rank: from Recruit to War Hero. At level 100 comes prestige.",
+          body: "Every set gives XP. XP raises your level, and your level raises your rank: from E to S.",
         },
         {
           title: "Attributes",
@@ -138,22 +130,14 @@ export const copy = {
     ranks: {
       label: "Ranks",
       list: [
-        ["E", "Recruit", "1"],
-        ["D", "Private", "5"],
-        ["C", "Corporal", "10"],
-        ["B", "Sergeant", "15"],
-        ["A", "Lieutenant", "22"],
-        ["S", "Commander", "30"],
-        ["S+", "Major", "40"],
-        ["SS", "Colonel", "52"],
-        ["SS+", "General", "66"],
-        ["H", "War Hero", "82"],
+        ["E", "1"],
+        ["D", "5"],
+        ["C", "10"],
+        ["B", "15"],
+        ["A", "22"],
+        ["S", "30"],
       ],
       levelLabel: "Level",
-      prestige: {
-        title: "Prestige",
-        body: "Complete level 99 and you earn a prestige star and start again as a Recruit. There is no limit to the laps.",
-      },
     },
     attributes: {
       label: "Attributes",

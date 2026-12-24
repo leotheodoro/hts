@@ -14,7 +14,7 @@ struct ProgressScreen: View {
             Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
             if let athlete = app.athlete, let model {
                 currentCard(athlete, model)
-                section("Patentes") { ladderCard(model) }
+                section("Ranks") { ladderCard(model) }
                 section("Atributos · últimos 30 dias") { attributesCard(model) }
                 radarCard(model)
             }
@@ -42,11 +42,8 @@ struct ProgressScreen: View {
                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                         Text(verbatim: athlete.displayName).htsTextStyle(.uiSection)
                         if let history = model.history {
-                            HStack(spacing: HTSSpacing.space2) {
-                                Text(verbatim: "\(history.rank.name) · nível \(history.level)")
-                                    .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-                                PrestigeStars(count: history.prestige)
-                            }
+                            Text(verbatim: "\(history.rank.label) · nível \(history.level)")
+                                .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                         }
                     }
                 }
@@ -56,7 +53,7 @@ struct ProgressScreen: View {
                         HStack {
                             Text("XP").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                             Spacer()
-                            Text(verbatim: "\(history.lapXp) / \(level.end)").htsTextStyle(.dataSm)
+                            Text(verbatim: "\(history.totalXp) / \(level.end)").htsTextStyle(.dataSm)
                                 .monospacedDigit()
                         }
                     }
@@ -80,7 +77,7 @@ struct ProgressScreen: View {
         HStack(spacing: HTSSpacing.space3) {
             RankBadge(rank: step.rank, compact: true)
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                Text(verbatim: step.rank.name).htsTextStyle(.bodyStrong)
+                Text(verbatim: step.rank.label).htsTextStyle(.bodyStrong)
                 if let note = note(step) {
                     Text(note).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
@@ -94,11 +91,11 @@ struct ProgressScreen: View {
     }
 
     private func note(_ step: ProgressModel.Step) -> LocalizedStringKey? {
-        let top = step.rank.id == .hero
+        let top = step.rank.id == .s
         switch step.state {
         case .current: return top ? "Você chegou ao topo" : "Você está aqui"
         case .next(let missing): return "Faltam \(missing) XP"
-        case .reached: return "Alcançada"
+        case .reached: return "Alcançado"
         case .locked: return top ? "O topo" : nil
         }
     }

@@ -1,6 +1,6 @@
 # Hard To Submit (HTS)
 
-App iOS para registrar treinos de preparação física para jiu-jitsu, com camada de progressão (XP, nível, patente, atributos), e a API que guarda os dados em Postgres.
+App iOS para registrar treinos de preparação física para jiu-jitsu, com camada de progressão (XP, nível, rank, atributos), e a API que guarda os dados em Postgres.
 
 Visão de produto, glossário e regras do repo: [CLAUDE.md](CLAUDE.md). Decisões: [docs/decisions](docs/decisions).
 

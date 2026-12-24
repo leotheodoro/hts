@@ -141,7 +141,7 @@ import Testing
         #expect(model.habits.isEmpty)
     }
 
-    /// Jiu-jitsu (ADR 0040): 30 min from zero (150 XP) closes level 1 (108 XP); the rank stays Recruta.
+    /// Jiu-jitsu (ADR 0040): 30 min from zero (150 XP) closes level 1 (108 XP); the rank stays E.
     @Test func recordingJiuJitsuThatCrossesALevelReturnsIt() async throws {
         let database = try AppDatabase.inMemory()
         let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
@@ -156,7 +156,7 @@ import Testing
         #expect(try await JiuJitsuRepository(database).trainings(athleteId: athlete.id).count == 1)
     }
 
-    /// 3 h from zero (900 XP) reaches level 5 and the rank Soldado; 1 h more (1200 XP) stays below level 6 (1207 XP).
+    /// 3 h from zero (900 XP) reaches level 5 and rank D; 1 h more (1200 XP) stays below level 6 (1207 XP).
     @Test func recordingJiuJitsuWithoutALevelReturnsNil() async throws {
         let database = try AppDatabase.inMemory()
         let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
@@ -165,7 +165,7 @@ import Testing
 
         let first = await model.recordJiuJitsu(minutes: 180, on: today.adding(days: -1), today: today)
         #expect(first?.level == 5)
-        #expect(first?.rank?.name == "Soldado")
+        #expect(first?.rank?.id == .d)
 
         let second = await model.recordJiuJitsu(minutes: 60, on: today, today: today)
         #expect(second == nil)
@@ -173,9 +173,9 @@ import Testing
         #expect(model.history?.totalXp == 1200)
     }
 
-    /// A log that crosses a lap (ADR 0041) is a prestige: 118 × 3 h (106200 XP) plus a 20-min run (100 XP) sit at
-    /// level 99; 30 min more (106450 XP) pass the lap by 66 XP, back to level 1 and Recruta with one star.
-    @Test func recordingJiuJitsuThatCrossesALapReturnsThePrestige() async throws {
+    /// Past level 99 the level keeps counting (ADR 0045): 118 × 3 h (106200 XP) plus a 20-min run (100 XP) sit at
+    /// level 99; 30 min more (106450 XP) reach level 100, still rank S, so there is no new rank to show.
+    @Test func recordingJiuJitsuPastLevelNinetyNineIsOnlyALevelUp() async throws {
         let database = try AppDatabase.inMemory()
         let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
         let model = HomeModel(database: database, athleteId: athlete.id)
@@ -191,13 +191,12 @@ import Testing
         try await database.writer.write { try run.insert($0) }
         await model.load(today: today)
         #expect(model.history?.level == 99)
-        #expect(model.history?.prestige == 0)
 
         let levelUp = await model.recordJiuJitsu(minutes: 30, on: today, today: today)
-        #expect(levelUp?.prestige == 1)
-        #expect(levelUp?.level == 1)
-        #expect(levelUp?.rank?.id == .e)
-        #expect(model.history?.totalXp == Progression().cycleXp + 66)
+        #expect(levelUp?.level == 100)
+        #expect(levelUp?.rank == nil)
+        #expect(model.history?.totalXp == 106_450)
+        #expect(model.history?.rank.id == .s)
     }
 
     @Test func aRejectedJiuJitsuLogSetsTheError() async throws {

@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 @Suite struct RankBadgeTests {
-    /// The mark's ink (letters or the Herói de Guerra skull), measured on the rendered badge, sits in its middle (#193).
+    /// The letter's ink, measured on the rendered badge, sits in its middle (#193).
     @Test(arguments: ProgressionRules.bundled.ranks, [false, true])
     func theLetterIsCentered(rank: Rank, compact: Bool) throws {
         let scale: CGFloat = 3
