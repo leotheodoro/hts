@@ -22,8 +22,10 @@ militar (Recruta a Herói de Guerra) e a volta de prestígio da 0041 saem. Chego
   derivado dos registros (0010): sem coluna nova e sem migração.
 
 ## Consequências
-- O S chega em cerca de 8 meses a 3 treinos por semana (17.746 XP) e depois dele não há nada novo para buscar além do
+- O S chega em cerca de 8 meses a 3 treinos por semana (nível 30, a partir de 16.866 XP) e depois dele não há nada novo para buscar além do
   nível. É escolha do Leo, "por enquanto"; o problema que motivou a 0041 volta a existir de propósito.
+- O rank é derivado do XP (0010): excluir registros perto do limiar pode levar o atleta de S de volta a A. "S para
+  sempre" vale enquanto o XP não cair abaixo de 16.866.
 - Quem tinha prestígio passa a ver o nível real do XP total (100 ou mais) e rank S. Ninguém cai de rank nem de nível.
 - O escudo com divisas da marca (`docs/design/design-system.md`) continua como está; rever a linguagem visual da marca
   é outra decisão.
