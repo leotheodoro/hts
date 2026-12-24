@@ -2,21 +2,28 @@
   "name": "Hard To Submit · App",
   "version": 2,
   "color": {
-    "note": "Tokens do app iOS (docs/decisions/0043). Pretos e cinzas neutros; branco é a cor principal. A marca e o site usam tokens.json.",
+    "note": "Tokens do app iOS (docs/decisions/0043 e 0047). Pretos e cinzas neutros; azul é a cor principal e o texto é claro. A marca usa tokens.json.",
     "tokens": [
       { "name": "background", "value": "#0B0B0F", "usage": "Fundo de toda tela." },
       { "name": "surface", "value": "#1B1B20", "usage": "Cards." },
       { "name": "surface-raised", "value": "#2B2B32", "usage": "Sobre `surface` ou `background`: botão secundário, botão de ícone, campo, chip." },
-      { "name": "line", "value": "#2A2A31", "usage": "Borda fina de card e divisor. Decorativa." },
+      { "name": "line", "value": "#232B40", "usage": "Borda fina de card e divisor, azulada. Decorativa." },
       { "name": "line-strong", "value": "#5A5A65", "usage": "Contorno de controle vazio, como o check de série." },
       { "name": "track", "value": "#3A3A43", "usage": "Trilho de anel e barra, ponto vazio do calendário." },
-      { "name": "primary", "value": "#FFFFFF", "usage": "Cor principal: texto, botão principal, progresso, item selecionado." },
+      { "name": "primary", "value": "#3B82F6", "usage": "Cor principal (azul): botão principal, progresso, item selecionado, aba ativa." },
       { "name": "on-primary", "value": "#0B0B0F", "usage": "Texto e ícone sobre `primary`." },
+      { "name": "text", "value": "#F2F4F8", "usage": "Texto principal." },
       { "name": "secondary", "value": "#A3A3AE", "usage": "Texto de apoio (6:1 ou mais sobre `surface`)." },
       { "name": "tertiary", "value": "#858591", "usage": "Placeholder, chevron e ícone discreto (4.5:1 ou mais sobre `surface`)." },
       { "name": "danger", "value": "#FF6B63", "usage": "Só erro e exclusão. Nunca destaque." },
       { "name": "garmin", "value": "#007CC3", "usage": "Azul do Garmin: botão Conectar Garmin e selo das atividades importadas." },
-      { "name": "on-garmin", "value": "#FFFFFF", "usage": "Texto sobre `garmin`." }
+      { "name": "on-garmin", "value": "#FFFFFF", "usage": "Texto sobre `garmin`." },
+      { "name": "rank-e", "value": "#9CA3AF", "usage": "Selo do rank E." },
+      { "name": "rank-d", "value": "#4ADE80", "usage": "Selo do rank D." },
+      { "name": "rank-c", "value": "#38BDF8", "usage": "Selo do rank C." },
+      { "name": "rank-b", "value": "#A78BFA", "usage": "Selo do rank B." },
+      { "name": "rank-a", "value": "#FB923C", "usage": "Selo do rank A." },
+      { "name": "rank-s", "value": "#FACC15", "usage": "Selo do rank S." }
     ]
   },
   "type": {
@@ -72,7 +79,8 @@
       { "name": "opacity-next", "value": "0.55", "usage": "Item ainda não liberado." },
       { "name": "opacity-scrim", "value": "0.7", "usage": "`background` sobre a foto fora da moldura, no recorte." },
       { "name": "opacity-locked", "value": "0.4", "usage": "Rank ainda não alcançado." },
-      { "name": "opacity-radar", "value": "0.15", "usage": "Área do radar de atributos." }
+      { "name": "opacity-radar", "value": "0.15", "usage": "Área do radar de atributos." },
+      { "name": "opacity-rank-fill", "value": "0.18", "usage": "Fundo do selo do rank, na cor do rank." }
     ]
   }
 }

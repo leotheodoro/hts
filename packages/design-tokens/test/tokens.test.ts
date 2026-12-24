@@ -42,12 +42,47 @@ describe("renderSwift", () => {
 
   it("emits resolved colors and text styles", () => {
     expect(swift).toContain(
-      "public let primary = Color(.sRGB, red: 1, green: 1, blue: 1) // #FFFFFF",
+      "public let primary = Color(.sRGB, red: 0.231, green: 0.51, blue: 0.965) // #3B82F6",
     );
+    expect(swift).toMatch(/public let text = Color\(.*\) \/\/ #F2F4F8/);
+    for (const [name, hex] of [
+      ["rankE", "#9CA3AF"],
+      ["rankD", "#4ADE80"],
+      ["rankC", "#38BDF8"],
+      ["rankB", "#A78BFA"],
+      ["rankA", "#FB923C"],
+      ["rankS", "#FACC15"],
+    ]) {
+      expect(swift).toMatch(new RegExp(`public let ${name} = Color\\(.*\\) // ${hex}`));
+    }
     expect(swift).toContain(
       'public static let uiTitle = HTSTextStyle(name: "ui-title", size: 32, weight: 700, lineHeight: 36.8, tracking: -0.32)',
     );
     expect(swift).toContain("public static let space5: CGFloat = 20");
     expect(swift).toContain("public static let lg: CGFloat = 26");
+  });
+});
+
+describe("app colours", () => {
+  const colors = resolveTokens(loadTokens().color.tokens);
+  const luminance = (name: string) => {
+    const [r, g, b] = parseHex(colors.get(name) ?? "").map((c) => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it("keep their contrast (WCAG)", () => {
+    expect(contrast("on-primary", "primary")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("text", "surface")).toBeGreaterThanOrEqual(7);
+    expect(contrast("primary", "surface")).toBeGreaterThanOrEqual(4.5);
+    for (const rank of ["e", "d", "c", "b", "a", "s"]) {
+      expect(contrast(`rank-${rank}`, "surface")).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
