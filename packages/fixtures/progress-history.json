@@ -321,7 +321,7 @@
       }
     },
     {
-      "name": "session XP on top of the old lap is level 100, rank S",
+      "name": "XP past the end of level 99 is level 100, rank S",
       "input": {
         "sessions": [],
         "extraXp": 106492
@@ -334,7 +334,7 @@
       }
     },
     {
-      "name": "XP past the old lap keeps counting",
+      "name": "the last XP of level 99 starts level 100",
       "input": {
         "sessions": [],
         "extraXp": 106384

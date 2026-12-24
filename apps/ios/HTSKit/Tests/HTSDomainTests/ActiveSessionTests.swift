@@ -70,4 +70,13 @@ import Testing
         #expect(seven.end == 2000)
         #expect(seven.fraction > 0.99)
     }
+
+    /// Past level 99 the bar keeps working (ADR 0045): level 100 starts at 106384 XP and level 250 at 424349.
+    @Test(arguments: [(106_384, 100, 0.0), (107_192, 100, 0.5), (424_349, 250, 0.0)])
+    func keepsCountingPastLevelNinetyNine(xp: Int, level: Int, fraction: Double) {
+        let progress = Progression().levelProgress(xp: xp)
+        #expect(progress.level == level)
+        #expect(progress.start <= xp && xp < progress.end)
+        #expect(abs(progress.fraction - fraction) < 0.001)
+    }
 }

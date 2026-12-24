@@ -101,6 +101,8 @@ public struct HTSTextStyle: Sendable, Hashable {
 }
 
 extension HTSTextStyle {
+    /// Letra do rank na tela de novo rank.
+    public static let uiMark = HTSTextStyle(name: "ui-mark", size: 80, weight: 700, lineHeight: 80, tracking: 0)
     /// Número em destaque: descanso, nível, XP ganho.
     public static let uiDisplay = HTSTextStyle(name: "ui-display", size: 48, weight: 600, lineHeight: 50.4, tracking: -0.96)
     /// Título de tela.
@@ -120,5 +122,5 @@ extension HTSTextStyle {
     /// Rótulo curto em `secondary`. Nunca em caixa alta.
     public static let label = HTSTextStyle(name: "label", size: 13, weight: 500, lineHeight: 18, tracking: 0)
 
-    public static let all: [HTSTextStyle] = [.uiDisplay, .uiTitle, .uiSection, .body, .bodyStrong, .caption, .data, .dataSm, .label]
+    public static let all: [HTSTextStyle] = [.uiMark, .uiDisplay, .uiTitle, .uiSection, .body, .bodyStrong, .caption, .data, .dataSm, .label]
 }

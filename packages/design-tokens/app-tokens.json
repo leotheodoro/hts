@@ -26,6 +26,7 @@
         "name": "App",
         "family": "system",
         "styles": [
+          { "name": "ui-mark", "fontSize": "80px", "lineHeight": 1, "fontWeight": 700, "usage": "Letra do rank na tela de novo rank." },
           { "name": "ui-display", "fontSize": "48px", "lineHeight": 1.05, "fontWeight": 600, "letterSpacing": "-0.02em", "usage": "Número em destaque: descanso, nível, XP ganho." },
           { "name": "ui-title", "fontSize": "32px", "lineHeight": 1.15, "fontWeight": 700, "letterSpacing": "-0.01em", "usage": "Título de tela." },
           { "name": "ui-section", "fontSize": "20px", "lineHeight": 1.2, "fontWeight": 600, "letterSpacing": "-0.01em", "usage": "Título de card e de exercício." },
