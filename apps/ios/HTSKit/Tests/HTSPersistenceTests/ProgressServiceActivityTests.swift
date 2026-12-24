@@ -26,7 +26,10 @@ extension ProgressServiceTests {
         let service = ProgressService(database)
         // 3 sets 30 + session 40 + volume 2, plus a 40 min run.
         #expect(try await service.history(athleteId: athlete.id).history.totalXp == 72 + 200)
-        #expect(try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp == 100)
+        // The run is cardio: AGI 100 and VIT 60; the 3 strength sets give FOR 30 and VIT 18.
+        let levels = try await service.attributeLevels(athleteId: athlete.id)
+        #expect(levels[.agility]?.xp == 100)
+        #expect(levels[.vitality]?.xp == 78)
         #expect(try await service.activities(athleteId: athlete.id).first?.linkedSessionId == nil)
     }
 
@@ -69,8 +72,10 @@ extension ProgressServiceTests {
         let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
         #expect(completion.before.totalXp == 200)
         #expect(completion.after.totalXp == 272)
-        #expect(completion.attributesBefore[.conditioning]?.xp == 100)
-        #expect(completion.attributesAfter[.conditioning]?.xp == 100)
+        #expect(completion.attributesBefore[.agility]?.xp == 100)
+        #expect(completion.attributesAfter[.agility]?.xp == 100)
+        #expect(completion.attributesBefore[.vitality]?.xp == 60)
+        #expect(completion.attributesAfter[.vitality]?.xp == 78)
     }
 }
 
@@ -85,9 +90,10 @@ extension ProgressServiceTests {
         let service = ProgressService(database)
         let then = try await service.attributeLevels(athleteId: athlete.id, asOf: t0.addingTimeInterval(35 * 86_400))
         #expect(then[.strength]?.xp == 30)
-        #expect(then[.conditioning]?.xp == 100)
+        #expect(then[.agility]?.xp == 100)
         let now = try await service.attributeLevels(athleteId: athlete.id)
         #expect(now[.strength]?.xp == 60)
-        #expect(now[.conditioning]?.xp == 200)
+        #expect(now[.agility]?.xp == 200)
+        #expect(now[.vitality]?.xp == 36 + 120)
     }
 }

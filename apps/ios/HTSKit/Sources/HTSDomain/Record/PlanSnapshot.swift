@@ -6,7 +6,8 @@ public struct PlanSnapshot: Hashable, Sendable, Codable {
     public struct Block: Hashable, Sendable, Codable {
         public var blockId: UUID
         public var kind: BlockKind
-        public var attributes: [Attribute]
+        /// JSON key `attributes`, as in `PlanSnapshotSchema`.
+        public var stimuli: [Stimulus]
         public var durationMinutes: Int?
         public var exercises: [Exercise]
     }
@@ -40,7 +41,7 @@ public struct PlanSnapshot: Hashable, Sendable, Codable {
         focus = plan.template.focus
         blocks = plan.blocks.map { blockPlan in
             Block(
-                blockId: blockPlan.block.id, kind: blockPlan.block.kind, attributes: blockPlan.block.attributes,
+                blockId: blockPlan.block.id, kind: blockPlan.block.kind, stimuli: blockPlan.block.stimuli,
                 durationMinutes: blockPlan.block.durationMinutes,
                 exercises: blockPlan.exercises.map { planned in
                     Exercise(
@@ -71,13 +72,16 @@ extension PlanSnapshot {
 }
 
 extension PlanSnapshot.Block {
-    private enum CodingKeys: String, CodingKey { case blockId, kind, attributes, durationMinutes, exercises }
+    private enum CodingKeys: String, CodingKey {
+        case blockId, kind, durationMinutes, exercises
+        case stimuli = "attributes"
+    }
 
     public func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(blockId.uuidString.lowercased(), forKey: .blockId)
         try c.encode(kind, forKey: .kind)
-        try c.encode(attributes, forKey: .attributes)
+        try c.encode(stimuli, forKey: .stimuli)
         try c.encode(durationMinutes, forKey: .durationMinutes)
         try c.encode(exercises, forKey: .exercises)
     }

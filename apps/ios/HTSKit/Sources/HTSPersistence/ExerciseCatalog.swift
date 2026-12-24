@@ -26,18 +26,18 @@ public struct ExerciseCatalog: Sendable {
     /// The live exercise with the same normalized name, or a new one. Typing "barra  fixa" after "Barra Fixa"
     /// returns the existing exercise.
     public func findOrCreate(
-        name: String, athleteId: UUID, defaultAttribute: Attribute? = nil, unit: ExerciseUnit = .reps,
+        name: String, athleteId: UUID, defaultStimulus: Stimulus? = nil, unit: ExerciseUnit = .reps,
         perSide: Bool = false, now: Date = .now
     ) async throws -> Exercise {
         try await database.writer.write { db in
             try Self.findOrCreate(
-                name: name, athleteId: athleteId, defaultAttribute: defaultAttribute, unit: unit, perSide: perSide,
+                name: name, athleteId: athleteId, defaultStimulus: defaultStimulus, unit: unit, perSide: perSide,
                 now: now, db)
         }
     }
 
     static func findOrCreate(
-        name: String, athleteId: UUID, defaultAttribute: Attribute?, unit: ExerciseUnit, perSide: Bool, now: Date,
+        name: String, athleteId: UUID, defaultStimulus: Stimulus?, unit: ExerciseUnit, perSide: Bool, now: Date,
         _ db: Database
     ) throws -> Exercise {
         let normalized = ExerciseName.normalize(name)
@@ -47,7 +47,7 @@ public struct ExerciseCatalog: Sendable {
             return existing
         }
         let exercise = Exercise(
-            id: UUIDv7.make(at: now), athleteId: athleteId, name: name, defaultAttribute: defaultAttribute,
+            id: UUIDv7.make(at: now), athleteId: athleteId, name: name, defaultStimulus: defaultStimulus,
             unit: unit, perSide: perSide, createdAt: now)
         try exercise.insert(db)
         return exercise

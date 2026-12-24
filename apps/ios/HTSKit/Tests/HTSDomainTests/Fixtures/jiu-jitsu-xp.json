@@ -2,69 +2,83 @@
   "function": "jiuJitsuXp",
   "cases": [
     {
-      "name": "30 minutes",
+      "name": "30 minutes is one block",
       "input": {
         "minutes": 30
       },
       "expected": {
         "xp": 150,
-        "conditioningXp": 120,
-        "techniqueXp": 75
+        "attributes": {
+          "strength": 30,
+          "agility": 30,
+          "perception": 120,
+          "vitality": 30,
+          "intelligence": 30
+        }
       }
     },
     {
-      "name": "60 minutes",
-      "input": {
-        "minutes": 60
-      },
-      "expected": {
-        "xp": 300,
-        "conditioningXp": 240,
-        "techniqueXp": 150
-      }
-    },
-    {
-      "name": "90 minutes",
+      "name": "90 minutes is three blocks",
       "input": {
         "minutes": 90
       },
       "expected": {
         "xp": 450,
-        "conditioningXp": 360,
-        "techniqueXp": 225
+        "attributes": {
+          "strength": 90,
+          "agility": 90,
+          "perception": 360,
+          "vitality": 90,
+          "intelligence": 90
+        }
       }
     },
     {
-      "name": "180 minutes",
+      "name": "59 minutes is still one block",
       "input": {
-        "minutes": 180
-      },
-      "expected": {
-        "xp": 900,
-        "conditioningXp": 720,
-        "techniqueXp": 450
-      }
-    },
-    {
-      "name": "incomplete block does not count",
-      "input": {
-        "minutes": 45
+        "minutes": 59
       },
       "expected": {
         "xp": 150,
-        "conditioningXp": 120,
-        "techniqueXp": 75
+        "attributes": {
+          "strength": 30,
+          "agility": 30,
+          "perception": 120,
+          "vitality": 30,
+          "intelligence": 30
+        }
       }
     },
     {
-      "name": "capped at the limit",
+      "name": "29 minutes gives nothing",
       "input": {
-        "minutes": 240
+        "minutes": 29
+      },
+      "expected": {
+        "xp": 0,
+        "attributes": {
+          "strength": 0,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 0,
+          "intelligence": 0
+        }
+      }
+    },
+    {
+      "name": "200 minutes are capped at 180",
+      "input": {
+        "minutes": 200
       },
       "expected": {
         "xp": 900,
-        "conditioningXp": 720,
-        "techniqueXp": 450
+        "attributes": {
+          "strength": 180,
+          "agility": 180,
+          "perception": 720,
+          "vitality": 180,
+          "intelligence": 180
+        }
       }
     },
     {
@@ -74,8 +88,13 @@
       },
       "expected": {
         "xp": 0,
-        "conditioningXp": 0,
-        "techniqueXp": 0
+        "attributes": {
+          "strength": 0,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 0,
+          "intelligence": 0
+        }
       }
     },
     {
@@ -85,8 +104,13 @@
       },
       "expected": {
         "xp": 0,
-        "conditioningXp": 0,
-        "techniqueXp": 0
+        "attributes": {
+          "strength": 0,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 0,
+          "intelligence": 0
+        }
       }
     }
   ]

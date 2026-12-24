@@ -26,8 +26,9 @@ struct JiuJitsuDetailSheet: View {
                             row("Dia", training.localDate.short)
                             row("Duração", JiuJitsuDuration.label(training.durationMinutes))
                             row("XP", "+\(xp.xp)")
-                            row("GÁS", "+\(xp.conditioningXP)")
-                            row("TÉC", "+\(xp.techniqueXP)")
+                            ForEach(xp.attributes.gains, id: \.attribute) { gain in
+                                row(gain.attribute.label, "+\(gain.xp)")
+                            }
                         }
                     }
                     if failed {

@@ -68,8 +68,12 @@ struct JiuJitsuSheet: View {
             }
         }
         let xp = Progression().jiuJitsuXP(minutes: minutes)
-        Text("+\(xp.xp) XP · GÁS +\(xp.conditioningXP) · TÉC +\(xp.techniqueXP)")
-            .htsTextStyle(.dataSm).monospacedDigit().foregroundStyle(Color.hts.secondary)
+        VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+            Text(verbatim: "+\(xp.xp) XP")
+            Text(
+                verbatim: xp.attributes.gains.map { "\($0.attribute.abbreviation) +\($0.xp)" }.joined(separator: " · "))
+        }
+        .htsTextStyle(.dataSm).monospacedDigit().foregroundStyle(Color.hts.secondary)
         if failed {
             Text("Não foi possível registrar o treino.").htsTextStyle(.caption)
                 .foregroundStyle(Color.hts.danger)

@@ -122,7 +122,8 @@ public struct Block: Identifiable, Hashable, Sendable, Codable {
     public var athleteId: UUID
     public var workoutTemplateId: UUID
     public var kind: BlockKind
-    public var attributes: [Attribute]
+    /// Stored as `attributes` (column and JSON key).
+    public var stimuli: [Stimulus]
     /// Only for fight rounds (6 to 12 min).
     public var durationMinutes: Int?
     public var position: Int
@@ -130,15 +131,20 @@ public struct Block: Identifiable, Hashable, Sendable, Codable {
     public var updatedAt: Date
     public var deletedAt: Date?
 
+    private enum CodingKeys: String, CodingKey {
+        case id, athleteId, workoutTemplateId, kind, durationMinutes, position, createdAt, updatedAt, deletedAt
+        case stimuli = "attributes"
+    }
+
     public init(
-        id: UUID, athleteId: UUID, workoutTemplateId: UUID, kind: BlockKind, attributes: [Attribute],
+        id: UUID, athleteId: UUID, workoutTemplateId: UUID, kind: BlockKind, stimuli: [Stimulus],
         durationMinutes: Int? = nil, position: Int, createdAt: Date, updatedAt: Date? = nil, deletedAt: Date? = nil
     ) {
         self.id = id
         self.athleteId = athleteId
         self.workoutTemplateId = workoutTemplateId
         self.kind = kind
-        self.attributes = attributes
+        self.stimuli = stimuli
         self.durationMinutes = durationMinutes
         self.position = position
         self.createdAt = createdAt.roundedToMilliseconds
@@ -153,7 +159,8 @@ public struct Exercise: Identifiable, Hashable, Sendable, Codable {
     public var athleteId: UUID
     public var name: String
     public var normalizedName: String
-    public var defaultAttribute: Attribute?
+    /// Stored as `default_attribute` (JSON key `defaultAttribute`).
+    public var defaultStimulus: Stimulus?
     public var unit: ExerciseUnit
     public var perSide: Bool
     /// A timed test where the lowest value wins: "5 km no menor tempo" (#218).
@@ -164,8 +171,14 @@ public struct Exercise: Identifiable, Hashable, Sendable, Codable {
     public var updatedAt: Date
     public var deletedAt: Date?
 
+    private enum CodingKeys: String, CodingKey {
+        case id, athleteId, name, normalizedName, unit, perSide, lowerIsBetter, videoUrl, createdAt, updatedAt
+        case deletedAt
+        case defaultStimulus = "defaultAttribute"
+    }
+
     public init(
-        id: UUID, athleteId: UUID, name: String, defaultAttribute: Attribute? = nil, unit: ExerciseUnit = .reps,
+        id: UUID, athleteId: UUID, name: String, defaultStimulus: Stimulus? = nil, unit: ExerciseUnit = .reps,
         perSide: Bool = false, lowerIsBetter: Bool = false, videoUrl: String? = nil, createdAt: Date,
         updatedAt: Date? = nil, deletedAt: Date? = nil
     ) {
@@ -173,7 +186,7 @@ public struct Exercise: Identifiable, Hashable, Sendable, Codable {
         self.athleteId = athleteId
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.normalizedName = ExerciseName.normalize(name)
-        self.defaultAttribute = defaultAttribute
+        self.defaultStimulus = defaultStimulus
         self.unit = unit
         self.perSide = perSide
         self.lowerIsBetter = lowerIsBetter

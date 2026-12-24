@@ -41,12 +41,15 @@ extension ProgressServiceTests {
         let (database, athlete, _, _) = try await setUp()
         let service = ProgressService(database)
         let xp = try await service.history(athleteId: athlete.id).history.totalXp
-        let conditioning = try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp ?? 0
+        let before = try await service.attributeLevels(athleteId: athlete.id)
         _ = try await JiuJitsuRepository(database).record(
             athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0)
         #expect(try await service.history(athleteId: athlete.id).history.totalXp == xp + 450)
-        #expect(try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp == conditioning + 360)
-        #expect(try await service.technique(athleteId: athlete.id).xp == 225)
+        let after = try await service.attributeLevels(athleteId: athlete.id)
+        #expect(after[.perception]?.xp == (before[.perception]?.xp ?? 0) + 360)
+        for attribute in [Attribute.strength, .agility, .vitality, .intelligence] {
+            #expect(after[attribute]?.xp == (before[attribute]?.xp ?? 0) + 90)
+        }
     }
 
     @Test func sameDaySums() async throws {
@@ -55,7 +58,7 @@ extension ProgressServiceTests {
         for _ in 0..<2 {
             _ = try await repository.record(athleteId: athlete.id, on: today, minutes: 60, today: today, now: t0)
         }
-        #expect(try await ProgressService(database).technique(athleteId: athlete.id).xp == 300)
+        #expect(try await ProgressService(database).attributeLevels(athleteId: athlete.id)[.perception]?.xp == 480)
     }
 
     @Test func deleteRestores() async throws {
@@ -63,23 +66,25 @@ extension ProgressServiceTests {
         let service = ProgressService(database)
         let repository = JiuJitsuRepository(database)
         let xp = try await service.history(athleteId: athlete.id).history.totalXp
-        let conditioning = try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp
+        let perception = try await service.attributeLevels(athleteId: athlete.id)[.perception]?.xp
         let training = try await repository.record(
             athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0)
         try await repository.delete(training.id, now: t0)
         #expect(try await service.history(athleteId: athlete.id).history.totalXp == xp)
-        #expect(try await service.attributeLevels(athleteId: athlete.id)[.conditioning]?.xp == conditioning)
-        #expect(try await service.technique(athleteId: athlete.id).xp == 0)
+        #expect(try await service.attributeLevels(athleteId: athlete.id)[.perception]?.xp == perception)
+        #expect(perception == 0)
         #expect(try await repository.trainings(athleteId: athlete.id).isEmpty)
     }
 
-    @Test func techniqueAsOf() async throws {
+    @Test func perceptionAsOf() async throws {
         let (database, athlete, _, _) = try await setUp()
         _ = try await JiuJitsuRepository(database).record(
             athleteId: athlete.id, on: today, minutes: 90, today: today, now: t0)
         let service = ProgressService(database)
-        #expect(try await service.technique(athleteId: athlete.id, asOf: startOfDay(today)).xp == 0)
-        #expect(try await service.technique(athleteId: athlete.id, asOf: startOfDay(today.adding(days: 1))).xp == 225)
+        #expect(try await service.attributeLevels(athleteId: athlete.id, asOf: startOfDay(today))[.perception]?.xp == 0)
+        #expect(
+            try await service.attributeLevels(athleteId: athlete.id, asOf: startOfDay(today.adding(days: 1)))[
+                .perception]?.xp == 360)
     }
 
     @Test func completionKeepsJiuSilent() async throws {
@@ -90,9 +95,10 @@ extension ProgressServiceTests {
         let completion = try #require(try await ProgressService(database).completion(sessionId: session.id))
         #expect(completion.before.totalXp == 450)
         #expect(completion.after.totalXp - completion.before.totalXp == completion.progress.xp)
-        #expect((completion.attributesBefore[.conditioning]?.xp ?? 0) == 360)
-        #expect(completion.attributesAfter[.conditioning]?.xp == completion.attributesBefore[.conditioning]?.xp)
-        #expect(!completion.attributeGains.contains(.conditioning))
+        #expect((completion.attributesBefore[.perception]?.xp ?? 0) == 360)
+        #expect(completion.attributesAfter[.perception]?.xp == completion.attributesBefore[.perception]?.xp)
+        #expect(!completion.attributeGains.contains(.perception))
+        #expect(!completion.attributeGains.contains(.intelligence))
     }
 
     /// Past level 99 the level keeps counting and the rank stays S (docs/decisions/0045).

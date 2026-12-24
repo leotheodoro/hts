@@ -19,50 +19,28 @@ public struct ActivityXP: Hashable, Sendable, Decodable {
     /// Whole minutes that count, up to the cap.
     public let minutes: Int
     public let xp: Int
-    /// XP each of `attributes` gets.
-    public let attributeXP: Int
-    public let attributes: [Attribute]
+    /// What each of the five attributes gets; 0 when nothing.
+    public let attributes: [Attribute: Int]
 
-    private enum CodingKeys: String, CodingKey {
-        case minutes, xp, attributes
-        case attributeXP = "attributeXp"
-    }
-
-    public init(minutes: Int, xp: Int, attributeXP: Int, attributes: [Attribute]) {
+    public init(minutes: Int, xp: Int, attributes: [Attribute: Int]) {
         self.minutes = minutes
         self.xp = xp
-        self.attributeXP = attributeXP
         self.attributes = attributes
-    }
-}
-
-/// The attribute XP of one activity, as `attributeLevels` adds it.
-public struct ActivityAttributeXP: Hashable, Sendable, Decodable {
-    public let attributes: [Attribute]
-    public let attributeXP: Int
-
-    private enum CodingKeys: String, CodingKey {
-        case attributes
-        case attributeXP = "attributeXp"
-    }
-
-    public init(attributes: [Attribute], attributeXP: Int) {
-        self.attributes = attributes
-        self.attributeXP = attributeXP
     }
 }
 
 extension Progression {
-    /// Only time counts, up to `maxMinutes`; each attribute of the type gets `attributeXp` every
-    /// `minutesPerAttributeXp` minutes, rounded half up. Must match `activityXp` in packages/progression; both run
-    /// packages/fixtures/activity-xp.json.
+    /// Only time counts, up to `maxMinutes`. The attribute base is `attributeXp` every `minutesPerAttributeXp`
+    /// minutes, rounded half up; each attribute gets floor((base × weight + 5) / 10) with the weights of the type's
+    /// stimuli. Must match `activityXp` in packages/progression; both run packages/fixtures/activity-xp.json.
     public func activityXP(activityType: String, durationSeconds: Int) -> ActivityXP {
-        let rules = rules.activity
-        let minutes = min(max(durationSeconds, 0) / 60, rules.maxMinutes)
-        let attributeXP = (Double(minutes * rules.attributeXp) / Double(rules.minutesPerAttributeXp)).rounded()
+        let activity = rules.activity
+        let minutes = min(max(durationSeconds, 0) / 60, activity.maxMinutes)
+        let base = Int((Double(minutes * activity.attributeXp) / Double(activity.minutesPerAttributeXp)).rounded())
+        let weights = stimulusWeights(activity.stimuli[activityType] ?? [])
         return ActivityXP(
-            minutes: minutes, xp: minutes * rules.xpPerMinute, attributeXP: Int(attributeXP),
-            attributes: rules.attributes[activityType] ?? [])
+            minutes: minutes, xp: minutes * activity.xpPerMinute,
+            attributes: weights.mapValues { (base * $0 + 5) / 10 })
     }
 
     /// Linked when the activity overlaps HTS workouts for more than half of its duration (spec 2026-10-31).

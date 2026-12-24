@@ -19,25 +19,48 @@ extension BlockKind {
     }
 }
 
+extension Stimulus {
+    /// What a block's sets are. A stimulus has no abbreviation, so it never reads like an attribute.
+    var label: LocalizedStringKey {
+        switch self {
+        case .strength: "Força"
+        case .power: "Potência"
+        case .conditioning: "Cardio"
+        case .core: "Core"
+        case .mobility: "Mobilidade"
+        }
+    }
+}
+
 extension Attribute {
-    /// FOR, EXP, GÁS, COR, MOB.
+    /// FOR, AGI, PER, VIT, INT.
     var abbreviation: String {
         switch self {
         case .strength: "FOR"
-        case .power: "EXP"
-        case .conditioning: "GÁS"
-        case .core: "COR"
-        case .mobility: "MOB"
+        case .agility: "AGI"
+        case .perception: "PER"
+        case .vitality: "VIT"
+        case .intelligence: "INT"
         }
     }
 
     var label: LocalizedStringKey {
         switch self {
         case .strength: "Força"
-        case .power: "Explosão"
-        case .conditioning: "Resistência"
-        case .core: "Core"
-        case .mobility: "Mobilidade"
+        case .agility: "Agilidade"
+        case .perception: "Percepção"
+        case .vitality: "Vitalidade"
+        case .intelligence: "Inteligência"
+        }
+    }
+}
+
+extension [Attribute: Int] {
+    /// "PER +120 · FOR +30": the attributes that got something, in the FOR, AGI, PER, VIT, INT order.
+    var gains: [(attribute: Attribute, xp: Int)] {
+        Attribute.allCases.compactMap { attribute in
+            guard let xp = self[attribute], xp > 0 else { return nil }
+            return (attribute, xp)
         }
     }
 }

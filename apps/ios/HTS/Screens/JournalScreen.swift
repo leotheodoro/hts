@@ -138,7 +138,8 @@ private struct ActivityRow: View {
                 }
                 Text(verbatim: entry.activity.summary()).htsTextStyle(.caption).monospacedDigit()
                     .foregroundStyle(Color.hts.secondary)
-                if !entry.xp.attributes.isEmpty { AttributeBadges(attributes: entry.xp.attributes) }
+                let fed = entry.xp.attributes.gains.map(\.attribute)
+                if !fed.isEmpty { AttributeBadges(attributes: fed) }
             }
         }
         .accessibilityElement(children: .combine)

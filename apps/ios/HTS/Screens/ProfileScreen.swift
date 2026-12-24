@@ -407,12 +407,10 @@ struct TitlesScreen: View {
     }
 }
 
-/// FOR, EXP, GÁS, COR, MOB, each with its own level (docs/decisions/0023), then DIS and TÉC.
+/// FOR, AGI, PER, VIT, INT, each with its own level (docs/decisions/0023, 0046).
 struct AttributesScreen: View {
     @Environment(AppModel.self) private var app
     @State private var attributes: [Attribute: AttributeLevel] = [:]
-    @State private var discipline = AttributeLevel(xp: 0, level: 1)
-    @State private var technique = AttributeLevel(xp: 0, level: 1)
 
     var body: some View {
         DetailScaffold {
@@ -433,34 +431,13 @@ struct AttributesScreen: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    extraRow("Disciplina", level: discipline)
-                    extraRow("Técnica", level: technique)
                 }
             }
         }
         .task(id: app.dataVersion) {
             guard let athlete = app.athlete, let database = app.database else { return }
             attributes = (try? await ProgressService(database).attributeLevels(athleteId: athlete.id)) ?? [:]
-            discipline =
-                (try? await ProgressService(database).discipline(athleteId: athlete.id))
-                ?? AttributeLevel(xp: 0, level: 1)
-            technique =
-                (try? await ProgressService(database).technique(athleteId: athlete.id))
-                ?? AttributeLevel(xp: 0, level: 1)
         }
-    }
-
-    /// DIS and TÉC are not `Attribute`s (habits and jiu-jitsu feed them), but show like one.
-    private func extraRow(_ label: LocalizedStringKey, level: AttributeLevel) -> some View {
-        VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(label).htsTextStyle(.bodyStrong)
-                Spacer()
-                Text(verbatim: "Nível \(level.level)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
-            }
-            ProgressBar(value: Progression().levelProgress(xp: level.xp).fraction)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -33,22 +33,11 @@ final class ProgressModel {
         var id: Attribute { attribute }
     }
 
-    /// DIS (discipline) and TÉC (technique) are not `Attribute`s: they come from habit cycles and jiu-jitsu logs,
-    /// with the same 30-day window.
-    struct ExtraAttributeRow: Hashable {
-        let level: Int
-        let levelBefore: Int
-        let fraction: Double
-        var change: Int { level - levelBefore }
-    }
-
     static let window: TimeInterval = 30 * 86_400
 
     private(set) var history: ProgressHistory?
     private(set) var ladder: [Step] = []
     private(set) var attributes: [AttributeRow] = []
-    private(set) var discipline = ExtraAttributeRow(level: 1, levelBefore: 1, fraction: 0)
-    private(set) var technique = ExtraAttributeRow(level: 1, levelBefore: 1, fraction: 0)
 
     private let database: AppDatabase
     private let athleteId: UUID
@@ -68,18 +57,6 @@ final class ProgressModel {
         let current = (try? await service.attributeLevels(athleteId: athleteId)) ?? [:]
         let before = (try? await service.attributeLevels(athleteId: athleteId, asOf: now - Self.window)) ?? [:]
         attributes = Self.attributeRows(now: current, before: before)
-        let dis = (try? await service.discipline(athleteId: athleteId)) ?? AttributeLevel(xp: 0, level: 1)
-        let disBefore =
-            (try? await service.discipline(athleteId: athleteId, asOf: now - Self.window))
-            ?? AttributeLevel(xp: 0, level: 1)
-        discipline = ExtraAttributeRow(
-            level: dis.level, levelBefore: disBefore.level, fraction: Progression().levelProgress(xp: dis.xp).fraction)
-        let tec = (try? await service.technique(athleteId: athleteId)) ?? AttributeLevel(xp: 0, level: 1)
-        let tecBefore =
-            (try? await service.technique(athleteId: athleteId, asOf: now - Self.window))
-            ?? AttributeLevel(xp: 0, level: 1)
-        technique = ExtraAttributeRow(
-            level: tec.level, levelBefore: tecBefore.level, fraction: Progression().levelProgress(xp: tec.xp).fraction)
     }
 
     /// The six ranks, E to S, with the XP still missing for the next one. S is the top for good (ADR 0045).

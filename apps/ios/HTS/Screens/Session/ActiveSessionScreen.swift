@@ -302,7 +302,7 @@ private struct BlockSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space6) {
-            BlockLabel(kind: block.kind, attributes: block.attributes)
+            BlockLabel(kind: block.kind, stimuli: block.stimuli)
             if block.kind == .fightRound {
                 FightRoundSection(model: model, block: block)
             } else {

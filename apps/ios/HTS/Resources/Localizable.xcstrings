@@ -10,6 +10,9 @@
     "Atributos" : {
 
     },
+    "Estímulo" : {
+
+    },
     "Diário" : {
 
     },
@@ -97,9 +100,6 @@
     "Não feito hoje" : {
 
     },
-    "Disciplina" : {
-
-    },
     "1 dia" : {
 
     },
@@ -145,9 +145,6 @@
     "Dia" : {
 
     },
-    "+%lld XP · GÁS +%lld · TÉC +%lld" : {
-
-    },
     "Registrar treino" : {
 
     },
@@ -166,12 +163,6 @@
     "XP" : {
 
     },
-    "GÁS" : {
-
-    },
-    "TÉC" : {
-
-    },
     "Excluir registro" : {
 
     },
@@ -182,9 +173,6 @@
 
     },
     "Não foi possível excluir o registro." : {
-
-    },
-    "Técnica" : {
 
     },
     "Rank %@" : {

@@ -78,7 +78,7 @@ actor FakeSyncServer: SyncTransport {
         var draft = try #require(try await TemplateService(database).draft(templateId: plan.templates[0].template.id))
         draft.blocks = [
             .init(
-                kind: .strength, attributes: [.strength],
+                kind: .strength, stimuli: [.strength],
                 exercises: [
                     .init(name: "Supino", setsText: "2", targetText: "6-6")
                 ])
@@ -114,7 +114,7 @@ actor FakeSyncServer: SyncTransport {
         #expect(arc.kanji == "募")
         let plan = try #require(try await PlanRepository(b).plan(arcId: arc.id))
         #expect(plan.templates[0].blocks[0].exercises[0].prescription.targets == [.fixed(6), .fixed(6)])
-        #expect(plan.templates[0].blocks[0].block.attributes == [.strength])
+        #expect(plan.templates[0].blocks[0].block.stimuli == [.strength])
         let sets = try await SessionRepository(b).sets(sessionId: sessions[0].id)
         #expect(sets.allSatisfy { $0.completed && $0.weightKg == Decimal(string: "62.5") })
     }

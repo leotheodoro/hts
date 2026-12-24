@@ -20,7 +20,7 @@ public struct ProgressService: Sendable {
         public let attributesBefore: [Attribute: AttributeLevel]
         public let attributesAfter: [Attribute: AttributeLevel]
 
-        /// Attributes this session fed, in the FOR, EXP, GÁS, COR, MOB order.
+        /// Attributes this session fed, in the FOR, AGI, PER, VIT, INT order.
         public var attributeGains: [Attribute] {
             Attribute.allCases.filter { (attributesAfter[$0]?.xp ?? 0) > (attributesBefore[$0]?.xp ?? 0) }
         }
@@ -70,33 +70,14 @@ public struct ProgressService: Sendable {
         progression.habitXP(try HabitRepository.checkDays(athleteId: athleteId, db)).cycles
     }
 
-    /// Discipline (DIS): the XP of habit cycles whose day started before `asOf` (all of them when nil).
-    public func discipline(athleteId: UUID, asOf: Date? = nil) async throws -> AttributeLevel {
-        try await database.writer.read { db in
-            let cycles = try habitCycles(athleteId: athleteId, db)
-                .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
-            let xp = cycles.reduce(0) { $0 + $1.disciplineXP }
-            return AttributeLevel(xp: xp, level: progression.level(forXP: xp))
-        }
+    /// What each jiu-jitsu log gives to the attributes (PER above all).
+    private func attributeXP(_ trainings: [JiuJitsuTraining]) -> [[Attribute: Int]] {
+        trainings.map { progression.jiuJitsuXP(minutes: $0.durationMinutes).attributes }
     }
 
-    /// Technique (TÉC): the XP of the jiu-jitsu logs whose day started before `asOf` (all of them when nil).
-    public func technique(athleteId: UUID, asOf: Date? = nil) async throws -> AttributeLevel {
-        try await database.writer.read { db in
-            let xp = try JiuJitsuRepository.trainings(athleteId: athleteId, db)
-                .filter { training in asOf.map { training.localDate.startOfDay() < $0 } ?? true }
-                .reduce(0) { $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).techniqueXP }
-            return AttributeLevel(xp: xp, level: progression.level(forXP: xp))
-        }
-    }
-
-    /// The GÁS each jiu-jitsu log feeds.
-    private func conditioning(_ trainings: [JiuJitsuTraining]) -> [ActivityAttributeXP] {
-        trainings.map {
-            ActivityAttributeXP(
-                attributes: [.conditioning],
-                attributeXP: progression.jiuJitsuXP(minutes: $0.durationMinutes).conditioningXP)
-        }
+    /// The VIT of each closed habit cycle.
+    private static func attributeXP(_ cycles: [HabitCycle]) -> [[Attribute: Int]] {
+        cycles.map { [.vitality: $0.vitalityXP] }
     }
 
     /// Imported activities, oldest first, with their XP and link.
@@ -137,9 +118,8 @@ public struct ProgressService: Sendable {
             linked: entry.linkedSessionId != nil)
     }
 
-    private static func attributeXP(_ entries: [ActivityEntry]) -> [ActivityAttributeXP] {
-        entries.filter { $0.linkedSessionId == nil }
-            .map { ActivityAttributeXP(attributes: $0.xp.attributes, attributeXP: $0.xp.attributeXP) }
+    private static func attributeXP(_ entries: [ActivityEntry]) -> [[Attribute: Int]] {
+        entries.filter { $0.linkedSessionId == nil }.map(\.xp.attributes)
     }
 
     public func completion(sessionId: UUID) async throws -> Completion? {
@@ -152,9 +132,9 @@ public struct ProgressService: Sendable {
             let earlier = try entries(athleteId: session.athleteId, sessions: sessions, db)
                 .filter { $0.activity.startedAt < session.startedAt }
             // Habit cycles of earlier days count in both too, so the level they gave stays silent.
-            let habitXP = try habitCycles(athleteId: session.athleteId, db)
+            let cycles = try habitCycles(athleteId: session.athleteId, db)
                 .filter { $0.localDate.startOfDay() < session.startedAt }
-                .reduce(0) { $0 + $1.athleteXP }
+            let habitXP = cycles.reduce(0) { $0 + $1.athleteXP }
             // Jiu-jitsu logged before this workout counts in both too.
             let jiu = try JiuJitsuRepository.trainings(athleteId: session.athleteId, db)
                 .filter { $0.createdAt < session.startedAt }
@@ -173,18 +153,19 @@ public struct ProgressService: Sendable {
             let newTitles = progression.titles(Array(facts[...index]), pauses: pauses).map(\.id)
                 .filter { !titlesBefore.contains($0) }
             let attributeSets = try sessions[...index].map { try Self.attributeSets($0, db) }
+            // Activities, jiu-jitsu and habit cycles are the same in both pictures: only the session's sets are gains.
+            let extra = Self.attributeXP(earlier) + attributeXP(jiu) + Self.attributeXP(cycles)
             return Completion(
                 session: session, progress: progress, before: before, after: after,
                 recordNames: progress.records.compactMap { names[$0] }, newTitles: newTitles,
-                attributesBefore: progression.attributeLevels(
-                    attributeSets.dropLast().flatMap { $0 }, activities: Self.attributeXP(earlier) + conditioning(jiu)),
-                attributesAfter: progression.attributeLevels(
-                    attributeSets.flatMap { $0 }, activities: Self.attributeXP(earlier) + conditioning(jiu)))
+                attributesBefore: progression.attributeLevels(attributeSets.dropLast().flatMap { $0 }, extra: extra),
+                attributesAfter: progression.attributeLevels(attributeSets.flatMap { $0 }, extra: extra))
         }
     }
 
-    /// Level of each attribute from the sets of completed sessions; attributes come from the session snapshot.
-    /// With `asOf`, only the sessions and activities that started before it count (the progress page, #195).
+    /// Level of the five attributes (docs/decisions/0046): sets of completed sessions (stimuli come from the session
+    /// snapshot), unlinked activities, jiu-jitsu logs and habit cycles. With `asOf`, only the sessions and activities
+    /// that started before it, and the logs and cycles of days that started before it, count (the progress page, #195).
     public func attributeLevels(athleteId: UUID, asOf: Date? = nil) async throws -> [Attribute: AttributeLevel] {
         try await database.writer.read { db in
             let sessions = try Self.completedSessions(athleteId: athleteId, db)
@@ -194,28 +175,30 @@ public struct ProgressService: Sendable {
                 .filter { entry in asOf.map { entry.activity.startedAt < $0 } ?? true }
             let jiu = try JiuJitsuRepository.trainings(athleteId: athleteId, db)
                 .filter { training in asOf.map { training.localDate.startOfDay() < $0 } ?? true }
+            let cycles = try habitCycles(athleteId: athleteId, db)
+                .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
             return progression.attributeLevels(
-                sets, activities: Self.attributeXP(activities) + conditioning(jiu))
+                sets, extra: Self.attributeXP(activities) + attributeXP(jiu) + Self.attributeXP(cycles))
         }
     }
 
-    /// The sets of one session as the attributes see them; attributes come from the session snapshot.
+    /// The sets of one session as the attributes see them; stimuli come from the session snapshot.
     private static func attributeSets(_ session: Session, _ db: Database) throws -> [AttributeSet] {
-        var attributes: [UUID: [Attribute]] = [:]
+        var stimuli: [UUID: [Stimulus]] = [:]
         for block in session.planSnapshot.blocks {
-            for exercise in block.exercises { attributes[exercise.prescribedExerciseId] = block.attributes }
+            for exercise in block.exercises { stimuli[exercise.prescribedExerciseId] = block.stimuli }
         }
         var sets = try LoggedSet.filter(Column("session_id") == session.id.sql)
             .filter(Columns.deletedAt == nil).fetchAll(db)
-            .map { AttributeSet(attributes: attributes[$0.prescribedExerciseId] ?? [], completed: $0.completed) }
+            .map { AttributeSet(stimuli: stimuli[$0.prescribedExerciseId] ?? [], completed: $0.completed) }
         // Each complete fight round counts as a completed set of its block (docs/decisions/0027).
-        let blockAttributes = Dictionary(
-            session.planSnapshot.blocks.map { ($0.blockId, $0.attributes) }, uniquingKeysWith: { a, _ in a })
+        let blockStimuli = Dictionary(
+            session.planSnapshot.blocks.map { ($0.blockId, $0.stimuli) }, uniquingKeysWith: { a, _ in a })
         for round in try LoggedRound.filter(Column("session_id") == session.id.sql)
             .filter(Columns.deletedAt == nil).fetchAll(db)
         {
             sets += Array(
-                repeating: AttributeSet(attributes: blockAttributes[round.blockId] ?? [], completed: true),
+                repeating: AttributeSet(stimuli: blockStimuli[round.blockId] ?? [], completed: true),
                 count: max(round.roundsCompleted, 0))
         }
         return sets

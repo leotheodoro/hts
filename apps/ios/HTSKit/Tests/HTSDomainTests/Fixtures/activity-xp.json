@@ -2,33 +2,97 @@
   "function": "activityXp",
   "cases": [
     {
-      "name": "a 40 min run feeds conditioning",
+      "name": "a 20-minute run feeds agility and a little less vitality",
       "input": {
         "activityType": "RUNNING",
-        "durationSeconds": 2400
+        "durationSeconds": 1200
       },
       "expected": {
-        "minutes": 40,
-        "xp": 200,
-        "attributeXp": 100,
-        "attributes": ["conditioning"]
+        "minutes": 20,
+        "xp": 100,
+        "attributes": {
+          "strength": 0,
+          "agility": 50,
+          "perception": 0,
+          "vitality": 30,
+          "intelligence": 0
+        }
       }
     },
     {
-      "name": "swimming feeds conditioning and strength",
+      "name": "swimming feeds agility and strength, vitality once",
       "input": {
-        "activityType": "LAP_SWIMMING",
-        "durationSeconds": 2400
+        "activityType": "SWIMMING",
+        "durationSeconds": 1800
       },
       "expected": {
-        "minutes": 40,
-        "xp": 200,
-        "attributeXp": 100,
-        "attributes": ["conditioning", "strength"]
+        "minutes": 30,
+        "xp": 150,
+        "attributes": {
+          "strength": 75,
+          "agility": 75,
+          "perception": 0,
+          "vitality": 45,
+          "intelligence": 0
+        }
       }
     },
     {
-      "name": "over the cap counts 60 minutes",
+      "name": "yoga feeds vitality and a little agility",
+      "input": {
+        "activityType": "YOGA",
+        "durationSeconds": 600
+      },
+      "expected": {
+        "minutes": 10,
+        "xp": 50,
+        "attributes": {
+          "strength": 0,
+          "agility": 8,
+          "perception": 0,
+          "vitality": 25,
+          "intelligence": 0
+        }
+      }
+    },
+    {
+      "name": "HIIT has two stimuli on agility: counted once",
+      "input": {
+        "activityType": "HIIT",
+        "durationSeconds": 1200
+      },
+      "expected": {
+        "minutes": 20,
+        "xp": 100,
+        "attributes": {
+          "strength": 0,
+          "agility": 50,
+          "perception": 0,
+          "vitality": 30,
+          "intelligence": 0
+        }
+      }
+    },
+    {
+      "name": "7 minutes of strength training round half up",
+      "input": {
+        "activityType": "STRENGTH_TRAINING",
+        "durationSeconds": 420
+      },
+      "expected": {
+        "minutes": 7,
+        "xp": 35,
+        "attributes": {
+          "strength": 18,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 11,
+          "intelligence": 0
+        }
+      }
+    },
+    {
+      "name": "only the first 60 minutes count",
       "input": {
         "activityType": "RUNNING",
         "durationSeconds": 5400
@@ -36,51 +100,35 @@
       "expected": {
         "minutes": 60,
         "xp": 300,
-        "attributeXp": 150,
-        "attributes": ["conditioning"]
+        "attributes": {
+          "strength": 0,
+          "agility": 150,
+          "perception": 0,
+          "vitality": 90,
+          "intelligence": 0
+        }
       }
     },
     {
-      "name": "partial minutes are dropped",
+      "name": "an unknown type gives XP and no attribute",
       "input": {
-        "activityType": "YOGA",
-        "durationSeconds": 659
-      },
-      "expected": {
-        "minutes": 10,
-        "xp": 50,
-        "attributeXp": 25,
-        "attributes": ["mobility"]
-      }
-    },
-    {
-      "name": "one minute rounds 2.5 up",
-      "input": {
-        "activityType": "RUNNING",
-        "durationSeconds": 60
-      },
-      "expected": {
-        "minutes": 1,
-        "xp": 5,
-        "attributeXp": 3,
-        "attributes": ["conditioning"]
-      }
-    },
-    {
-      "name": "unknown type gives XP without attributes",
-      "input": {
-        "activityType": "GOLF",
+        "activityType": "UNDERWATER_HOCKEY",
         "durationSeconds": 1200
       },
       "expected": {
         "minutes": 20,
         "xp": 100,
-        "attributeXp": 50,
-        "attributes": []
+        "attributes": {
+          "strength": 0,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 0,
+          "intelligence": 0
+        }
       }
     },
     {
-      "name": "zero duration gives nothing",
+      "name": "no duration gives nothing",
       "input": {
         "activityType": "RUNNING",
         "durationSeconds": 0
@@ -88,47 +136,31 @@
       "expected": {
         "minutes": 0,
         "xp": 0,
-        "attributeXp": 0,
-        "attributes": ["conditioning"]
+        "attributes": {
+          "strength": 0,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 0,
+          "intelligence": 0
+        }
       }
     },
     {
-      "name": "official running variants feed conditioning",
+      "name": "seconds below a minute do not count",
       "input": {
-        "activityType": "STREET_RUNNING",
-        "durationSeconds": 1800
+        "activityType": "RUNNING",
+        "durationSeconds": 59
       },
       "expected": {
-        "minutes": 30,
-        "xp": 150,
-        "attributeXp": 75,
-        "attributes": ["conditioning"]
-      }
-    },
-    {
-      "name": "hiking counts as walking",
-      "input": {
-        "activityType": "HIKING",
-        "durationSeconds": 3600
-      },
-      "expected": {
-        "minutes": 60,
-        "xp": 300,
-        "attributeXp": 150,
-        "attributes": ["conditioning"]
-      }
-    },
-    {
-      "name": "a mobility session feeds mobility",
-      "input": {
-        "activityType": "MOBILITY",
-        "durationSeconds": 1200
-      },
-      "expected": {
-        "minutes": 20,
-        "xp": 100,
-        "attributeXp": 50,
-        "attributes": ["mobility"]
+        "minutes": 0,
+        "xp": 0,
+        "attributes": {
+          "strength": 0,
+          "agility": 0,
+          "perception": 0,
+          "vitality": 0,
+          "intelligence": 0
+        }
       }
     }
   ]

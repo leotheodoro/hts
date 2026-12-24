@@ -3,7 +3,7 @@ import HTSDomain
 import HTSPersistence
 import SwiftUI
 
-/// Edits a workout template: blocks (kind, attributes, round duration) and exercises (sets × target, own rest).
+/// Edits a workout template: blocks (kind, stimuli, round duration) and exercises (sets × target, own rest).
 struct TemplateEditorSheet: View {
     let database: AppDatabase
     let athleteId: UUID
@@ -112,14 +112,14 @@ private struct BlockEditor: View {
                     .foregroundStyle(Color.hts.primary)
                     .frame(minHeight: 44)
                 }
-                HStack(spacing: HTSSpacing.space2) {
-                    ForEach(Attribute.allCases, id: \.self) { attribute in
-                        AttributeChip(attribute: attribute, selected: block.attributes.contains(attribute)) {
-                            if let i = block.attributes.firstIndex(of: attribute) {
-                                block.attributes.remove(at: i)
-                            } else {
-                                block.attributes.append(attribute)
-                            }
+                VStack(alignment: .leading, spacing: HTSSpacing.space2) {
+                    Text("Estímulo").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
+                    // One row when the five names fit; three and two otherwise.
+                    ViewThatFits(in: .horizontal) {
+                        stimulusRow(Stimulus.allCases, $block)
+                        VStack(spacing: HTSSpacing.space2) {
+                            stimulusRow(Array(Stimulus.allCases.prefix(3)), $block)
+                            stimulusRow(Array(Stimulus.allCases.dropFirst(3)), $block)
                         }
                     }
                 }
@@ -134,6 +134,20 @@ private struct BlockEditor: View {
                 }
                 HTSButton("Adicionar exercício", kind: .ghost) {
                     block.exercises.append(.init())
+                }
+            }
+        }
+    }
+
+    private func stimulusRow(_ stimuli: [Stimulus], _ block: Binding<TemplateDraft.BlockDraft>) -> some View {
+        HStack(spacing: HTSSpacing.space2) {
+            ForEach(stimuli, id: \.self) { stimulus in
+                StimulusChip(stimulus: stimulus, selected: block.wrappedValue.stimuli.contains(stimulus)) {
+                    if let i = block.wrappedValue.stimuli.firstIndex(of: stimulus) {
+                        block.wrappedValue.stimuli.remove(at: i)
+                    } else {
+                        block.wrappedValue.stimuli.append(stimulus)
+                    }
                 }
             }
         }
@@ -256,20 +270,22 @@ private struct SmallField: View {
     }
 }
 
-private struct AttributeChip: View {
-    let attribute: Attribute
+private struct StimulusChip: View {
+    let stimulus: Stimulus
     let selected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(verbatim: attribute.abbreviation)
+            Text(stimulus.label)
                 .htsTextStyle(.label)
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(selected ? Color.hts.onPrimary : Color.hts.secondary)
+                .padding(.horizontal, HTSSpacing.space2)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Color.hts.primary : Color.hts.surfaceRaised, in: .capsule)
         }
-        .accessibilityLabel(attribute.label)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

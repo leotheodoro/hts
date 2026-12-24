@@ -68,7 +68,7 @@ struct WorkoutScreen: View {
             BlockLabel(
                 kind: block.block.kind,
                 minutes: block.block.kind == .fightRound ? block.block.durationMinutes : nil,
-                attributes: block.block.attributes)
+                stimuli: block.block.stimuli)
             HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                     ForEach(block.exercises, id: \.prescription.id) { planned in

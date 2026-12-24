@@ -59,18 +59,18 @@
             template.focus = "Força e explosão"
             template.blocks = [
                 .init(
-                    kind: .activation, attributes: [.mobility],
+                    kind: .activation, stimuli: [.mobility],
                     exercises: [
                         .init(name: "Prancha", unit: .seconds, setsText: "3", targetText: "30-45 s")
                     ]),
                 .init(
-                    kind: .strength, attributes: [.strength],
+                    kind: .strength, stimuli: [.strength],
                     exercises: [
                         .init(name: "Zercher Squat", setsText: "4", targetText: "6-6-3-3", restSeconds: 150),
                         .init(name: "Afundo Búlgaro", setsText: "3 a 4", targetText: "10/10"),
                     ]),
                 .init(
-                    kind: .fightRound, attributes: [.conditioning, .power], durationMinutes: 8,
+                    kind: .fightRound, stimuli: [.conditioning, .power], durationMinutes: 8,
                     exercises: [
                         .init(name: "Swing Russo", setsText: "1", targetText: "máx", restSeconds: 30)
                     ]),
@@ -119,7 +119,7 @@
             guard var draft = try await TemplateService(database).draft(templateId: test.id) else { return }
             draft.blocks = [
                 .init(
-                    kind: .conditioning, attributes: [.power],
+                    kind: .conditioning, stimuli: [.power],
                     exercises: [
                         .init(name: "Salto em Distância", unit: .meters, setsText: "3", targetText: "máx"),
                         .init(name: "Bike Max Cal 30 s", unit: .calories, setsText: "1", targetText: "máx"),

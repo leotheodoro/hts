@@ -64,10 +64,12 @@ import Testing
         #expect(completion.after.totalXp == 170)
         #expect(completion.leveledUp)
         #expect(!completion.rankedUp)
-        // Each session fed FOR with 3 sets.
+        // Each session fed FOR with 3 strength sets, and VIT with a little less (ADR 0046).
         #expect(completion.attributesBefore[.strength]?.xp == 30)
         #expect(completion.attributesAfter[.strength]?.xp == 60)
-        #expect(completion.attributeGains == [.strength])
+        #expect(completion.attributesBefore[.vitality]?.xp == 18)
+        #expect(completion.attributesAfter[.vitality]?.xp == 36)
+        #expect(completion.attributeGains == [.strength, .vitality])
 
         let (sessions, history) = try await ProgressService(database).history(athleteId: athlete.id)
         #expect(sessions.count == 2)
@@ -138,14 +140,16 @@ import Testing
 }
 
 @Suite struct AttributeLevelsServiceTests {
-    @Test func completedSetsFeedTheirBlockAttribute() async throws {
+    @Test func completedSetsFeedTheAttributesOfTheirBlockStimulus() async throws {
         let base = ProgressServiceTests()
         let (database, athlete, _, plans) = try await base.setUp()
         try await base.workout(database, plans[0], kg: 60, day: 0)
         let levels = try await ProgressService(database).attributeLevels(athleteId: athlete.id)
         #expect(levels[.strength]?.xp == 30)
         #expect(levels[.strength]?.level == 1)
-        #expect(levels[.mobility]?.xp == 0)
+        #expect(levels[.vitality]?.xp == 18)
+        #expect(levels[.agility]?.xp == 0)
+        #expect(Set(levels.keys) == Set(Attribute.allCases))
     }
 }
 
@@ -164,7 +168,7 @@ import Testing
         var draft = try #require(try await TemplateService(database).draft(templateId: plan.templates[0].template.id))
         draft.blocks = [
             .init(
-                kind: .fightRound, attributes: [.conditioning], durationMinutes: 6,
+                kind: .fightRound, stimuli: [.conditioning], durationMinutes: 6,
                 exercises: [
                     .init(name: "Swing Russo", setsText: "1", targetText: "máx")
                 ])
@@ -185,7 +189,8 @@ import Testing
         #expect(completion.progress.volumeKg == 96)
         #expect(completion.progress.xp == 80)  // 4 × 10 + 40, volume < 500
         let levels = try await ProgressService(database).attributeLevels(athleteId: athlete.id)
-        #expect(levels[.conditioning]?.xp == 40)
+        #expect(levels[.agility]?.xp == 40)
+        #expect(levels[.vitality]?.xp == 24)
     }
 }
 

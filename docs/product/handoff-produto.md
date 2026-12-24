@@ -24,14 +24,15 @@ Referências: [canvas de design](https://claude.ai/artifact/KzHW9r1MKGRutmzu1niX
 | Treino-modelo | A receita de um treino dentro do arco, identificada por letra e nome (ex.: A · Linha de Frente). Antes se chamava "técnica". |
 | Treino teste | Um treino-modelo que mede uma valência física (ex.: L-Sit e prancha máximos). Fica sempre liberado, no topo do arco com borda oliva e selo TESTE, fora do rodízio e da contagem. Ao abrir, mostra a EVOLUÇÃO: a última vez ao lado da anterior (ADR 0037). |
 | Treino (sessão) | Uma execução registrada de um treino-modelo, numerada (Treino 5 de 6 no arco; numeração global também existe). Antes se chamava "episódio". |
-| Bloco | Grupo de exercícios dentro do treino, com tipo e atributo. |
+| Bloco | Grupo de exercícios dentro do treino, com tipo e estímulo. |
 | Combo | Exercícios em sequência; o descanso vem depois do último. |
 | Combo Encadeado | Um exercício logo após o outro, sem pausa, descanso no fim. |
 | Round de Luta | Bloco por tempo (6 a 12 min) sem pausa; registra rounds completos em vez de séries. |
 | Ativação | Bloco de aquecimento e mobilidade. |
 | Limite Quebrado | Recorde pessoal: nova carga máxima num exercício. |
 | Rank | O rank do atleta, de E a S. S é permanente: depois dele só o nível sobe, sem teto. |
-| Atributos | FOR (força), EXP (explosão), GÁS (resistência), NÚC (núcleo/core), MOB (mobilidade). DIS (disciplina) vem só dos hábitos; TÉC (técnica) vem só dos treinos de jiu-jitsu. |
+| Atributos | FOR (força), AGI (agilidade), PER (percepção), VIT (vitalidade), INT (inteligência). Derivados dos registros, nunca gravados (ADR 0046). |
+| Estímulo | O que o bloco guarda: Força, Potência, Cardio, Core ou Mobilidade. Cada série concluída do bloco alimenta os atributos pelo peso do estímulo. |
 | Sequência | Semanas seguidas batendo a meta semanal de treinos (antes "Chama"). |
 | A Batalha | Competição com data cadastrada; o chefe final da temporada. |
 | A Véspera | Arco especial de 2 treinos na semana da competição. |
@@ -47,8 +48,8 @@ Este é um rascunho de entidades a partir das regras de produto. Nomes, tipos e 
 | Temporada | nome, posição, ativa | pertence ao atleta; tem arcos em ordem |
 | Arco | nome, kanji (opcional), programa real, tipo (normal, especial, filler), semanas, data de início, status (atual, concluído, na fila), contagem atual | pertence a uma temporada (ou a nenhuma, se for Manutenção); tem treinos-modelo em ordem |
 | Treino-modelo | letra, nome, foco, ordem | pertence ao arco; tem blocos em ordem |
-| Bloco | tipo (Ativação, Força, Combo, Combo Encadeado, Round de Luta, Condicionamento, Core, Mobilidade, Cardio), atributo(s), duração em min (só Round de Luta), ordem | pertence ao treino-modelo; tem exercícios prescritos |
-| Exercício (catálogo) | nome real, atributo padrão, unidade (reps, segundos, metros, minutos), por lado (sim/não) | usado por vários exercícios prescritos |
+| Bloco | tipo (Ativação, Força, Combo, Combo Encadeado, Round de Luta, Condicionamento, Core, Mobilidade, Cardio), estímulo(s), duração em min (só Round de Luta), ordem | pertence ao treino-modelo; tem exercícios prescritos |
+| Exercício (catálogo) | nome real, estímulo padrão, unidade (reps, segundos, metros, minutos), por lado (sim/não) | usado por vários exercícios prescritos |
 | Exercício prescrito | séries (pode ser faixa, ex.: 3 a 4), alvo por série (ex.: 6-6-3-3, 12/12, 10-20 s, máx), descanso próprio (opcional), dica de carga, ordem | pertence ao bloco; aponta para o catálogo |
 | Sessão (treino feito) | número global, número no arco, data, início, fim, duração, status (em andamento, concluída), XP ganho, volume | pertence ao atleta; aponta para arco e treino-modelo; tem séries feitas |
 | Série feita | nº da série, kg, reps (ou segundos/metros), concluída, hora | pertence à sessão e ao exercício prescrito |
@@ -68,7 +69,7 @@ Criação e edição:
 - O usuário cria arcos: kanji (opcional), nome, data de início, lista de treinos e semanas. A data de término é início + semanas × 7 − 1.
 - Um arco da fila não tem data de início: ela é definida quando ele vira atual, na próxima segunda-feira depois do fim do arco anterior (acabou numa segunda, começa na segunda seguinte). Por isso um arco recém-liberado nunca nasce ATRASADO (#220).
 - Dentro do arco, ele cria treinos novos ou reaproveita treinos existentes. As letras A, B, C... seguem a ordem e podem ser reordenadas.
-- Criar treino: letra, nome, foco e blocos. Cada bloco tem tipo, atributo e exercícios com séries × alvo e descanso opcional.
+- Criar treino: letra, nome, foco e blocos. Cada bloco tem tipo, estímulo e exercícios com séries × alvo e descanso opcional.
 - A meta semanal é igual ao número de treinos do arco.
 - "Recomeçar contagem" zera o progresso do arco para refazer o ciclo, mantendo o histórico.
 - "Pausar arco" pausa o arco atual da temporada ativa até "Retomar arco" (ADR 0038). Pausado, os treinos dele ficam bloqueados (a Manutenção continua liberada), o fim do arco anda os dias pausados e ele aparece como PAUSADO, nunca ATRASADO. Trocar de arco atual retoma a pausa no mesmo dia.
@@ -112,7 +113,7 @@ A tela de treino ativo é a mais usada e a mais crítica. A tabela de séries se
 
 ## Progressão
 
-Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de manter os hábitos. Séries concluídas geram XP, o XP define nível e rank, e o tipo de exercício molda os atributos.
+Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de manter os hábitos. Séries concluídas geram XP, o XP define nível e rank, e o estímulo de cada bloco molda os atributos.
 
 | Ação | XP |
 | --- | --- |
@@ -121,13 +122,13 @@ Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de mant
 | Limite Quebrado (nova carga máxima num exercício) | +25 cada |
 | Volume do treino | +1 a cada 500 kg, máx. +60 |
 
-**Hábitos:** o atleta marca até 5 hábitos diários (sim ou não, como beber 4 L de água ou tomar creatina). Cada 7 dias seguidos de um hábito dão 70 de DIS (Disciplina) e 15 de XP do atleta; a partir do dia 30 da sequência, o ciclo vale o dobro. Subida de nível ou de rank vinda de hábito é silenciosa. Regras e valores na ADR 0039.
+**Hábitos:** o atleta marca até 5 hábitos diários (sim ou não, como beber 4 L de água ou tomar creatina). Cada 7 dias seguidos de um hábito dão 70 de VIT (Vitalidade) e 15 de XP do atleta; a partir do dia 30 da sequência, o ciclo vale o dobro. Subida de nível ou de rank vinda de hábito é silenciosa. Regras e valores na ADR 0039.
 
-**Jiu-jitsu:** o botão "Registrar jiu-jitsu" da Início abre um modal com a duração (30 min a 3 h, de 30 em 30) e o dia (hoje até 7 dias atrás). Cada 30 min dão 150 XP do atleta, 120 de GÁS e 75 de TÉC (Técnica). É um extra, como a Manutenção: fica fora da meta da semana, da sequência e dos títulos. Subida de nível ou de rank vinda do jiu aparece no modal. O registro fica no Diário e pode ser excluído. Regras e valores na ADR 0040.
+**Jiu-jitsu:** o botão "Registrar jiu-jitsu" da Início abre um modal com a duração (30 min a 3 h, de 30 em 30) e o dia (hoje até 7 dias atrás). Cada 30 min dão 150 XP do atleta, 120 de PER (Percepção) e 30 para cada um dos outros quatro atributos. É um extra, como a Manutenção: fica fora da meta da semana, da sequência e dos títulos. Subida de nível ou de rank vinda do jiu aparece no modal. O registro fica no Diário e pode ser excluído. Regras e valores na ADR 0040.
 
 - **Nível:** a curva fica mais lenta com o tempo, ou seja, cada nível pede um pouco mais de XP. A fórmula exata está em aberto. No mockup, o nível 7 vai até 2 000 XP.
 - **Ranks:** E (nível 1 a 4), D (5 a 9), C (10 a 14), B (15 a 21), A (22 a 29), S (30 em diante). O rank não tem nome, só a letra ("Rank B"). S é o topo e é permanente; o nível continua subindo sem teto. Subir de rank tem tela própria, diferente de subir de nível. Regras na ADR 0045.
-- **Atributos:** cada bloco ou exercício tem um atributo, e as séries concluídas alimentam esse atributo. São 5 eixos de treino (FOR, EXP, GÁS, NÚC, MOB), mostrados como barras ou radar; DIS é um 6º eixo, alimentado só pelos hábitos, e TÉC um 7º, alimentado só pelo jiu-jitsu. A escala (0 a 100? relativa?) está em aberto.
+- **Atributos:** são cinco, Força (FOR), Agilidade (AGI), Percepção (PER), Vitalidade (VIT) e Inteligência (INT), cada um com seu nível na curva do atleta, mostrados como barras. O bloco guarda um ou mais estímulos, e cada série concluída dá XP aos atributos pelo peso do estímulo: Força e Core dão FOR 10 e VIT 6; Cardio e Potência dão AGI 10 e VIT 6; Mobilidade dá VIT 10 e AGI 3. Bloco com mais de um estímulo usa o maior peso de cada atributo, nunca a soma. Atividades do Garmin seguem os mesmos pesos, pelo tempo. Hábitos dão VIT e o jiu-jitsu dá PER (e um pouco dos outros quatro). A Inteligência ainda não tem fonte própria: só recebe o pouco que vem do jiu-jitsu. Regras e valores na ADR 0046.
 - **Sequência:** a meta é o número de treinos do arco atual por semana (segunda a domingo). Conta semanas seguidas com a meta batida. Não existe sequência diária. Treino de Manutenção conta. Uma semana em que o arco ficou pausado em algum dia não zera a sequência; se a meta for batida, soma (ADR 0038).
 - **Limite Quebrado:** maior kg já registrado num exercício do catálogo. Fica salvo como recorde com data e sessão.
 - **Títulos (catálogo fixo):** Primeiro Treino (1º treino) · Recrutamento Concluído (fechar o arco I) · Semana Perfeita (meta da semana batida) · Sequência Acesa (4 semanas seguidas) · Limite Quebrado x10 (10 recordes) · Cem Barras (100 séries de barra fixa) · Pronto para a Batalha (os 2 treinos da Véspera).
@@ -149,7 +150,7 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Treino | Somente leitura: blocos, exercícios, séries × alvo, descanso. "Iniciar treino" só no arco atual e nos arcos livres; é o único lugar que inicia treino | Lê o treino-modelo |
 | Criar arco | Kanji, nome, início, treinos (criar ou reaproveitar), semanas; resumo com total, ritmo, grade semanal e data de término | Escreve arco e ligações com treinos |
 | Editar arco | Os mesmos campos + Recomeçar contagem | Escreve arco |
-| Criar treino | Letra, nome, blocos (tipo, atributo), exercícios (séries × alvo, descanso) | Escreve treino-modelo, blocos, prescrições, catálogo |
+| Criar treino | Letra, nome, blocos (tipo, estímulo), exercícios (séries × alvo, descanso) | Escreve treino-modelo, blocos, prescrições, catálogo |
 | Treino ativo | Cabeçalho (nº, nome, cronômetro, bullets), uma página por bloco, slide de finalizar, timer de descanso | Escreve sessão e séries em tempo real; lê "Anterior" |
 | Treino concluído | XP ganho, barra de nível, séries, volume, tempo, recordes, próximo treino | Calcula e grava XP, recordes, títulos |
 | Rank up / abertura de arco | Telas de momento: novo rank; novo arco com kanji | Lê eventos da conclusão |
@@ -162,7 +163,7 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Configurações de treino | Descanso padrão e orientações de carga | Escreve atleta |
 | A Batalha | Nome, data e resultado da competição | Escreve Batalha |
 | Conquistas | Títulos desbloqueados e bloqueados | Lê títulos |
-| Atributos | FOR, EXP, GÁS, COR, MOB com nível e barra; DIS e TÉC com nível e barra | Lê atributos |
+| Atributos | FOR, AGI, PER, VIT, INT com nível e barra | Lê atributos |
 
 Orientações de carga mostradas no Perfil e como dica em cada exercício: 1 a 3 reps = 90 a 100% RM; 4 a 6 = 70 a 85%; 8 a 12 = 60 a 75%; acima de 12 = moderada a leve. A dica de cada exercício sai da faixa de reps do alvo.
 

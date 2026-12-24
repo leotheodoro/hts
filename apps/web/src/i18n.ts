@@ -44,7 +44,7 @@ export const copy = {
         },
         {
           title: "Atributos",
-          body: "Cada bloco do treino alimenta os seus: força, explosão, gás, core e mobilidade. Veja onde você está forte e onde falta.",
+          body: "Cada tipo de treino alimenta os seus: força, agilidade, percepção, vitalidade e inteligência. Veja onde você está forte e onde falta.",
         },
       ],
     },
@@ -64,10 +64,10 @@ export const copy = {
       label: "Atributos",
       list: [
         ["FOR", "Força"],
-        ["EXP", "Explosão"],
-        ["GÁS", "Resistência"],
-        ["COR", "Core"],
-        ["MOB", "Mobilidade"],
+        ["AGI", "Agilidade"],
+        ["PER", "Percepção"],
+        ["VIT", "Vitalidade"],
+        ["INT", "Inteligência"],
       ],
     },
     screens: {
@@ -123,7 +123,7 @@ export const copy = {
         },
         {
           title: "Attributes",
-          body: "Each block of the workout feeds its own: strength, power, conditioning, core and mobility. See where you are strong and where you fall short.",
+          body: "Each kind of training feeds its own: strength, agility, perception, vitality and intelligence. See where you are strong and where you fall short.",
         },
       ],
     },
@@ -143,10 +143,10 @@ export const copy = {
       label: "Attributes",
       list: [
         ["STR", "Strength"],
-        ["PWR", "Power"],
-        ["GAS", "Conditioning"],
-        ["COR", "Core"],
-        ["MOB", "Mobility"],
+        ["AGI", "Agility"],
+        ["PER", "Perception"],
+        ["VIT", "Vitality"],
+        ["INT", "Intelligence"],
       ],
     },
     screens: {

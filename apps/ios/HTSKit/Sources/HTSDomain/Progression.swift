@@ -19,33 +19,38 @@ public struct ProgressionRules: Sendable, Decodable {
         public let exponent: Double
     }
 
-    /// Imported activities (Garmin): XP by time, attributes by type.
+    /// XP one completed set gives to each attribute, by stimulus of its block (docs/decisions/0046).
+    public struct Attributes: Sendable, Decodable {
+        public let stimulus: [Stimulus: [Attribute: Int]]
+    }
+
+    /// Imported activities (Garmin): XP by time, attributes by the stimuli of the type.
     public struct Activity: Sendable, Decodable {
         public let xpPerMinute: Int
         public let maxMinutes: Int
         public let attributeXp: Int
         public let minutesPerAttributeXp: Int
-        /// Garmin activity type (upper case) → attributes it feeds; unknown types feed none.
-        public let attributes: [String: [Attribute]]
+        /// Garmin activity type (upper case) → stimuli it counts as; unknown types feed no attribute.
+        public let stimuli: [String: [Stimulus]]
     }
 
-    /// Daily habits: DIS and athlete XP every `cycleDays` consecutive days, multiplied from `multiplierFromDay`.
+    /// Daily habits: VIT and athlete XP every `cycleDays` consecutive days, multiplied from `multiplierFromDay`.
     public struct Habit: Sendable, Decodable {
         public let cycleDays: Int
-        public let disciplineXp: Int
+        public let vitalityXp: Int
         public let athleteXp: Int
         public let multiplierFromDay: Int
         public let multiplier: Int
         public let maxActive: Int
     }
 
-    /// Manual jiu-jitsu logs: athlete, GÁS and TÉC XP per complete block of `blockMinutes`, up to `maxMinutes`.
+    /// Manual jiu-jitsu logs: athlete and attribute XP per complete block of `blockMinutes`, up to `maxMinutes`.
     public struct JiuJitsu: Sendable, Decodable {
         public let blockMinutes: Int
         public let maxMinutes: Int
         public let athleteXp: Int
-        public let conditioningXp: Int
-        public let techniqueXp: Int
+        /// Attribute XP of one block.
+        public let attributes: [Attribute: Int]
     }
 
     public let xp: XP
@@ -53,6 +58,7 @@ public struct ProgressionRules: Sendable, Decodable {
     public let activity: Activity
     public let habit: Habit
     public let jiuJitsu: JiuJitsu
+    public let attributes: Attributes
     public let ranks: [Rank]
 
     /// The bundled rules. A missing or invalid file is a build error, so this traps.

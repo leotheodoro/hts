@@ -57,9 +57,9 @@ public struct TemplateService: Sendable {
                     try item.existingId.flatMap { try Block.filter(key: $0).fetchOne(db) }
                     ?? Block(
                         id: UUIDv7.make(at: now), athleteId: template.athleteId, workoutTemplateId: template.id,
-                        kind: item.kind, attributes: item.attributes, position: blockIndex, createdAt: now)
+                        kind: item.kind, stimuli: item.stimuli, position: blockIndex, createdAt: now)
                 block.kind = item.kind
-                block.attributes = item.attributes
+                block.stimuli = item.stimuli
                 block.durationMinutes = item.kind == .fightRound ? item.durationMinutes : nil
                 block.position = blockIndex
                 block.updatedAt = stamp
@@ -68,7 +68,7 @@ public struct TemplateService: Sendable {
                 for (exerciseIndex, entry) in item.exercises.enumerated() {
                     guard let sets = entry.sets, let parsed = entry.parsed else { continue }
                     var exercise = try ExerciseCatalog.findOrCreate(
-                        name: entry.name, athleteId: template.athleteId, defaultAttribute: item.attributes.first,
+                        name: entry.name, athleteId: template.athleteId, defaultStimulus: item.stimuli.first,
                         unit: entry.unit, perSide: parsed.perSide, now: now, db)
                     if exercise.unit != entry.unit || (parsed.perSide && !exercise.perSide) {
                         exercise.unit = entry.unit

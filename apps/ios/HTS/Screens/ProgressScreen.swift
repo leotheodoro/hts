@@ -108,12 +108,6 @@ struct ProgressScreen: View {
                         label: row.attribute.label, level: row.level,
                         change: row.change, fraction: row.fraction)
                 }
-                attributeLine(
-                    label: "Disciplina", level: model.discipline.level,
-                    change: model.discipline.change, fraction: model.discipline.fraction)
-                attributeLine(
-                    label: "Técnica", level: model.technique.level,
-                    change: model.technique.change, fraction: model.technique.fraction)
             }
         }
     }
