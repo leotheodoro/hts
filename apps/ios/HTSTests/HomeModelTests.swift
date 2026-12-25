@@ -156,8 +156,7 @@ import Testing
         // PER above all, and a little of the other four (ADR 0046).
         #expect(levelUp?.attributes.map(\.attribute) == Attribute.allCases)
         #expect(levelUp?.attributes.first { $0.attribute == .perception }?.xp == 120)
-        #expect(model.levelUp == levelUp)
-        model.clearLevelUp()
+        // The sheet hands it to the Home, which shows the window once the sheet is gone; nothing is published.
         #expect(model.levelUp == nil)
         #expect(model.jiuJitsuError == false)
         #expect(model.history?.totalXp == 150)
@@ -177,7 +176,7 @@ import Testing
 
         let second = await model.recordJiuJitsu(minutes: 60, on: today, today: today)
         #expect(second == nil)
-        #expect(model.levelUp == first)
+        #expect(model.levelUp == nil)
         #expect(model.jiuJitsuError == false)
         #expect(model.history?.totalXp == 1200)
     }
@@ -288,5 +287,23 @@ import Testing
         await model.toggle(habit.id, today: today)
         #expect(model.levelUp?.level == 2)
         #expect(model.levelUp?.id != first.id)
+    }
+
+    /// Two taps before the first one is saved: one mark, one window, and the habit stays marked.
+    @Test func aDoubleTapOnAHabitTogglesOnce() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let today = LocalDate("2026-11-30")!
+        let habit = try await almostLevelTwo(database, athlete, today: today)
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        await model.load(today: today)
+
+        async let first = model.toggle(habit.id, today: today)
+        async let second = model.toggle(habit.id, today: today)
+        let saved = await [first, second]
+        #expect(saved.filter { $0 }.count == 1)
+        #expect(model.habits.first?.doneToday == true)
+        #expect(model.levelUp?.level == 2)
+        #expect(model.history?.level == 2)
     }
 }

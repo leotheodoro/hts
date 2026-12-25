@@ -4,10 +4,12 @@ import HTSPersistence
 import SwiftUI
 
 /// Logs a jiu-jitsu class (docs/decisions/0040): duration in 30-minute blocks, a day up to a week back and a preview
-/// of what it gives. When the log makes the athlete level up, the sheet shows the new level (and rank)
-/// before it closes.
+/// of what it gives. When the log makes the athlete level up, the sheet hands the level-up to the Home,
+/// which shows the "Sistema" window once the sheet is gone (docs/decisions/0048).
 struct JiuJitsuSheet: View {
     let model: HomeModel
+    /// Called before the sheet closes, with the level-up the saved log caused.
+    let onLevelUp: (LevelUp) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var app
@@ -91,11 +93,11 @@ struct JiuJitsuSheet: View {
         guard !saving else { return }
         saving = true
         defer { saving = false }
-        // A level-up is published by the model; the Home shows the window once this sheet is gone (ADR 0048).
-        _ = await model.recordJiuJitsu(minutes: minutes, on: day, today: today)
+        let levelUp = await model.recordJiuJitsu(minutes: minutes, on: day, today: today)
         failed = model.jiuJitsuError
         guard !failed else { return }
         app.noteLocalChange()
+        if let levelUp { onLevelUp(levelUp) }
         dismiss()
     }
 }

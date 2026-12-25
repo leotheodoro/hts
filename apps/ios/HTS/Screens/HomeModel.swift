@@ -50,16 +50,22 @@ final class HomeModel {
     /// The last mark or unmark failed to save (the card shows an error line).
     private(set) var habitError = false
 
-    /// The level-up the last habit mark or jiu-jitsu log caused, for the "Sistema" window (docs/decisions/0048). The
-    /// Home clears it when the window closes.
+    /// The level-up the last habit mark caused, for the "Sistema" window (docs/decisions/0048). The Home clears it
+    /// when the window closes. A jiu-jitsu level-up is returned by `recordJiuJitsu`, not published here.
     private(set) var levelUp: LevelUp?
+    /// A habit tap is being saved; a second tap waits for it (a double tap would show the window twice).
+    private var toggling = false
 
     func clearLevelUp() { levelUp = nil }
 
-    /// Marks or unmarks today for a habit and reloads the list. Returns whether the change was saved. A mark that
-    /// makes the athlete level up publishes `levelUp`; unmarking never does.
+    /// Marks or unmarks today for a habit and reloads the list. Returns whether the change was saved; a tap that
+    /// arrives while another is being saved is ignored. A mark that makes the athlete level up publishes `levelUp`;
+    /// unmarking never does.
     @discardableResult
     func toggle(_ habitId: UUID, today: LocalDate = .today) async -> Bool {
+        guard !toggling else { return false }
+        toggling = true
+        defer { toggling = false }
         habitError = false
         let repository = HabitRepository(database)
         let marking: Bool
@@ -85,8 +91,8 @@ final class HomeModel {
     /// The last jiu-jitsu log failed to save (the sheet shows an error line).
     private(set) var jiuJitsuError = false
 
-    /// Logs a jiu-jitsu class and refreshes the level. Returns the level-up (also published as `levelUp`) when the
-    /// log made the athlete level up; nil when it did not or when the save failed (see `jiuJitsuError`).
+    /// Logs a jiu-jitsu class and refreshes the level. Returns the level-up when the log made the athlete level up;
+    /// nil when it did not or when the save failed (see `jiuJitsuError`). The caller shows the window.
     func recordJiuJitsu(minutes: Int, on day: LocalDate, today: LocalDate = .today) async -> LevelUp? {
         jiuJitsuError = false
         let result: LevelUp?
@@ -102,7 +108,6 @@ final class HomeModel {
         // The log is saved; a failed read only skips the level-up.
         if let after = try? await ProgressService(database).history(athleteId: athleteId).history { history = after }
         await loadTrainedDays()
-        if let result { levelUp = result }
         return result
     }
 

@@ -42,6 +42,16 @@ import Testing
         }
     }
 
+    /// The write is what matters: when the progress cannot be read, it still counts as saved and the window is
+    /// only skipped.
+    @Test func aFailedReadSkipsTheWindowAndKeepsTheWrite() async {
+        struct ReadFailed: Error {}
+        var wrote = false
+        let levelUp = await LevelUpTracker { throw ReadFailed() }.around { wrote = true }
+        #expect(wrote)
+        #expect(levelUp == nil)
+    }
+
     /// What the habit page does: marking yesterday can close a cycle that today's mark was waiting for.
     @Test func markingYesterdayOnTheHabitPage() async throws {
         let (database, athlete) = try await setUp()
