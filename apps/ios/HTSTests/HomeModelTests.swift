@@ -150,7 +150,15 @@ import Testing
         await model.load(today: today)
 
         let levelUp = await model.recordJiuJitsu(minutes: 30, on: today, today: today)
-        #expect(levelUp == JiuJitsuLevelUp(level: 2, rank: nil))
+        #expect(levelUp?.levelBefore == 1)
+        #expect(levelUp?.level == 2)
+        #expect(levelUp?.newRank == nil)
+        // PER above all, and a little of the other four (ADR 0046).
+        #expect(levelUp?.attributes.map(\.attribute) == Attribute.allCases)
+        #expect(levelUp?.attributes.first { $0.attribute == .perception }?.xp == 120)
+        #expect(model.levelUp == levelUp)
+        model.clearLevelUp()
+        #expect(model.levelUp == nil)
         #expect(model.jiuJitsuError == false)
         #expect(model.history?.totalXp == 150)
         #expect(try await JiuJitsuRepository(database).trainings(athleteId: athlete.id).count == 1)
@@ -165,10 +173,11 @@ import Testing
 
         let first = await model.recordJiuJitsu(minutes: 180, on: today.adding(days: -1), today: today)
         #expect(first?.level == 5)
-        #expect(first?.rank?.id == .d)
+        #expect(first?.newRank?.id == .d)
 
         let second = await model.recordJiuJitsu(minutes: 60, on: today, today: today)
         #expect(second == nil)
+        #expect(model.levelUp == first)
         #expect(model.jiuJitsuError == false)
         #expect(model.history?.totalXp == 1200)
     }
@@ -194,7 +203,8 @@ import Testing
 
         let levelUp = await model.recordJiuJitsu(minutes: 30, on: today, today: today)
         #expect(levelUp?.level == 100)
-        #expect(levelUp?.rank == nil)
+        #expect(levelUp?.newRank == nil)
+        #expect(levelUp?.nextRank == nil)
         #expect(model.history?.totalXp == 106_450)
         #expect(model.history?.rank.id == .s)
     }
@@ -209,5 +219,74 @@ import Testing
         #expect(levelUp == nil)
         #expect(model.jiuJitsuError == true)
         #expect(try await JiuJitsuRepository(database).trainings(athleteId: athlete.id).isEmpty)
+    }
+
+    /// A 20-min run (100 XP) leaves the athlete 8 XP short of level 2; six earlier days of a habit are marked.
+    private func almostLevelTwo(
+        _ database: AppDatabase, _ athlete: Athlete, today: LocalDate, habitDays: Int = 6
+    ) async throws -> Habit {
+        let start = Date(timeIntervalSince1970: 1_794_142_800)
+        let run = ImportedActivity(
+            id: UUID(), athleteId: athlete.id, source: "garmin", externalId: "run", activityType: "RUNNING",
+            startedAt: start, durationSeconds: 20 * 60, createdAt: start)
+        try await database.writer.write { try run.insert($0) }
+        let repository = HabitRepository(database)
+        let habit = try await repository.create(athleteId: athlete.id, name: "Creatina")
+        for back in stride(from: habitDays, to: 0, by: -1) {
+            let day = today.adding(days: -back)
+            try await repository.setDone(habitId: habit.id, on: day, done: true, today: day)
+        }
+        return habit
+    }
+
+    /// The seventh day in a row closes a cycle: 15 XP and 70 of VIT (ADR 0039), enough to reach level 2 (ADR 0048).
+    @Test func markingAHabitThatClosesACycleLevelsUp() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let today = LocalDate("2026-11-30")!
+        let habit = try await almostLevelTwo(database, athlete, today: today)
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        await model.load(today: today)
+        #expect(model.history?.level == 1)
+
+        #expect(await model.toggle(habit.id, today: today))
+        let levelUp = try #require(model.levelUp)
+        #expect(levelUp.levelBefore == 1)
+        #expect(levelUp.level == 2)
+        #expect(levelUp.attributes.map(\.attribute) == [.vitality])
+        #expect(levelUp.attributes.first?.xp == 70)
+        #expect(model.history?.level == 2)
+    }
+
+    @Test func markingWithoutLevelUpPublishesNothing() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let today = LocalDate("2026-11-30")!
+        let habit = try await almostLevelTwo(database, athlete, today: today, habitDays: 3)
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        await model.load(today: today)
+        #expect(await model.toggle(habit.id, today: today))
+        #expect(model.levelUp == nil)
+    }
+
+    /// Unmarking takes the level back without a word; marking again shows the window again.
+    @Test func unmarkingPublishesNothing() async throws {
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let today = LocalDate("2026-11-30")!
+        let habit = try await almostLevelTwo(database, athlete, today: today)
+        let model = HomeModel(database: database, athleteId: athlete.id)
+        await model.load(today: today)
+        await model.toggle(habit.id, today: today)
+        let first = try #require(model.levelUp)
+        model.clearLevelUp()
+
+        await model.toggle(habit.id, today: today)
+        #expect(model.levelUp == nil)
+        #expect(model.history?.level == 1)
+
+        await model.toggle(habit.id, today: today)
+        #expect(model.levelUp?.level == 2)
+        #expect(model.levelUp?.id != first.id)
     }
 }

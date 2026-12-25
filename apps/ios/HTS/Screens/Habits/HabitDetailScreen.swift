@@ -14,6 +14,7 @@ struct HabitDetailScreen: View {
     @State private var renaming = false
     @State private var confirmDelete = false
     @State private var failed = false
+    @State private var levelUp: LevelUp?
     /// Set once the habit is deleted, so the reload it triggers does not dismiss a second time.
     @State private var leaving = false
 
@@ -129,11 +130,15 @@ struct HabitDetailScreen: View {
     }
 
     private func set(_ day: LocalDate, done: Bool, today: LocalDate) async {
-        guard let database = app.database else { return }
+        guard let athlete = app.athlete, let database = app.database else { return }
         do {
-            try await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
+            let result = try await LevelUpTracker(database: database, athleteId: athlete.id).around {
+                try await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
+            }
             failed = false
             app.noteLocalChange()
+            // Marking can close a cycle and raise the level (docs/decisions/0048); unmarking stays silent.
+            if done, let result { levelUp = result }
         } catch {
             failed = true
         }
