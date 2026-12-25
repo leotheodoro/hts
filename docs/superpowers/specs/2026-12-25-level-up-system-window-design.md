@@ -80,9 +80,9 @@ struct LevelUp: Hashable, Identifiable {
 
 ### A tela
 
-Fundo `background`. No centro, a janela: cartão com borda e brilho azuis. O mockup aprovado está em
-`docs/superpowers/specs/2026-12-25-level-up-mockup.html` (coluna B; abre em qualquer navegador) e vale como referência
-de layout e de força do brilho:
+Fundo `background`. No centro, a janela: cartão com borda e brilho azuis. O mockup que o Leo aprovou (opção B) era um
+esboço em HTML da conversa e não fica no repositório; o que ele mostrava está descrito aqui e vale como referência de
+layout e de força do brilho:
 
 - Janela centrada na vertical, com cerca de 83% da largura da tela, cantos de card, fundo azul bem escuro.
 - Brilho na borda (halo externo e um leve brilho interno), no número novo e no rótulo "Sistema"; um clarão radial

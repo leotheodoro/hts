@@ -19,7 +19,7 @@ O atleta treina jiu-jitsu fora do app e quer ver esse treino na progressão, sem
   atleta que não vem de treino nem de atividade (hábitos e jiu-jitsu).
 - O jiu-jitsu fica fora da meta semanal, da sequência e dos títulos.
 - Subida de nível ou patente causada pelo jiu aparece no modal ao salvar o registro, diferente dos hábitos, cuja
-  subida é silenciosa.
+  subida é silenciosa. (Desde a 0048, o modal fecha e a janela do Sistema abre sobre a Home; hábito também abre.)
 - Só registro manual; excluir é lógico e não há edição. Tudo é derivado dos registros (0010).
 
 ## Consequências

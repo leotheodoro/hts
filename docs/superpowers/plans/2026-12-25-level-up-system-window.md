@@ -8,7 +8,7 @@
 
 **Tech Stack:** SwiftUI (iOS app target `HTS`), `HTSPersistence.ProgressService`, design tokens (`packages/design-tokens/app-tokens.json`), Swift Testing.
 
-**Spec:** `docs/superpowers/specs/2026-12-25-level-up-system-window-design.md` (approved mockup: `docs/superpowers/specs/2026-12-25-level-up-mockup.html`, column B)
+**Spec:** `docs/superpowers/specs/2026-12-25-level-up-system-window-design.md` (the approved mockup, option B, is described in its "A tela" section)
 
 ## Global Constraints
 
