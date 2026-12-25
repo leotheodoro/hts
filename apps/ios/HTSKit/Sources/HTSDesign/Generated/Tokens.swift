@@ -39,8 +39,8 @@ public struct HTSColors: Sendable {
     public let rankE = Color(.sRGB, red: 0.612, green: 0.639, blue: 0.686) // #9CA3AF
     /// Selo do rank D.
     public let rankD = Color(.sRGB, red: 0.29, green: 0.871, blue: 0.502) // #4ADE80
-    /// Selo do rank C.
-    public let rankC = Color(.sRGB, red: 0.22, green: 0.741, blue: 0.973) // #38BDF8
+    /// Selo do rank C. Verde-água, longe do azul de `primary` e do Garmin.
+    public let rankC = Color(.sRGB, red: 0.176, green: 0.831, blue: 0.749) // #2DD4BF
     /// Selo do rank B.
     public let rankB = Color(.sRGB, red: 0.655, green: 0.545, blue: 0.98) // #A78BFA
     /// Selo do rank A.

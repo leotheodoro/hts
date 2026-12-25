@@ -20,7 +20,7 @@
       { "name": "on-garmin", "value": "#FFFFFF", "usage": "Texto sobre `garmin`." },
       { "name": "rank-e", "value": "#9CA3AF", "usage": "Selo do rank E." },
       { "name": "rank-d", "value": "#4ADE80", "usage": "Selo do rank D." },
-      { "name": "rank-c", "value": "#38BDF8", "usage": "Selo do rank C." },
+      { "name": "rank-c", "value": "#2DD4BF", "usage": "Selo do rank C. Verde-água, longe do azul de `primary` e do Garmin." },
       { "name": "rank-b", "value": "#A78BFA", "usage": "Selo do rank B." },
       { "name": "rank-a", "value": "#FB923C", "usage": "Selo do rank A." },
       { "name": "rank-s", "value": "#FACC15", "usage": "Selo do rank S." }

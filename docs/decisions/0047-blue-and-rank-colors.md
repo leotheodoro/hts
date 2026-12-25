@@ -14,7 +14,7 @@ amarelo no S.
 - `on-primary` continua escuro (`#0B0B0F`): dá 5.3:1 sobre o azul; branco daria 3.7:1. O rótulo do botão `ghost`, que
   fica sobre `surface-raised`, usa `text` pelo mesmo motivo.
 - `line` fica azulada (`#232B40`). Os outros neutros, `danger` e `garmin` não mudam.
-- Uma cor por rank, só no selo do rank: `rank-e` `#9CA3AF`, `rank-d` `#4ADE80`, `rank-c` `#38BDF8`, `rank-b` `#A78BFA`,
+- Uma cor por rank, só no selo do rank: `rank-e` `#9CA3AF`, `rank-d` `#4ADE80`, `rank-c` `#2DD4BF`, `rank-b` `#A78BFA`,
   `rank-a` `#FB923C`, `rank-s` `#FACC15`. O selo mostra a letra na cor, fundo na mesma cor com `opacity-rank-fill` e
   contorno fino. A cor nunca é a única informação: a letra e o rótulo "Rank B" continuam.
 - O card de nível da Home mostra o selo do rank no lugar do número grande; o título vira "Nível N".
@@ -26,5 +26,7 @@ amarelo no S.
 ## Consequências
 - O app deixa de ser preto e branco. O azul do Garmin (`#007CC3`) continua só no selo e no botão do Garmin; os dois
   azuis convivem nas telas Diário e Integrações.
-- O ícone do app (ensō branco) e os screenshots do site ainda mostram o visual antigo (#241).
+- O ícone do app vira o ensō azul (`docs/design/app-icon.svg`) e os screenshots do site foram refeitos (#241). O
+  favicon e os ícones do site ainda são os antigos.
+- Na escada de ranks, rank ainda bloqueado apaga o texto, não o selo: a letra colorida perderia o contraste.
 - Só a paleta lembra o anime: nenhuma arte, nome de personagem ou marca.

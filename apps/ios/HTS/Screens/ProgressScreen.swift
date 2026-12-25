@@ -74,7 +74,9 @@ struct ProgressScreen: View {
     }
 
     private func ladderRow(_ step: ProgressModel.Step) -> some View {
-        HStack(spacing: HTSSpacing.space3) {
+        // A locked rank dims its words, not its mark: the dimmed letter would lose its contrast (docs/decisions/0047).
+        let dim = step.state == .locked ? HTSOpacity.locked : 1
+        return HStack(spacing: HTSSpacing.space3) {
             RankBadge(rank: step.rank, compact: true).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                 Text(verbatim: step.rank.label).htsTextStyle(.bodyStrong)
@@ -82,11 +84,11 @@ struct ProgressScreen: View {
                     Text(note).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
             }
+            .opacity(dim)
             Spacer()
             Text(verbatim: "Nível \(step.rank.minLevel)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
-                .monospacedDigit()
+                .monospacedDigit().opacity(dim)
         }
-        .opacity(step.state == .locked ? HTSOpacity.locked : 1)
         .accessibilityElement(children: .combine)
     }
 
@@ -137,7 +139,7 @@ struct ProgressScreen: View {
                 Text("Agora e há 30 dias").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                 AttributeRadar(rows: model.attributes).frame(height: 220)
                 HStack(spacing: HTSSpacing.space4) {
-                    Text("Agora").foregroundStyle(Color.hts.text)
+                    Text("Agora").foregroundStyle(Color.hts.primary)
                     Text("Há 30 dias (tracejado)").foregroundStyle(Color.hts.secondary)
                 }
                 .htsTextStyle(.label)

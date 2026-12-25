@@ -48,7 +48,7 @@ describe("renderSwift", () => {
     for (const [name, hex] of [
       ["rankE", "#9CA3AF"],
       ["rankD", "#4ADE80"],
-      ["rankC", "#38BDF8"],
+      ["rankC", "#2DD4BF"],
       ["rankB", "#A78BFA"],
       ["rankA", "#FB923C"],
       ["rankS", "#FACC15"],
@@ -65,14 +65,14 @@ describe("renderSwift", () => {
 
 describe("app colours", () => {
   const colors = resolveTokens(loadTokens().color.tokens);
-  const luminance = (name: string) => {
-    const channel = (c: number) => {
+  const relative = (rgb: number[]) => {
+    const [r = 0, g = 0, b = 0] = rgb.map((c) => {
       const v = c / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    };
-    const [r = 0, g = 0, b = 0] = parseHex(colors.get(name) ?? "").map(channel);
+    });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+  const luminance = (name: string) => relative(parseHex(colors.get(name) ?? ""));
   const contrast = (a: string, b: string) => {
     const hi = Math.max(luminance(a), luminance(b));
     const lo = Math.min(luminance(a), luminance(b));
@@ -83,8 +83,25 @@ describe("app colours", () => {
     expect(contrast("on-primary", "primary")).toBeGreaterThanOrEqual(4.5);
     expect(contrast("text", "surface")).toBeGreaterThanOrEqual(7);
     expect(contrast("primary", "surface")).toBeGreaterThanOrEqual(4.5);
+    // The ghost button label sits on `surface-raised`, where `primary` would not reach 4.5.
+    expect(contrast("text", "surface-raised")).toBeGreaterThanOrEqual(7);
+  });
+
+  it("keep the rank letter readable on its own tinted mark", () => {
+    const fill = Number(
+      loadTokens().opacity.tokens.find((token) => token.name === "opacity-rank-fill")?.value,
+    );
+    expect(fill).toBeGreaterThan(0);
     for (const rank of ["e", "d", "c", "b", "a", "s"]) {
-      expect(contrast(`rank-${rank}`, "surface")).toBeGreaterThanOrEqual(4.5);
+      // The mark is the rank colour at `opacity-rank-fill` over `surface`.
+      const [r = 0, g = 0, b = 0] = parseHex(colors.get(`rank-${rank}`) ?? "");
+      const [sr = 0, sg = 0, sb = 0] = parseHex(colors.get("surface") ?? "");
+      const mix = (c: number, s: number) => Math.round(c * fill + s * (1 - fill));
+      const mark = relative([mix(r, sr), mix(g, sg), mix(b, sb)]);
+      const letter = luminance(`rank-${rank}`);
+      expect(
+        (Math.max(letter, mark) + 0.05) / (Math.min(letter, mark) + 0.05),
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

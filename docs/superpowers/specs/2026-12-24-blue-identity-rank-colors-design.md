@@ -44,7 +44,7 @@ Tokens em `packages/design-tokens/app-tokens.json` (decisões do Claude nos valo
 | `line` | `#232B40` | Borda fina dos cards, agora azulada |
 | `rank-e` | `#9CA3AF` | cinza |
 | `rank-d` | `#4ADE80` | verde |
-| `rank-c` | `#38BDF8` | azul claro |
+| `rank-c` | `#2DD4BF` | verde-água |
 | `rank-b` | `#A78BFA` | roxo |
 | `rank-a` | `#FB923C` | laranja |
 | `rank-s` | `#FACC15` | amarelo |

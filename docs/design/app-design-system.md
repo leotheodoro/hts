@@ -11,7 +11,7 @@ Tokens em `packages/design-tokens/app-tokens.json`, usados como `Color.hts.*`.
 - Fundo `background`; cards `surface` com borda `line`; controles sobre eles em `surface-raised`.
 - `primary` (azul, `#3B82F6`) é a cor principal: botão principal, progresso, item selecionado, aba ativa, link. Sobre ele, `on-primary` (escuro; branco não tem contraste).
 - `text` é o texto principal. Nada que se lê como texto corrido, título ou número usa `primary` (ADR 0047).
-- `rank-e` a `rank-s` (cinza, verde, azul claro, roxo, laranja, amarelo) só no selo do rank: letra na cor, fundo com `opacity-rank-fill` e contorno fino.
+- `rank-e` a `rank-s` (cinza, verde, verde-água, roxo, laranja, amarelo) só no selo do rank: letra na cor, fundo com `opacity-rank-fill` e contorno fino.
 - Apoio em `secondary`; placeholder, chevron e ícone discreto em `tertiary`.
 - `danger` só em erro e exclusão. Recorde não tem cor própria; item atual e selecionado usam `primary`.
 - `garmin` só no botão Conectar Garmin e no selo das atividades importadas.
@@ -30,7 +30,7 @@ San Francisco, com `Font.hts(...)` ou `.htsTextStyle(...)`. Números sempre tabu
 
 ## Ícone do app
 
-Ensō: um círculo de um traço só, branco sobre `background`. Fonte em `app-icon.svg`; o PNG de 1024 px fica em `AppIcon.appiconset`, sem transparência.
+Ensō: um círculo de um traço só, em `primary` (azul) sobre `background`. Fonte em `app-icon.svg`; o PNG de 1024 px fica em `AppIcon.appiconset`, sem transparência.
 
 ## Composição
 
