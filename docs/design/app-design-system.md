@@ -26,7 +26,7 @@ San Francisco, com `Font.hts(...)` ou `.htsTextStyle(...)`. Números sempre tabu
 - Cards: `HTSCard`, raio `radius-lg` com curva contínua. Campos: `radius-md`.
 - Botões, chips e barras: cápsula. Botão de ícone: círculo de 44 pt (`IconButton`).
 - Progresso: `HTSRing` (anel) ou `ProgressBar`. Dias: `DotCalendar`.
-- Sem sombra, gradiente ou brilho. O vidro do sistema fica na barra de abas, no botão voltar e na barra de treino em andamento.
+- Sem sombra, gradiente ou brilho, com uma exceção: a janela de subida de nível (ADR 0048), que usa os tokens `radius-glow`, `opacity-glow`, `opacity-glow-soft` e `window`. O vidro do sistema fica na barra de abas, no botão voltar e na barra de treino em andamento.
 
 ## Ícone do app
 

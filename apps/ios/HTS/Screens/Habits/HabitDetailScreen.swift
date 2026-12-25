@@ -14,6 +14,9 @@ struct HabitDetailScreen: View {
     @State private var renaming = false
     @State private var confirmDelete = false
     @State private var failed = false
+    @State private var levelUp: LevelUp?
+    /// A tap is being saved; a second tap waits for it (a double tap would show the window twice).
+    @State private var saving = false
     /// Set once the habit is deleted, so the reload it triggers does not dismiss a second time.
     @State private var leaving = false
 
@@ -44,6 +47,9 @@ struct HabitDetailScreen: View {
             if let habit = summary?.habit { HabitNameSheet(target: .rename(habit)) }
         }
         .task(id: "\(habitId.uuidString)-\(app.dataVersion)") { await load() }
+        .fullScreenCover(item: $levelUp) { shown in
+            LevelUpView(levelUp: shown) { levelUp = nil }
+        }
     }
 
     private func statsCard(_ summary: HabitSummary) -> some View {
@@ -129,11 +135,17 @@ struct HabitDetailScreen: View {
     }
 
     private func set(_ day: LocalDate, done: Bool, today: LocalDate) async {
-        guard let database = app.database else { return }
+        guard !saving, let athlete = app.athlete, let database = app.database else { return }
+        saving = true
+        defer { saving = false }
         do {
-            try await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
+            let result = try await LevelUpTracker(database: database, athleteId: athlete.id).around {
+                try await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
+            }
             failed = false
             app.noteLocalChange()
+            // Marking can close a cycle and raise the level (docs/decisions/0048); unmarking stays silent.
+            if done, let result { levelUp = result }
         } catch {
             failed = true
         }

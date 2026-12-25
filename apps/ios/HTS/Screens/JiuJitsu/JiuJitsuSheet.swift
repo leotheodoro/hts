@@ -4,17 +4,18 @@ import HTSPersistence
 import SwiftUI
 
 /// Logs a jiu-jitsu class (docs/decisions/0040): duration in 30-minute blocks, a day up to a week back and a preview
-/// of what it gives. When the log makes the athlete level up, the sheet shows the new level (and rank)
-/// before it closes.
+/// of what it gives. When the log makes the athlete level up, the sheet hands the level-up to the Home,
+/// which shows the "Sistema" window once the sheet is gone (docs/decisions/0048).
 struct JiuJitsuSheet: View {
     let model: HomeModel
+    /// Called before the sheet closes, with the level-up the saved log caused.
+    let onLevelUp: (LevelUp) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var app
     @State private var minutes = 60
     @State private var day = LocalDate.today
     @State private var saving = false
-    @State private var levelUp: JiuJitsuLevelUp?
     @State private var failed = false
 
     /// Days that can be logged: today back to a week ago.
@@ -28,7 +29,7 @@ struct JiuJitsuSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: HTSSpacing.space6) {
-                    if let levelUp { levelUpView(levelUp) } else { form }
+                    form
                 }
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
@@ -37,10 +38,8 @@ struct JiuJitsuSheet: View {
             .navigationTitle("Treino de jiu-jitsu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if levelUp == nil {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancelar") { dismiss() }.tint(Color.hts.primary)
-                    }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancelar") { dismiss() }.tint(Color.hts.primary)
                 }
             }
         }
@@ -82,22 +81,6 @@ struct JiuJitsuSheet: View {
             .disabled(saving)
     }
 
-    private func levelUpView(_ levelUp: JiuJitsuLevelUp) -> some View {
-        VStack(alignment: .leading, spacing: HTSSpacing.space5) {
-            HStack(spacing: HTSSpacing.space4) {
-                if let rank = levelUp.rank { RankBadge(rank: rank).accessibilityHidden(true) }
-                VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                    Text("Nível \(levelUp.level)").htsTextStyle(.uiSection).monospacedDigit()
-                        .foregroundStyle(Color.hts.text)
-                    if let rank = levelUp.rank {
-                        Text(verbatim: rank.label).htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-                    }
-                }
-            }
-            HTSButton("Fechar", kind: .ghost) { dismiss() }
-        }
-    }
-
     private static func dayTitle(back: Int, day: LocalDate) -> Text {
         switch back {
         case 0: Text("Hoje")
@@ -110,11 +93,12 @@ struct JiuJitsuSheet: View {
         guard !saving else { return }
         saving = true
         defer { saving = false }
-        let result = await model.recordJiuJitsu(minutes: minutes, on: day, today: today)
+        let levelUp = await model.recordJiuJitsu(minutes: minutes, on: day, today: today)
         failed = model.jiuJitsuError
         guard !failed else { return }
         app.noteLocalChange()
-        if let result { levelUp = result } else { dismiss() }
+        if let levelUp { onLevelUp(levelUp) }
+        dismiss()
     }
 }
 

@@ -9,6 +9,11 @@ struct HomeScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     /// `-HTSOpenJiuJitsu YES` opens the form (screenshots).
     @State private var recordingJiuJitsu = UserDefaults.standard.bool(forKey: "HTSOpenJiuJitsu")
+    /// The level-up on screen (docs/decisions/0048).
+    @State private var levelUp: LevelUp? = Self.demoLevelUp
+    /// A level-up of the jiu-jitsu sheet, held until the sheet is gone: a cover presented while a sheet is going
+    /// away can be dropped.
+    @State private var levelUpAfterSheet: LevelUp?
 
     var body: some View {
         ScreenScaffold(title: "Home", showsSessionBar: false) {
@@ -41,9 +46,34 @@ struct HomeScreen: View {
             await model.load()
             self.model = model
         }
-        .sheet(isPresented: $recordingJiuJitsu) {
-            if let model { JiuJitsuSheet(model: model) }
+        .sheet(isPresented: $recordingJiuJitsu, onDismiss: showLevelUpAfterSheet) {
+            if let model { JiuJitsuSheet(model: model) { levelUpAfterSheet = $0 } }
         }
+        // Habits: the model publishes the level-up of a mark.
+        .onChange(of: model?.levelUp) { _, new in
+            if let new { levelUp = new }
+        }
+        .fullScreenCover(item: $levelUp) { shown in
+            LevelUpView(levelUp: shown) {
+                levelUp = nil
+                model?.clearLevelUp()
+            }
+        }
+    }
+
+    private func showLevelUpAfterSheet() {
+        guard let pending = levelUpAfterSheet else { return }
+        levelUpAfterSheet = nil
+        levelUp = pending
+    }
+
+    /// `-HTSDemoLevelUp YES` (or `rank`) opens the window with sample data (screenshots).
+    private static var demoLevelUp: LevelUp? {
+        #if DEBUG
+            LevelUp.requestedDemo
+        #else
+            nil
+        #endif
     }
 
     /// A workout in progress, a paused arc or no arc take the full width; the next workout is a tile beside the level.

@@ -96,7 +96,7 @@ O deploy é automático a cada push na `main` (`render.yaml`, ADR 0025). Para cr
 - O visual do app segue `docs/design/app-design-system.md`, com tokens em `packages/design-tokens/app-tokens.json`. O site (`apps/web`) usa os mesmos tokens; a marca (peças e vestuário) usa `tokens.json`.
 - `make ios-*` escolhe o simulador pelo nome, através de `scripts/ios-simulator-id.sh`. Para usar outro aparelho: `make ios-test SIMULATOR="iPhone 17 Pro"`.
 - Argumentos de lançamento em Debug: `-HTSInitialTab profile` abre numa aba (`home`, `arcs`, `journal`, `profile`); `-HTSSeedDemo YES` cria arcos e um treino de exemplo numa sessão local, sem login; `-HTSDemoActivities YES` acrescenta atividades do Garmin de exemplo.
-- `-HTSOpenPage habits` (Debug) abre uma página sobre a Home: `account`, `trainingSettings`, `battle`, `titles`, `attributes`, `habits`, `integrations`, `progress`, `evolution`. `-HTSOpenJiuJitsu YES` abre o registro de jiu-jitsu. A fonte do app é a do sistema.
+- `-HTSOpenPage habits` (Debug) abre uma página sobre a Home: `account`, `trainingSettings`, `battle`, `titles`, `attributes`, `habits`, `integrations`, `progress`, `evolution`. `-HTSOpenJiuJitsu YES` abre o registro de jiu-jitsu. `-HTSDemoLevelUp YES` abre a janela de nível com dados de exemplo (`-HTSDemoLevelUp rank` mostra a variante com rank novo). A fonte do app é a do sistema.
 
 ## Comandos
 

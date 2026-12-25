@@ -24,7 +24,8 @@ XP de treino.
 - Só dá para marcar hoje ou ontem, e ontem só no detalhe do hábito. A data de criação não limita a marcação: um
   hábito criado hoje pode marcar ontem.
 - Tudo é derivado das marcações (0010). Desmarcar um dia no meio de uma sequência a parte em duas e o XP muda junto,
-  sem aviso: a subida de XP e de nível é silenciosa.
+  sem aviso: a subida de XP e de nível é silenciosa. (Desde a 0048, marcar um hábito que faz o nível subir abre a
+  janela do Sistema; desmarcar continua sem aviso.)
 - Hábito excluído deixa de aparecer e de ser marcado, mas as marcações dele seguem contando para o XP passado.
 
 ## Consequências

@@ -16,7 +16,8 @@ militar (Recruta a Herói de Guerra) e a volta de prestígio da 0041 saem. Chego
   reinicia; acima do nível 30 o rank é sempre S.
 - `progressHistory` (TS) e `Progression.history` (Swift) devolvem `totalXp`, `level` e `rank`, sem `prestige`.
 - `ProgressService.Completion`: `leveledUp` compara o nível e `rankedUp` compara o rank. A tela de novo rank aparece
-  de D a S; subir de nível já em S não mostra essa tela.
+  de D a S; subir de nível já em S não mostra essa tela. (Desde a 0048 não há tela separada: a janela do Sistema
+  aparece em toda subida de nível e mostra o rank novo quando ele muda.)
 - Só a estrutura de ranks por letra vem do anime: nenhuma arte, nome de personagem ou marca.
 - A regra roda em TS e Swift com `athlete-level.json`, `rank-for-level.json` e `progress-history.json`. Tudo segue
   derivado dos registros (0010): sem coluna nova e sem migração.

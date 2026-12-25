@@ -50,45 +50,65 @@ final class HomeModel {
     /// The last mark or unmark failed to save (the card shows an error line).
     private(set) var habitError = false
 
-    /// Marks or unmarks today for a habit and reloads the list. Returns whether the change was saved.
+    /// The level-up the last habit mark caused, for the "Sistema" window (docs/decisions/0048). The Home clears it
+    /// when the window closes. A jiu-jitsu level-up is returned by `recordJiuJitsu`, not published here.
+    private(set) var levelUp: LevelUp?
+    /// A habit tap is being saved; a second tap waits for it (a double tap would show the window twice).
+    private var toggling = false
+
+    func clearLevelUp() { levelUp = nil }
+
+    /// Marks or unmarks today for a habit and reloads the list. Returns whether the change was saved; a tap that
+    /// arrives while another is being saved is ignored. A mark that makes the athlete level up publishes `levelUp`;
+    /// unmarking never does.
     @discardableResult
     func toggle(_ habitId: UUID, today: LocalDate = .today) async -> Bool {
+        guard !toggling else { return false }
+        toggling = true
+        defer { toggling = false }
         habitError = false
         let repository = HabitRepository(database)
+        let marking: Bool
+        let result: LevelUp?
         do {
             let current = try await repository.active(athleteId: athleteId, today: today)
             guard let habit = current.first(where: { $0.id == habitId }) else { return false }
-            try await repository.setDone(habitId: habitId, on: today, done: !habit.doneToday, today: today)
+            marking = !habit.doneToday
+            result = try await LevelUpTracker(database: database, athleteId: athleteId).around {
+                try await repository.setDone(habitId: habitId, on: today, done: marking, today: today)
+            }
         } catch {
             habitError = true
             return false
         }
         await loadHabits(today: today)
+        // A cycle changes the XP either way; a failed read keeps the level the Home already shows.
+        if let after = try? await ProgressService(database).history(athleteId: athleteId).history { history = after }
+        if marking, let result { levelUp = result }
         return true
     }
 
     /// The last jiu-jitsu log failed to save (the sheet shows an error line).
     private(set) var jiuJitsuError = false
 
-    /// Logs a jiu-jitsu class and refreshes the level. Returns the new level (and the new rank, if it
-    /// changed) when the log made the athlete level up; nil when it did not or when the save failed (see `jiuJitsuError`).
-    func recordJiuJitsu(minutes: Int, on day: LocalDate, today: LocalDate = .today) async -> JiuJitsuLevelUp? {
+    /// Logs a jiu-jitsu class and refreshes the level. Returns the level-up when the log made the athlete level up;
+    /// nil when it did not or when the save failed (see `jiuJitsuError`). The caller shows the window.
+    func recordJiuJitsu(minutes: Int, on day: LocalDate, today: LocalDate = .today) async -> LevelUp? {
         jiuJitsuError = false
-        let service = ProgressService(database)
-        let before = try? await service.history(athleteId: athleteId).history
+        let result: LevelUp?
         do {
-            _ = try await JiuJitsuRepository(database).record(
-                athleteId: athleteId, on: day, minutes: minutes, today: today)
+            result = try await LevelUpTracker(database: database, athleteId: athleteId).around {
+                _ = try await JiuJitsuRepository(database).record(
+                    athleteId: athleteId, on: day, minutes: minutes, today: today)
+            }
         } catch {
             jiuJitsuError = true
             return nil
         }
         // The log is saved; a failed read only skips the level-up.
-        guard let before, let after = try? await service.history(athleteId: athleteId).history else { return nil }
-        history = after
+        if let after = try? await ProgressService(database).history(athleteId: athleteId).history { history = after }
         await loadTrainedDays()
-        guard after.level > before.level else { return nil }
-        return JiuJitsuLevelUp(level: after.level, rank: after.rank == before.rank ? nil : after.rank)
+        return result
     }
 
     /// The XP bar of the current level.
@@ -133,11 +153,4 @@ final class HomeModel {
             next = nil
         }
     }
-}
-
-/// A level (and maybe a rank) reached by logging jiu-jitsu.
-struct JiuJitsuLevelUp: Hashable {
-    let level: Int
-    /// Only when the rank changed.
-    let rank: Rank?
 }

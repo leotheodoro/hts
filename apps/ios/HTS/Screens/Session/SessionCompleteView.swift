@@ -3,8 +3,8 @@ import HTSDomain
 import HTSPersistence
 import SwiftUI
 
-/// "Treino concluído": XP earned, level bar, sets, volume, time, records and the next workout. A new rank gets its own
-/// screen first.
+/// "Treino concluído": XP earned, level bar, sets, volume, time, records and the next workout. A level-up shows the
+/// "Sistema" window first (docs/decisions/0048).
 struct SessionCompleteView: View {
     let completion: ProgressService.Completion
     /// The arc that became current because this session closed the previous one.
@@ -12,7 +12,7 @@ struct SessionCompleteView: View {
     let nextWorkout: String?
     let onClose: () -> Void
 
-    @State private var showsRankUp: Bool
+    @State private var levelUp: LevelUp?
 
     init(
         completion: ProgressService.Completion, promotedArc: Arc?, nextWorkout: String?, onClose: @escaping () -> Void
@@ -21,12 +21,12 @@ struct SessionCompleteView: View {
         self.promotedArc = promotedArc
         self.nextWorkout = nextWorkout
         self.onClose = onClose
-        _showsRankUp = State(initialValue: completion.rankedUp)
+        _levelUp = State(initialValue: LevelUp(completion: completion))
     }
 
     var body: some View {
-        if showsRankUp {
-            RankUpView(rank: completion.after.rank, level: completion.after.level) { showsRankUp = false }
+        if let levelUp {
+            LevelUpView(levelUp: levelUp) { self.levelUp = nil }
         } else {
             summary
         }
@@ -205,37 +205,5 @@ struct XPProgressCard: View {
             Spacer()
             Text(verbatim: value).htsTextStyle(.dataSm)
         }
-    }
-}
-
-/// Moment screen for a new rank (E → D … → S), different from a new level.
-struct RankUpView: View {
-    let rank: Rank
-    let level: Int
-    let onContinue: () -> Void
-
-    var body: some View {
-        VStack(spacing: HTSSpacing.space6) {
-            Spacer()
-            Text("Novo rank").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-            RankMark(rank: rank)
-            Text("Nível \(level)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
-            Spacer()
-            HTSButton("Continuar", action: onContinue)
-        }
-        .padding(HTSSpacing.space5)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.hts.background)
-    }
-}
-
-/// The big rank letter of the moment screen.
-private struct RankMark: View {
-    let rank: Rank
-
-    var body: some View {
-        Text(verbatim: rank.id.rawValue).htsTextStyle(.uiMark)
-            .foregroundStyle(rank.id.color)
-            .accessibilityLabel(rank.label)
     }
 }
