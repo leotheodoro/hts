@@ -18,7 +18,7 @@ struct VideoButton: View {
         } label: {
             Image(systemName: "play.circle").frame(width: 44, height: 44)
         }
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
         .accessibilityLabel("Ver vídeo de \(exerciseName)")
         .sheet(isPresented: $showing) {
             if let video = YouTubeVideo(url: url) {
@@ -39,7 +39,7 @@ private struct VideoPlayerSheet: View {
     var body: some View {
         VStack(spacing: HTSSpacing.space4) {
             HStack(spacing: HTSSpacing.space2) {
-                Text(verbatim: exerciseName).htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary).lineLimit(2)
+                Text(verbatim: exerciseName).htsTextStyle(.uiSection).foregroundStyle(Color.hts.text).lineLimit(2)
                 Spacer(minLength: 0)
                 IconButton(symbol: "xmark", label: "Fechar vídeo") { dismiss() }
             }

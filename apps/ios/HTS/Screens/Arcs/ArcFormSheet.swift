@@ -120,7 +120,7 @@ struct ArcFormSheet: View {
             FieldLabel(text: "Treinos")
             ForEach(Array(draft.wrappedValue.templates.enumerated()), id: \.element.id) { index, item in
                 HStack(spacing: HTSSpacing.space3) {
-                    Text(verbatim: TemplateLetter.letter(at: index)).htsTextStyle(.data)
+                    Text(verbatim: TemplateLetter.letter(at: index)).htsTextStyle(.data).foregroundStyle(Color.hts.text)
                         .frame(width: 32)
                     TextField(
                         "Nome do treino",
@@ -154,7 +154,7 @@ struct ArcFormSheet: View {
                     .accessibilityLabel("Remover \(item.name)")
                 }
 
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
             }
             HStack(spacing: HTSSpacing.space3) {
                 HTSButton("Adicionar treino", kind: .ghost) {
@@ -207,7 +207,7 @@ struct ArcFormSheet: View {
         HStack {
             Text(label).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             Spacer()
-            Text(value).htsTextStyle(.dataSm).foregroundStyle(Color.hts.primary)
+            Text(value).htsTextStyle(.dataSm).foregroundStyle(Color.hts.text)
         }
     }
 

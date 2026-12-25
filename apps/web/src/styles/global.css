@@ -1,5 +1,5 @@
 /* Site rules (docs/decisions/0044, same look as the app, docs/design/app-design-system.md): black background,
-   white as the main color, rounded cards and capsule controls, system font; no shadow, gradient or glow.
+   blue as the main color (docs/decisions/0047), light text, rounded cards and capsule controls, system font; no shadow, gradient or glow.
    Values come from app-tokens.json as custom properties (src/tokens.ts). */
 
 *,
@@ -10,7 +10,7 @@
 
 html {
   background: var(--background);
-  color: var(--primary);
+  color: var(--text);
   font-family: var(--font-system);
   font-size: 16px;
   line-height: 1.45;
@@ -107,7 +107,7 @@ img {
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
-  color: var(--primary);
+  color: var(--text);
 }
 
 .chip {
@@ -117,7 +117,7 @@ img {
   padding: var(--space-2) var(--space-4);
   border-radius: 999px;
   background: var(--surface-raised);
-  color: var(--primary);
+  color: var(--text);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -194,7 +194,7 @@ img {
 
 .doc p,
 .doc li {
-  color: var(--primary);
+  color: var(--text);
   font-size: 16px;
   line-height: 1.55;
 }

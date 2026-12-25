@@ -1,6 +1,6 @@
 # 0043 · Visual minimalista do app, separado da marca
 
-Data: 2026-12-17 · Status: aceita (decisão do Leo). Substitui a 0022 (barra de abas própria) e a parte do app em `docs/design/design-system.md`.
+Data: 2026-12-17 · Status: aceita (decisão do Leo). Substitui a 0022 (barra de abas própria) e a parte do app em `docs/design/design-system.md`. A cor principal branca foi substituída pela 0047 (azul).
 
 ## Contexto
 O Leo não quer mais o visual "quadrado e vermelho". A referência é o app Dropset: preto, branco como cor principal, cantos arredondados, pouca informação por card, perto do UI kit atual da Apple. O objetivo é ser minimalista, sem poluição visual.

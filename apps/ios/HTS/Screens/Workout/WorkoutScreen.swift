@@ -103,7 +103,7 @@ struct WorkoutScreen: View {
 }
 
 /// EVOLUÇÃO of a treino teste (#216): the run before and the last one, side by side, with the difference. Better in
-/// `primary`, worse in `secondary`.
+/// `text`, worse in `secondary`.
 struct EvolutionTable: View {
     let evolution: TestEvolution
 
@@ -121,12 +121,12 @@ struct EvolutionTable: View {
                     .htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
                     ForEach(evolution.rows, id: \.name) { row in
                         GridRow {
-                            Text(verbatim: row.name).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
+                            Text(verbatim: row.name).htsTextStyle(.body).foregroundStyle(Color.hts.text)
                                 .multilineTextAlignment(.leading)
                             if evolution.previousDate != nil { value(row.previous, color: Color.hts.secondary) }
-                            value(row.latest, color: Color.hts.primary)
+                            value(row.latest, color: Color.hts.text)
                             if evolution.previousDate != nil {
-                                value(row.delta, color: row.trend == .better ? Color.hts.primary : Color.hts.secondary)
+                                value(row.delta, color: row.trend == .better ? Color.hts.text : Color.hts.secondary)
                             }
                         }
                     }

@@ -53,7 +53,7 @@ struct ActivityDetailSheet: View {
                     Text("Atividades do Garmin dão XP, mas não contam para a meta da semana nem para a sequência.")
                         .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
             }

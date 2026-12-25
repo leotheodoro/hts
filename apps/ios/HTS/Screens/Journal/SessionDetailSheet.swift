@@ -49,7 +49,7 @@ struct SessionDetailSheet: View {
                     correctionSection
                     if corrections == nil { deleteSection }
                 }
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
             }
@@ -107,7 +107,7 @@ struct SessionDetailSheet: View {
                                 Text("não marcada").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                             }
                         }
-                        .foregroundStyle(set.completed ? Color.hts.primary : Color.hts.secondary)
+                        .foregroundStyle(set.completed ? Color.hts.text : Color.hts.secondary)
                     }
                 }
             }
@@ -158,7 +158,7 @@ struct SessionDetailSheet: View {
             }
             Spacer()
         }
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
     }
 
     @ViewBuilder private var correctionSection: some View {

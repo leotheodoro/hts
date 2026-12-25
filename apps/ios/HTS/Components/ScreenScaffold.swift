@@ -51,7 +51,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { if showsSessionBar { ActiveSessionBar() } }
         .background(Color.hts.background)
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
     }
 }
 
@@ -87,7 +87,7 @@ struct DetailScaffold<Content: View>: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { ActiveSessionBar() }
         .background(Color.hts.background)
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
     }
 }
 
@@ -99,7 +99,7 @@ struct PlaceholderCard: View {
     var body: some View {
         HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                Text(label).htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
+                Text(label).htsTextStyle(.uiSection).foregroundStyle(Color.hts.text)
                 Text(text).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
         }

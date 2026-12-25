@@ -12,7 +12,7 @@ struct DotCalendar: View {
             ForEach(Self.months(until: today), id: \.self) { first in
                 VStack(spacing: HTSSpacing.space3) {
                     Text(Self.name(of: first))
-                        .htsTextStyle(.label).foregroundStyle(Color.hts.primary)
+                        .htsTextStyle(.label).foregroundStyle(Color.hts.text)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 0) {
                         ForEach(Array(Self.cells(of: first).enumerated()), id: \.offset) { _, day in
                             dot(day).frame(height: HTSSpacing.space3)

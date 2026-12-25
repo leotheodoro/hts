@@ -83,13 +83,9 @@ struct HomeScreen: View {
     @ViewBuilder private func levelTile(_ model: HomeModel) -> some View {
         if let history = model.history, let level = model.levelProgress {
             NavigationLink(value: Route.progress) {
-                tile(history.rank.label, "\(history.totalXp) / \(level.end) XP") {
-                    HStack(alignment: .firstTextBaseline, spacing: HTSSpacing.space1) {
-                        Text("Nível").htsTextStyle(.body).foregroundStyle(Color.hts.secondary)
-                        Text(verbatim: "\(history.level)").htsTextStyle(.uiDisplay)
-                        Spacer(minLength: 0)
-                    }
-                    .frame(height: 64)
+                // The rank mark carries the rank and its colour (docs/decisions/0047), beside the ring of the next workout.
+                tile(String(localized: "Nível \(history.level)"), "\(history.totalXp) / \(level.end) XP") {
+                    RankBadge(rank: history.rank).frame(height: 64)
                 }
             }
             .buttonStyle(.plain)
@@ -103,6 +99,7 @@ struct HomeScreen: View {
             NavigationLink(value: Route.progress) {
                 HTSCard {
                     HStack(spacing: HTSSpacing.space4) {
+                        RankBadge(rank: history.rank).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                             Text(verbatim: history.rank.label).htsTextStyle(.bodyStrong)
                             Text(verbatim: "\(history.totalXp) / \(level.end) XP").htsTextStyle(.caption)
@@ -251,7 +248,7 @@ struct HomeScreen: View {
         HStack(spacing: HTSSpacing.space3) {
             HabitCheckbox(done: summary.doneToday)
             Text(verbatim: summary.habit.name).htsTextStyle(.body)
-                .foregroundStyle(summary.doneToday ? Color.hts.secondary : Color.hts.primary)
+                .foregroundStyle(summary.doneToday ? Color.hts.secondary : Color.hts.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: HTSSpacing.space1) {
                 Text(

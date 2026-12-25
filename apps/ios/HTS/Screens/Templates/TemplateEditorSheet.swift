@@ -109,7 +109,7 @@ private struct BlockEditor: View {
                         Text(block.kind.label).htsTextStyle(.uiSection)
                         Image(systemName: "chevron.down")
                     }
-                    .foregroundStyle(Color.hts.primary)
+                    .foregroundStyle(Color.hts.text)
                     .frame(minHeight: 44)
                 }
                 VStack(alignment: .leading, spacing: HTSSpacing.space2) {
@@ -169,7 +169,7 @@ private struct ExerciseEditor: View {
                 TextField("Exercício", text: $exercise.name)
                     .focused($nameFocused)
                     .htsTextStyle(.bodyStrong)
-                    .foregroundStyle(Color.hts.primary)
+                    .foregroundStyle(Color.hts.text)
                     .frame(minHeight: 44)
                     .textInputAutocapitalization(.words)
                 IconButton(symbol: "xmark", label: "Remover exercício", action: onRemove)
@@ -182,7 +182,7 @@ private struct ExerciseEditor: View {
                             exercise.unit = suggestion.unit
                             nameFocused = false
                         } label: {
-                            Text(verbatim: suggestion.name).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
+                            Text(verbatim: suggestion.name).htsTextStyle(.body).foregroundStyle(Color.hts.text)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         }
                     }
@@ -201,7 +201,7 @@ private struct ExerciseEditor: View {
                 } label: {
                     VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                         FieldLabel(text: "Unid.")
-                        Text(exercise.unit.shortLabel).htsTextStyle(.dataSm).foregroundStyle(Color.hts.primary)
+                        Text(exercise.unit.shortLabel).htsTextStyle(.dataSm).foregroundStyle(Color.hts.text)
                             .frame(minHeight: 44)
                     }
                 }
@@ -224,7 +224,7 @@ private struct ExerciseEditor: View {
                 ) { Text("Observações") }
                 .lineLimit(1...4)
                 .htsTextStyle(.caption)
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
                 .padding(HTSSpacing.space2)
                 .frame(minHeight: 44)
                 .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
@@ -262,7 +262,7 @@ private struct SmallField: View {
             TextField(text: $text, prompt: Text(prompt).foregroundStyle(Color.hts.tertiary)) { Text(label) }
                 .keyboardType(keyboard)
                 .htsTextStyle(.dataSm)
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
                 .padding(.horizontal, HTSSpacing.space2)
                 .frame(minHeight: 44)
                 .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
@@ -301,7 +301,7 @@ struct IconButton: View {
             Image(systemName: symbol).font(.hts(.bodyStrong)).frame(width: 44, height: 44)
                 .background(Color.hts.surfaceRaised, in: .circle)
         }
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
         .accessibilityLabel(label)
     }
 }

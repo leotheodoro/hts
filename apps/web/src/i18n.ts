@@ -23,7 +23,7 @@ export const copy = {
     soon: "Em breve na App Store",
     hero: {
       image: "/screens/home.png",
-      imageAlt: "Tela inicial com rank, XP, a Batalha e o treino em andamento",
+      imageAlt: "Tela inicial com o próximo treino, o rank, o nível e o calendário de treinos",
       title: ["Treine.", "Não bata."],
       lead: "Preparação física para jiu-jitsu, série por série. Cada série concluída vira XP, nível, rank e atributos.",
     },
@@ -102,7 +102,7 @@ export const copy = {
     soon: "Coming soon to the App Store",
     hero: {
       image: "/screens/home.png",
-      imageAlt: "Home screen with rank, XP, the Battle and the workout in progress",
+      imageAlt: "Home screen with the next workout, rank, level and the training calendar",
       title: ["Train.", "Never tap."],
       lead: "Strength and conditioning for jiu-jitsu, set by set. Every completed set becomes XP, level, rank and attributes.",
     },

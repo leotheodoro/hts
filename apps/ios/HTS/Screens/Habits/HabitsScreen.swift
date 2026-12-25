@@ -13,7 +13,7 @@ struct HabitsScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Hábitos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Hábitos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             HTSCard {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -26,7 +26,7 @@ struct HabitsScreen: View {
                         NavigationLink(value: Route.habit(summary.id)) {
                             HStack {
                                 Text(verbatim: summary.habit.name).htsTextStyle(.body).foregroundStyle(
-                                    Color.hts.primary
+                                    Color.hts.text
                                 )
                                 .multilineTextAlignment(.leading)
                                 Spacer()

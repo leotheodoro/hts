@@ -33,7 +33,7 @@ struct HTSTextField: View {
             }
             .textContentType(contentType)
             .htsTextStyle(.body)
-            .foregroundStyle(Color.hts.primary)
+            .foregroundStyle(Color.hts.text)
             .padding(.horizontal, HTSSpacing.space4)
             .frame(minHeight: 52)
             .background(Color.hts.surfaceRaised, in: .hts(HTSRadius.md))
@@ -79,7 +79,7 @@ struct RowMark<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        content.htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.primary)
+        content.htsTextStyle(.bodyStrong).foregroundStyle(Color.hts.text)
             .frame(width: 44, height: 44)
             .background(Color.hts.surfaceRaised, in: .circle)
     }

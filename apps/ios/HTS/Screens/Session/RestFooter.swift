@@ -19,7 +19,7 @@ struct RestFooter: View {
                         }
                         Spacer()
                         Text(verbatim: RestTimer.format(rest.remaining(at: context.date)))
-                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.primary)
+                            .htsTextStyle(.uiDisplay).foregroundStyle(Color.hts.text)
                             .accessibilityLabel("Descanso restante")
                     }
                     ProgressBar(value: rest.progress(at: context.date))
@@ -46,6 +46,6 @@ struct RestFooter: View {
             Text(title).htsTextStyle(.bodyStrong).frame(maxWidth: .infinity, minHeight: 44)
                 .background(Color.hts.surfaceRaised, in: .capsule)
         }
-        .foregroundStyle(Color.hts.primary)
+        .foregroundStyle(Color.hts.text)
     }
 }

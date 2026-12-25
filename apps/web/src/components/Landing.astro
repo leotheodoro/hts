@@ -46,7 +46,7 @@ const t = copy[lang];
       {
         t.ranks.list.map(([id, level]) => (
           <li>
-            <span class="rank-id num">{id}</span>
+            <span class="rank-id num" style={`color: var(--rank-${id.toLowerCase()})`}>{id}</span>
             <span class="label num">{t.ranks.levelLabel} {level}</span>
           </li>
         ))

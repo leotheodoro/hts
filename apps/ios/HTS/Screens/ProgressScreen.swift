@@ -11,7 +11,7 @@ struct ProgressScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Progresso").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             if let athlete = app.athlete, let model {
                 currentCard(athlete, model)
                 section("Ranks") { ladderCard(model) }
@@ -74,7 +74,9 @@ struct ProgressScreen: View {
     }
 
     private func ladderRow(_ step: ProgressModel.Step) -> some View {
-        HStack(spacing: HTSSpacing.space3) {
+        // A locked rank dims its words, not its mark: the dimmed letter would lose its contrast (docs/decisions/0047).
+        let dim = step.state == .locked ? HTSOpacity.locked : 1
+        return HStack(spacing: HTSSpacing.space3) {
             RankBadge(rank: step.rank, compact: true).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
                 Text(verbatim: step.rank.label).htsTextStyle(.bodyStrong)
@@ -82,11 +84,11 @@ struct ProgressScreen: View {
                     Text(note).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                 }
             }
+            .opacity(dim)
             Spacer()
             Text(verbatim: "Nível \(step.rank.minLevel)").htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
-                .monospacedDigit()
+                .monospacedDigit().opacity(dim)
         }
-        .opacity(step.state == .locked ? HTSOpacity.locked : 1)
         .accessibilityElement(children: .combine)
     }
 
@@ -123,7 +125,7 @@ struct ProgressScreen: View {
                 .frame(width: 28, alignment: .trailing)
             Text(verbatim: change > 0 ? "+\(change)" : "=").htsTextStyle(.dataSm)
                 .monospacedDigit()
-                .foregroundStyle(change > 0 ? Color.hts.primary : Color.hts.secondary)
+                .foregroundStyle(change > 0 ? Color.hts.text : Color.hts.secondary)
                 .frame(width: 32, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)

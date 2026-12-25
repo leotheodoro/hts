@@ -7,6 +7,8 @@ public struct DesignCatalog: View {
     private let swatches: [(String, Color)] = [
         ("background", .hts.background), ("surface", .hts.surface), ("surface-raised", .hts.surfaceRaised),
         ("line", .hts.line), ("line-strong", .hts.lineStrong), ("track", .hts.track), ("primary", .hts.primary),
+        ("text", .hts.text), ("rank-e", .hts.rankE), ("rank-d", .hts.rankD),
+        ("rank-c", .hts.rankC), ("rank-b", .hts.rankB), ("rank-a", .hts.rankA), ("rank-s", .hts.rankS),
         ("secondary", .hts.secondary), ("tertiary", .hts.tertiary), ("danger", .hts.danger),
     ]
 
@@ -28,14 +30,14 @@ public struct DesignCatalog: View {
                     }
                 }
                 ForEach(HTSTextStyle.all, id: \.name) { style in
-                    Text(verbatim: "\(style.name) 62,5 kg").htsTextStyle(style).foregroundStyle(Color.hts.primary)
+                    Text(verbatim: "\(style.name) 62,5 kg").htsTextStyle(style).foregroundStyle(Color.hts.text)
                 }
                 HTSCard {
                     HStack(spacing: HTSSpacing.space4) {
                         HTSRing(value: 0.4) { Text(verbatim: "2").htsTextStyle(.data) }
                         Text(verbatim: "Trincheira").htsTextStyle(.uiSection)
                     }
-                    .foregroundStyle(Color.hts.primary)
+                    .foregroundStyle(Color.hts.text)
                 }
                 HTSButton("Iniciar treino") {}
                 HTSButton("Ver treino", kind: .ghost) {}

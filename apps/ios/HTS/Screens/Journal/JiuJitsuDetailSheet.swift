@@ -45,7 +45,7 @@ struct JiuJitsuDetailSheet: View {
                             Text("O XP deste treino sai da sua progressão.")
                         }
                 }
-                .foregroundStyle(Color.hts.primary)
+                .foregroundStyle(Color.hts.text)
                 .padding(.horizontal, HTSSpacing.space5)
                 .padding(.vertical, HTSSpacing.space4)
             }

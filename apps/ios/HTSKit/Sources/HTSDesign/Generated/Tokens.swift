@@ -13,16 +13,18 @@ public struct HTSColors: Sendable {
     public let surface = Color(.sRGB, red: 0.106, green: 0.106, blue: 0.125) // #1B1B20
     /// Sobre `surface` ou `background`: botão secundário, botão de ícone, campo, chip.
     public let surfaceRaised = Color(.sRGB, red: 0.169, green: 0.169, blue: 0.196) // #2B2B32
-    /// Borda fina de card e divisor. Decorativa.
-    public let line = Color(.sRGB, red: 0.165, green: 0.165, blue: 0.192) // #2A2A31
+    /// Borda fina de card e divisor, azulada. Decorativa.
+    public let line = Color(.sRGB, red: 0.137, green: 0.169, blue: 0.251) // #232B40
     /// Contorno de controle vazio, como o check de série.
     public let lineStrong = Color(.sRGB, red: 0.353, green: 0.353, blue: 0.396) // #5A5A65
     /// Trilho de anel e barra, ponto vazio do calendário.
     public let track = Color(.sRGB, red: 0.227, green: 0.227, blue: 0.263) // #3A3A43
-    /// Cor principal: texto, botão principal, progresso, item selecionado.
-    public let primary = Color(.sRGB, red: 1, green: 1, blue: 1) // #FFFFFF
+    /// Cor principal (azul): botão principal, progresso, item selecionado, aba ativa.
+    public let primary = Color(.sRGB, red: 0.231, green: 0.51, blue: 0.965) // #3B82F6
     /// Texto e ícone sobre `primary`.
     public let onPrimary = Color(.sRGB, red: 0.043, green: 0.043, blue: 0.059) // #0B0B0F
+    /// Texto principal.
+    public let text = Color(.sRGB, red: 0.949, green: 0.957, blue: 0.973) // #F2F4F8
     /// Texto de apoio (6:1 ou mais sobre `surface`).
     public let secondary = Color(.sRGB, red: 0.639, green: 0.639, blue: 0.682) // #A3A3AE
     /// Placeholder, chevron e ícone discreto (4.5:1 ou mais sobre `surface`).
@@ -33,6 +35,18 @@ public struct HTSColors: Sendable {
     public let garmin = Color(.sRGB, red: 0, green: 0.486, blue: 0.765) // #007CC3
     /// Texto sobre `garmin`.
     public let onGarmin = Color(.sRGB, red: 1, green: 1, blue: 1) // #FFFFFF
+    /// Selo do rank E.
+    public let rankE = Color(.sRGB, red: 0.612, green: 0.639, blue: 0.686) // #9CA3AF
+    /// Selo do rank D.
+    public let rankD = Color(.sRGB, red: 0.29, green: 0.871, blue: 0.502) // #4ADE80
+    /// Selo do rank C. Verde-água, longe do azul de `primary` e do Garmin.
+    public let rankC = Color(.sRGB, red: 0.176, green: 0.831, blue: 0.749) // #2DD4BF
+    /// Selo do rank B.
+    public let rankB = Color(.sRGB, red: 0.655, green: 0.545, blue: 0.98) // #A78BFA
+    /// Selo do rank A.
+    public let rankA = Color(.sRGB, red: 0.984, green: 0.573, blue: 0.235) // #FB923C
+    /// Selo do rank S.
+    public let rankS = Color(.sRGB, red: 0.98, green: 0.8, blue: 0.082) // #FACC15
 }
 
 extension Color {
@@ -89,6 +103,8 @@ public enum HTSOpacity {
     public static let locked: CGFloat = 0.4
     /// Área do radar de atributos.
     public static let radar: CGFloat = 0.15
+    /// Fundo do selo do rank, na cor do rank.
+    public static let rankFill: CGFloat = 0.18
 }
 
 /// Estilo de texto na fonte do sistema. `lineHeight` e `tracking` em pt.

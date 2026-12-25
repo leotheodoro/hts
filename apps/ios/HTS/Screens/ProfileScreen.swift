@@ -97,7 +97,7 @@ struct ProfileScreen: View {
             if let photoError {
                 Text(photoError).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
             }
-            Text(verbatim: name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text(verbatim: name).htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
                 .multilineTextAlignment(.center)
             Text(verbatim: subtitle(username: account?.username)).htsTextStyle(.caption)
                 .foregroundStyle(Color.hts.secondary)
@@ -154,7 +154,7 @@ struct ProfileScreen: View {
     private func row(_ title: LocalizedStringKey, _ route: Route) -> some View {
         NavigationLink(value: route) {
             HStack {
-                Text(title).htsTextStyle(.body).foregroundStyle(Color.hts.primary)
+                Text(title).htsTextStyle(.body).foregroundStyle(Color.hts.text)
                 Spacer()
                 Chevron()
             }
@@ -207,7 +207,7 @@ struct AccountScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Minha conta").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Minha conta").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             VStack(alignment: .leading, spacing: HTSSpacing.space5) {
                 HTSTextField(label: "Nome", text: $name, contentType: .name)
                 HTSTextField(label: "Username", text: $username, contentType: .username)
@@ -224,7 +224,7 @@ struct AccountScreen: View {
                 message(accountMessage)
             }
             VStack(alignment: .leading, spacing: HTSSpacing.space5) {
-                Text("Senha").htsTextStyle(.uiSection).foregroundStyle(Color.hts.primary)
+                Text("Senha").htsTextStyle(.uiSection).foregroundStyle(Color.hts.text)
                 HTSTextField(label: "Senha atual", text: $current, secure: true, contentType: .password)
                 HTSTextField(label: "Nova senha", text: $new, secure: true, contentType: .newPassword)
                 HTSTextField(
@@ -325,7 +325,7 @@ struct TrainingSettingsScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Configurações de treino").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Configurações de treino").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                 HTSStepper("Descanso padrão", value: $rest, in: 15...600, step: 15) {
                     RestTimer.format(TimeInterval($0))
@@ -371,10 +371,10 @@ struct TitlesScreen: View {
     var body: some View {
         DetailScaffold {
             HStack(alignment: .firstTextBaseline) {
-                Text("Conquistas").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+                Text("Conquistas").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
                 Spacer()
                 Text(verbatim: "\(titles.count)/\(TitleID.allCases.count)").htsTextStyle(.dataSm)
-                    .foregroundStyle(Color.hts.primary)
+                    .foregroundStyle(Color.hts.text)
             }
             HTSCard(vertical: HTSSpacing.space3) {
                 VStack(spacing: 0) {
@@ -384,7 +384,7 @@ struct TitlesScreen: View {
                             HabitCheckbox(done: unlocked != nil)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(id.name).htsTextStyle(.bodyStrong)
-                                    .foregroundStyle(unlocked != nil ? Color.hts.primary : Color.hts.secondary)
+                                    .foregroundStyle(unlocked != nil ? Color.hts.text : Color.hts.secondary)
                                 Text(id.condition).htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
                             }
                             Spacer(minLength: 0)
@@ -414,7 +414,7 @@ struct AttributesScreen: View {
 
     var body: some View {
         DetailScaffold {
-            Text("Atributos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("Atributos").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             HTSCard {
                 VStack(alignment: .leading, spacing: HTSSpacing.space4) {
                     ForEach(Attribute.allCases, id: \.self) { attribute in
@@ -451,7 +451,7 @@ struct BattleSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-            Text("A Batalha").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.primary)
+            Text("A Batalha").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
             HTSTextField(label: "Competição", text: $name, prompt: "Copa Hard To Submit")
             HTSDateField("Data", date: $date)
             if let battle, battle.daysUntil(.today) <= 0 {
