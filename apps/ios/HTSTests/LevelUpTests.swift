@@ -78,3 +78,46 @@ import Testing
         #expect(try #require(levelUp(end - 1, end)).id != (try #require(levelUp(end - 1, end))).id)
     }
 }
+
+/// The words of the window (pt-BR, no upper case, no exclamation).
+@Suite struct LevelUpTextTests {
+    let progression = Progression()
+
+    func levelUp(_ before: Int, _ after: Int) throws -> LevelUp {
+        try #require(
+            LevelUp(
+                before: progression.history([], extraXP: before), after: progression.history([], extraXP: after),
+                attributesBefore: [:], attributesAfter: [:]))
+    }
+
+    @Test func aNewLevelSaysSo() throws {
+        let result = try levelUp(progression.xpToComplete(level: 5) - 1, progression.xpToComplete(level: 5))
+        #expect(result.title == "Você subiu de nível")
+        #expect(result.announcement == "Você subiu de nível. Nível 6.")
+    }
+
+    @Test func aNewRankSaysSo() throws {
+        let result = try levelUp(progression.xpToComplete(level: 4) - 1, progression.xpToComplete(level: 4))
+        #expect(result.title == "Você subiu de rank")
+        #expect(result.announcement == "Você subiu de rank. Nível 5. Rank D.")
+    }
+
+    @Test func theNextRankLineNamesTheRankAndTheXp() throws {
+        let xp = progression.xpToComplete(level: 5)
+        let line = try #require(try levelUp(xp - 1, xp).nextRankLine)
+        #expect(line.hasPrefix("Faltam "))
+        #expect(line.hasSuffix(" XP para o Rank C"))
+        #expect(line.filter(\.isNumber) == String(progression.xpToComplete(level: 9) - xp))
+    }
+
+    @Test func atRankSThereIsNoNextRankLine() throws {
+        let xp = progression.xpToComplete(level: 29)
+        #expect(try levelUp(xp - 1, xp).nextRankLine == nil)
+    }
+
+    @Test func theDemoValuesExist() {
+        #expect(LevelUp.demo(rank: false).newRank == nil)
+        #expect(LevelUp.demo(rank: false).attributes.isEmpty == false)
+        #expect(LevelUp.demo(rank: true).newRank != nil)
+    }
+}

@@ -177,6 +177,18 @@
     },
     "Rank %@" : {
 
+    },
+    "Sistema" : {
+
+    },
+    "Você subiu de nível" : {
+
+    },
+    "Você subiu de rank" : {
+
+    },
+    "Faltam %@ XP para o %@" : {
+
     }
   },
   "version" : "1.0"

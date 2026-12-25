@@ -57,3 +57,55 @@ struct LevelUp: Hashable, Identifiable {
         }
     }
 }
+
+// MARK: - Words
+
+extension LevelUp {
+    /// A new rank is the bigger news, so it takes the title.
+    var title: String {
+        newRank == nil ? String(localized: "Você subiu de nível") : String(localized: "Você subiu de rank")
+    }
+
+    /// What VoiceOver says when the window opens.
+    var announcement: String {
+        var parts = [title, String(localized: "Nível \(level)")]
+        if let newRank { parts.append(newRank.label) }
+        return parts.map { "\($0)." }.joined(separator: " ")
+    }
+
+    /// "Faltam 1.576 XP para o Rank C"; nil at rank S.
+    var nextRankLine: String? {
+        guard let nextRank else { return nil }
+        let missing = nextRank.xpMissing.formatted(.number.locale(Locale(identifier: "pt_BR")))
+        return String(localized: "Faltam \(missing) XP para o \(nextRank.rank.label)")
+    }
+}
+
+// MARK: - Demo
+
+#if DEBUG
+    extension LevelUp {
+        /// `-HTSDemoLevelUp YES` opens the window over the Home with sample data; `-HTSDemoLevelUp rank` shows the
+        /// variant with a new rank (screenshots).
+        static var requestedDemo: LevelUp? {
+            guard let value = UserDefaults.standard.string(forKey: "HTSDemoLevelUp") else { return nil }
+            return demo(rank: value == "rank")
+        }
+
+        /// Level 5 to 6 inside rank D, or level 4 to 5 reaching rank D, after a strength workout.
+        static func demo(rank: Bool) -> LevelUp {
+            let progression = Progression()
+            let end = progression.xpToComplete(level: rank ? 4 : 5)
+            func attribute(_ xp: Int) -> AttributeLevel { AttributeLevel(xp: xp, level: progression.level(forXP: xp)) }
+            let before = progression.history([], extraXP: end - 40)
+            let after = progression.history([], extraXP: end + 120)
+            guard
+                let levelUp = LevelUp(
+                    before: before, after: after,
+                    attributesBefore: [.strength: attribute(520), .vitality: attribute(610)],
+                    attributesAfter: [.strength: attribute(680), .vitality: attribute(706)])
+            else { fatalError("the demo level-up must cross a level") }
+            return levelUp
+        }
+    }
+#endif

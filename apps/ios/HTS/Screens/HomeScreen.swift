@@ -9,6 +9,9 @@ struct HomeScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     /// `-HTSOpenJiuJitsu YES` opens the form (screenshots).
     @State private var recordingJiuJitsu = UserDefaults.standard.bool(forKey: "HTSOpenJiuJitsu")
+    /// The level-up on screen (docs/decisions/0048). It waits for the jiu-jitsu sheet to close: a cover presented
+    /// while a sheet is going away can be dropped.
+    @State private var levelUp: LevelUp? = Self.demoLevelUp
 
     var body: some View {
         ScreenScaffold(title: "Home", showsSessionBar: false) {
@@ -41,9 +44,27 @@ struct HomeScreen: View {
             await model.load()
             self.model = model
         }
-        .sheet(isPresented: $recordingJiuJitsu) {
+        .sheet(isPresented: $recordingJiuJitsu, onDismiss: { levelUp = model?.levelUp ?? levelUp }) {
             if let model { JiuJitsuSheet(model: model) }
         }
+        .onChange(of: model?.levelUp) { _, new in
+            if let new, !recordingJiuJitsu { levelUp = new }
+        }
+        .fullScreenCover(item: $levelUp) { shown in
+            LevelUpView(levelUp: shown) {
+                levelUp = nil
+                model?.clearLevelUp()
+            }
+        }
+    }
+
+    /// `-HTSDemoLevelUp YES` (or `rank`) opens the window with sample data (screenshots).
+    private static var demoLevelUp: LevelUp? {
+        #if DEBUG
+            LevelUp.requestedDemo
+        #else
+            nil
+        #endif
     }
 
     /// A workout in progress, a paused arc or no arc take the full width; the next workout is a tile beside the level.

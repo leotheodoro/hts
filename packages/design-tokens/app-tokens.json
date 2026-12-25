@@ -23,7 +23,8 @@
       { "name": "rank-c", "value": "#2DD4BF", "usage": "Selo do rank C. Verde-água, longe do azul de `primary` e do Garmin." },
       { "name": "rank-b", "value": "#A78BFA", "usage": "Selo do rank B." },
       { "name": "rank-a", "value": "#FB923C", "usage": "Selo do rank A." },
-      { "name": "rank-s", "value": "#FACC15", "usage": "Selo do rank S." }
+      { "name": "rank-s", "value": "#FACC15", "usage": "Selo do rank S." },
+      { "name": "window", "value": "#101826", "usage": "Fundo da janela de nível (ADR 0048)." }
     ]
   },
   "type": {
@@ -64,7 +65,8 @@
     "tokens": [
       { "name": "radius-sm", "value": "8px", "usage": "Quadrado pequeno de calendário." },
       { "name": "radius-md", "value": "14px", "usage": "Campo, rank." },
-      { "name": "radius-lg", "value": "26px", "usage": "Card." }
+      { "name": "radius-lg", "value": "26px", "usage": "Card." },
+      { "name": "radius-glow", "value": "24px", "usage": "Raio do brilho. Só na janela de nível (ADR 0048)." }
     ]
   },
   "stroke": {
@@ -80,7 +82,9 @@
       { "name": "opacity-scrim", "value": "0.7", "usage": "`background` sobre a foto fora da moldura, no recorte." },
       { "name": "opacity-locked", "value": "0.4", "usage": "Rank ainda não alcançado." },
       { "name": "opacity-radar", "value": "0.15", "usage": "Área do radar de atributos." },
-      { "name": "opacity-rank-fill", "value": "0.18", "usage": "Fundo do selo do rank, na cor do rank." }
+      { "name": "opacity-rank-fill", "value": "0.18", "usage": "Fundo do selo do rank, na cor do rank." },
+      { "name": "opacity-glow", "value": "0.5", "usage": "Brilho da borda e do número. Só na janela de nível (ADR 0048)." },
+      { "name": "opacity-glow-soft", "value": "0.16", "usage": "Clarão atrás da janela de nível (ADR 0048)." }
     ]
   }
 }

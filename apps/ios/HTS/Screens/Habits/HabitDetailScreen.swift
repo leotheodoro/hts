@@ -45,6 +45,9 @@ struct HabitDetailScreen: View {
             if let habit = summary?.habit { HabitNameSheet(target: .rename(habit)) }
         }
         .task(id: "\(habitId.uuidString)-\(app.dataVersion)") { await load() }
+        .fullScreenCover(item: $levelUp) { shown in
+            LevelUpView(levelUp: shown) { levelUp = nil }
+        }
     }
 
     private func statsCard(_ summary: HabitSummary) -> some View {

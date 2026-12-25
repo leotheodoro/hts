@@ -47,6 +47,8 @@ public struct HTSColors: Sendable {
     public let rankA = Color(.sRGB, red: 0.984, green: 0.573, blue: 0.235) // #FB923C
     /// Selo do rank S.
     public let rankS = Color(.sRGB, red: 0.98, green: 0.8, blue: 0.082) // #FACC15
+    /// Fundo da janela de nível (ADR 0048).
+    public let window = Color(.sRGB, red: 0.063, green: 0.094, blue: 0.149) // #101826
 }
 
 extension Color {
@@ -81,6 +83,8 @@ public enum HTSRadius {
     public static let md: CGFloat = 14
     /// Card.
     public static let lg: CGFloat = 26
+    /// Raio do brilho. Só na janela de nível (ADR 0048).
+    public static let glow: CGFloat = 24
 }
 
 /// Espessuras de traço, em pt.
@@ -105,6 +109,10 @@ public enum HTSOpacity {
     public static let radar: CGFloat = 0.15
     /// Fundo do selo do rank, na cor do rank.
     public static let rankFill: CGFloat = 0.18
+    /// Brilho da borda e do número. Só na janela de nível (ADR 0048).
+    public static let glow: CGFloat = 0.5
+    /// Clarão atrás da janela de nível (ADR 0048).
+    public static let glowSoft: CGFloat = 0.16
 }
 
 /// Estilo de texto na fonte do sistema. `lineHeight` e `tracking` em pt.
