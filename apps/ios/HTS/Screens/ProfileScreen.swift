@@ -141,7 +141,7 @@ struct ProfileScreen: View {
             VStack(spacing: 0) {
                 row("Minha conta", .account)
                 row("Configurações de treino", .trainingSettings)
-                row("A Batalha", .battle)
+                row("Campeonatos", .championships)
                 row("Conquistas", .titles)
                 row("Atributos", .attributes)
                 row("Hábitos", .habits)
@@ -357,12 +357,6 @@ struct TrainingSettingsScreen: View {
     }
 }
 
-struct BattleScreen: View {
-    var body: some View {
-        DetailScaffold { BattleSettings() }
-    }
-}
-
 /// Titles unlocked and still locked ("Conquistas").
 struct TitlesScreen: View {
     @Environment(AppModel.self) private var app
@@ -437,81 +431,6 @@ struct AttributesScreen: View {
         .task(id: app.dataVersion) {
             guard let athlete = app.athlete, let database = app.database else { return }
             attributes = (try? await ProgressService(database).attributeLevels(athleteId: athlete.id)) ?? [:]
-        }
-    }
-}
-
-/// Name, date and result of A Batalha.
-struct BattleSettings: View {
-    @Environment(AppModel.self) private var app
-    @State private var battle: Battle?
-    @State private var name = ""
-    @State private var date = Date.now
-    @State private var error: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: HTSSpacing.space4) {
-            Text("A Batalha").htsTextStyle(.uiTitle).foregroundStyle(Color.hts.text)
-            HTSTextField(label: "Competição", text: $name, prompt: "Copa Hard To Submit")
-            HTSDateField("Data", date: $date)
-            if let battle, battle.daysUntil(.today) <= 0 {
-                VStack(alignment: .leading, spacing: HTSSpacing.space2) {
-                    FieldLabel(text: "Resultado")
-                    Picker("Resultado", selection: Binding(get: { battle.result }, set: { save(result: $0) })) {
-                        Text("Sem resultado").tag(BattleResult?.none)
-                        ForEach(BattleResult.allCases, id: \.self) { Text($0.label).tag(BattleResult?.some($0)) }
-                    }
-                    .pickerStyle(.menu)
-                    .tint(Color.hts.primary)
-                }
-            }
-            if hasChanges {
-                HTSButton(battle == nil ? "Cadastrar Batalha" : "Salvar Batalha", kind: .ghost) {
-                    save(result: battle?.result)
-                }
-            }
-            if let error {
-                Text(verbatim: error).htsTextStyle(.caption).foregroundStyle(Color.hts.danger)
-            }
-        }
-        .task(id: app.athlete?.id) {
-            guard let database = app.database, let athlete = app.athlete else { return }
-            battle = try? await BattleRepository(database).current(athleteId: athlete.id, today: .today)
-            if let battle {
-                name = battle.name
-                date = battle.date.date
-            }
-        }
-    }
-
-    /// The save button only shows when the name or the date differ from what is saved (#88).
-    private var hasChanges: Bool {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return false }
-        guard let battle else { return true }
-        return trimmed != battle.name || LocalDate(date, in: .current) != battle.date
-    }
-
-    private func save(result: BattleResult?) {
-        guard let database = app.database, let athlete = app.athlete else { return }
-        Task {
-            do {
-                let localDate = LocalDate(date, in: .current)
-                let season = try await SeasonService(database).activeSeason(athleteId: athlete.id)
-                var updated =
-                    battle
-                    ?? Battle(
-                        id: UUIDv7.make(), athleteId: athlete.id, seasonId: season?.id, name: name, date: localDate,
-                        createdAt: .now)
-                updated.name = name.trimmingCharacters(in: .whitespaces)
-                updated.date = localDate
-                updated.result = result
-                try await BattleRepository(database).save(updated)
-                battle = updated
-                error = nil
-            } catch {
-                self.error = String(describing: error)
-            }
         }
     }
 }

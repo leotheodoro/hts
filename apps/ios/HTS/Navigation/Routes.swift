@@ -6,7 +6,8 @@ enum Route: Hashable {
     case workout(templateId: UUID)
     case account
     case trainingSettings
-    case battle
+    case championships
+    case championship(UUID)
     case titles
     case attributes
     case habits
@@ -19,7 +20,8 @@ enum Route: Hashable {
     /// Pages without an id, by case name.
     init?(pageName: String) {
         let pages: [String: Route] = [
-            "account": .account, "trainingSettings": .trainingSettings, "battle": .battle, "titles": .titles,
+            "account": .account, "trainingSettings": .trainingSettings, "championships": .championships,
+            "titles": .titles,
             "attributes": .attributes, "habits": .habits, "integrations": .integrations, "progress": .progress,
             "evolution": .evolution,
         ]
@@ -45,7 +47,8 @@ struct TabStack<Content: View>: View {
                         case .workout(let id): WorkoutScreen(templateId: id)
                         case .account: AccountScreen()
                         case .trainingSettings: TrainingSettingsScreen()
-                        case .battle: BattleScreen()
+                        case .championships: ChampionshipsScreen()
+                        case .championship(let id): ChampionshipDetailScreen(battleId: id)
                         case .titles: TitlesScreen()
                         case .attributes: AttributesScreen()
                         case .habits: HabitsScreen()

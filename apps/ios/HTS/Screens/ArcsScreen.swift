@@ -90,7 +90,7 @@ struct ArcsScreen: View {
 
 struct ArcRow: View {
     let summary: ArcService.Summary
-    /// The special arc in the week of A Batalha.
+    /// The special arc in the week of the nearest championship.
     var eve = false
 
     /// Paused until the athlete resumes it (#222): PAUSADO, never ATRASADO.

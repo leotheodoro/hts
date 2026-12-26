@@ -4,7 +4,7 @@ public enum BattleResult: String, Codable, Sendable, CaseIterable {
     case gold, silver, bronze, participation
 }
 
-/// A Batalha: the competition that closes the season (docs/product/handoff-produto.md, Arcos especiais).
+/// A championship registered by the athlete (Campeonatos).
 public struct Battle: Identifiable, Hashable, Sendable, Codable {
     public var id: UUID
     public var athleteId: UUID

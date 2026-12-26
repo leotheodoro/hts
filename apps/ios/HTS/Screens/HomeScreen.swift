@@ -22,7 +22,7 @@ struct HomeScreen: View {
         } content: {
             if app.athlete != nil, let model {
                 VStack(spacing: HTSSpacing.space3) {
-                    if let battle = model.battle, battle.daysUntil(.today) >= 0 { battleCard(battle) }
+                    if let battle = model.battle { battleCard(battle) }
                     if hasWideWorkout(model) {
                         workoutCard(model)
                         levelRow(model)
@@ -180,20 +180,31 @@ struct HomeScreen: View {
         }
     }
 
-    /// Countdown to A Batalha.
+    /// Countdown to the nearest championship, or a prompt to conclude a past one.
     private func battleCard(_ battle: Battle) -> some View {
         let days = battle.daysUntil(.today)
-        return HTSCard {
-            HStack(spacing: HTSSpacing.space4) {
-                VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                    Text(verbatim: battle.name).htsTextStyle(.bodyStrong)
-                    Text(battle.isEve(.today) ? "Semana da Véspera" : "A Batalha").htsTextStyle(.caption)
-                        .foregroundStyle(Color.hts.secondary)
+        let isFuture = days >= 0
+        return NavigationLink(value: Route.championship(battle.id)) {
+            HTSCard {
+                HStack(spacing: HTSSpacing.space4) {
+                    VStack(alignment: .leading, spacing: HTSSpacing.space1) {
+                        Text(verbatim: battle.name).htsTextStyle(.bodyStrong)
+                        if isFuture {
+                            Text(battle.isEve(.today) ? "Semana da Véspera" : "Campeonato")
+                                .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                        } else {
+                            Text("Concluir campeonato")
+                                .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if isFuture {
+                        Text(days == 0 ? "Hoje" : (days == 1 ? "1 dia" : "\(days) dias")).htsTextStyle(.data)
+                    }
                 }
-                Spacer(minLength: 0)
-                Text(days == 0 ? "Hoje" : (days == 1 ? "1 dia" : "\(days) dias")).htsTextStyle(.data)
             }
         }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 

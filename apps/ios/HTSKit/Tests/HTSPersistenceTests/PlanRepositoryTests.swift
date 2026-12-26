@@ -221,6 +221,56 @@ struct PlanFixture {
 }
 
 @Suite struct BattleRepositoryTests {
+    @Test func allReturnsLiveBattlesOrderedByDate() async throws {
+        let fixture = try await PlanFixture()
+        let repository = BattleRepository(fixture.database)
+        let future = Battle(
+            id: UUIDv7.make(), athleteId: fixture.athlete.id, seasonId: fixture.season.id,
+            name: "Copa A", date: LocalDate("2027-03-01")!, createdAt: fixture.now)
+        let pastNoResult = Battle(
+            id: UUIDv7.make(), athleteId: fixture.athlete.id, seasonId: fixture.season.id,
+            name: "Copa B", date: LocalDate("2026-10-01")!, createdAt: fixture.now)
+        let pastWithResult = Battle(
+            id: UUIDv7.make(), athleteId: fixture.athlete.id, seasonId: fixture.season.id,
+            name: "Copa C", date: LocalDate("2026-09-01")!, result: .gold, createdAt: fixture.now)
+        for b in [future, pastNoResult, pastWithResult] { try await repository.save(b) }
+        let all = try await repository.all(athleteId: fixture.athlete.id)
+        #expect(all.count == 3)
+        #expect(all[0].id == pastWithResult.id)
+        #expect(all[1].id == pastNoResult.id)
+        #expect(all[2].id == future.id)
+
+        try await repository.delete(pastWithResult.id)
+        let afterDelete = try await repository.all(athleteId: fixture.athlete.id)
+        #expect(afterDelete.count == 2)
+    }
+
+    @Test func findReturnsLiveBattleById() async throws {
+        let fixture = try await PlanFixture()
+        let repository = BattleRepository(fixture.database)
+        let battle = Battle(
+            id: UUIDv7.make(), athleteId: fixture.athlete.id, seasonId: fixture.season.id,
+            name: "Copa", date: LocalDate("2027-01-01")!, createdAt: fixture.now)
+        try await repository.save(battle)
+        let found = try await repository.find(id: battle.id)
+        #expect(found?.id == battle.id)
+
+        try await repository.delete(battle.id)
+        #expect(try await repository.find(id: battle.id) == nil)
+    }
+
+    @Test func deleteSetsSoftDelete() async throws {
+        let fixture = try await PlanFixture()
+        let repository = BattleRepository(fixture.database)
+        let battle = Battle(
+            id: UUIDv7.make(), athleteId: fixture.athlete.id, seasonId: fixture.season.id,
+            name: "Copa", date: LocalDate("2027-01-01")!, createdAt: fixture.now)
+        try await repository.save(battle)
+        try await repository.delete(battle.id)
+        #expect(try await repository.find(id: battle.id) == nil)
+        #expect(try await repository.current(athleteId: fixture.athlete.id, today: LocalDate("2026-12-01")!) == nil)
+    }
+
     @Test func currentIsTheNextOneOrTheLastWithoutResult() async throws {
         let fixture = try await PlanFixture()
         let repository = BattleRepository(fixture.database)

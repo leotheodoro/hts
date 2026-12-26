@@ -52,6 +52,10 @@
                 Battle(
                     id: UUIDv7.make(), athleteId: athleteId, seasonId: season.id, name: "Copa Hard To Submit",
                     date: today.adding(days: 5), createdAt: .now))
+            try await BattleRepository(database).save(
+                Battle(
+                    id: UUIDv7.make(), athleteId: athleteId, seasonId: season.id, name: "Copa Verão 2026",
+                    date: today.adding(days: -30), result: .gold, createdAt: .now))
             guard let first = try await service.summaries(athleteId: athleteId, seasonId: season.id).first,
                 let plan = try await PlanRepository(database).plan(arcId: first.arc.id),
                 var template = try await TemplateService(database).draft(templateId: plan.templates[0].template.id)
