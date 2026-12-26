@@ -24,12 +24,17 @@ Leveling.
   brilho para a cor do rank. A tela separada "Novo rank" deixa de existir.
 - Salto de mais de um nível mostra só o nível inicial e o final.
 - **Exceção de brilho, só nesta tela:** borda e número luminosos, um clarão radial atrás da janela e o rótulo
-  "Sistema" na cor de destaque. Tudo por tokens (`radius-glow`, `opacity-glow`, `opacity-glow-soft`, `window`). O
-  resto do app continua sem sombra, gradiente ou brilho (0043, 0047).
+  "Sistema" em azul (`primary`), sempre. Tudo por tokens (`radius-glow`, `radius-glow-inner`, `opacity-glow`,
+  `opacity-glow-soft`, `window`). O resto do app continua sem sombra, gradiente ou brilho (0043, 0047).
+- **Cor de rank fora do selo, só aqui:** quando o rank sobe, a borda e o brilho da janela usam a cor do rank novo.
+  Texto nunca usa cor de rank.
 - Reduzir Movimento mostra o estado final de uma vez; a vibração continua. O VoiceOver anuncia "Você subiu de nível.
   Nível N." (e o rank, quando muda) e lê cada atributo como "Força, mais 70, nível 3".
-- Nada é gravado: a janela nasce de duas leituras do progresso, antes e depois do registro (0010). Se uma leitura
-  falhar, o registro continua salvo e a janela só não aparece.
+- Nada é gravado: a janela nasce de duas leituras do progresso, antes e depois do registro (0010). Para hábito e
+  jiu-jitsu, as duas leituras e a gravação acontecem na mesma transação (`ProgressService.markHabit` e
+  `recordJiuJitsu`), então uma sincronização ou importação do Garmin não é confundida com o efeito do registro. Se
+  uma leitura falhar, o registro continua salvo e a janela só não aparece.
+- Um segundo toque no mesmo hábito, enquanto o primeiro ainda salva, é ignorado.
 - Desmarcar um hábito nunca mostra a janela. Marcar, desmarcar e marcar de novo mostra de novo: é verdade a cada vez
   e evita guardar "último nível visto".
 - Texto em pt-BR, sem caixa alta: nada de "LEVEL UP", arte ou marca do anime.

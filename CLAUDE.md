@@ -96,7 +96,7 @@ Depois de mudar app-tokens.json, progression.json, fixtures, rotas ou schema da 
 
 - Objetivo: minimalista, sem poluição visual (ADR 0043). Na dúvida, tire.
 - Tokens como única fonte: nunca escreva cor, tamanho ou espaçamento literal; use `Color.hts.*`, `Font.hts(...)`, `HTSSpacing`, `HTSRadius`. Mudou o visual? Mude app-tokens.json e rode `pnpm sync:shared`.
-- Azul (`primary`) é a cor principal: botão, progresso, seleção. Texto usa `text`, nunca `primary`. Cor de rank (`rank-e` a `rank-s`) só no selo do rank (ADR 0047). `danger` (vermelho) só em erro e exclusão.
+- Azul (`primary`) é a cor principal: botão, progresso, seleção. Texto usa `text`, nunca `primary`. Cor de rank (`rank-e` a `rank-s`) só no selo do rank (ADR 0047) e na borda e no brilho da janela de nível quando o rank sobe (ADR 0048). `danger` (vermelho) só em erro e exclusão.
 - Cantos arredondados (`HTSCard`, `.hts(HTSRadius.lg)`), botões em cápsula, barra de abas e botão voltar do sistema. Sem sombra, gradiente ou glow, exceto na janela de subida de nível (ADR 0048).
 - Fonte do sistema, sem caixa alta e sem zero à esquerda. Números com `.monospacedDigit()`.
 - Voz: sem emoji, sem exclamação, botões começam por verbo ("Iniciar treino").

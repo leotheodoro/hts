@@ -81,9 +81,9 @@ Também é preciso entrar no `gh` (`gh auth login`, com o escopo `project` para 
 - **Ícone**: ensō azul (`docs/design/app-icon.svg`). O site ainda usa o ícone antigo.
 - **Temporadas** (ADR 0042): só a Jiu-Jitsu, sem tela de troca.
 - **Arcos**: "Novembro e Dezembro" foi removido da produção; "Janeiro" é o atual, com início em 2026-12-21.
-- **Sem conferência visual** no estilo novo: detalhe de treino no Diário, detalhe de hábito, recorte da foto e tela de novo rank.
+- **Sem conferência visual** no estilo novo: detalhe de treino no Diário, detalhe de hábito, recorte da foto. A janela de subida de nível (ADR 0048) foi vista só por screenshot no simulador: falta ver a animação, Reduzir Movimento e VoiceOver no aparelho.
 - **Garmin**: o pedido do programa Starter (só Activity API) foi enviado em 2026-10-31. Confirme com o Leo se a aprovação saiu. Se o uso de dados do app mudar, a política de privacidade e as respostas ao Garmin mudam junto.
-- **Backlog aberto**: favicon e ícones do site ainda no visual antigo. Próxima ADR: 0049.
+- **Backlog aberto**: nada pendente das revisões. Próxima ADR: 0049.
 
 ## 5. Produção: cuidados
 

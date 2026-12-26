@@ -114,12 +114,21 @@ private struct BlockEditor: View {
                 }
                 VStack(alignment: .leading, spacing: HTSSpacing.space2) {
                     Text("Estímulo").htsTextStyle(.label).foregroundStyle(Color.hts.secondary)
-                    // One row when the five names fit; three and two otherwise.
+                    // One row when the five names fit; three and two otherwise; with very large text, two a row
+                    // and then one a row.
                     ViewThatFits(in: .horizontal) {
                         stimulusRow(Stimulus.allCases, $block)
                         VStack(spacing: HTSSpacing.space2) {
                             stimulusRow(Array(Stimulus.allCases.prefix(3)), $block)
                             stimulusRow(Array(Stimulus.allCases.dropFirst(3)), $block)
+                        }
+                        VStack(spacing: HTSSpacing.space2) {
+                            stimulusRow(Array(Stimulus.allCases.prefix(2)), $block)
+                            stimulusRow(Array(Stimulus.allCases.dropFirst(2).prefix(2)), $block)
+                            stimulusRow(Array(Stimulus.allCases.dropFirst(4)), $block)
+                        }
+                        VStack(spacing: HTSSpacing.space2) {
+                            ForEach(Stimulus.allCases, id: \.self) { stimulusRow([$0], $block) }
                         }
                     }
                 }

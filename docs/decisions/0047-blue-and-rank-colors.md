@@ -27,6 +27,6 @@ amarelo no S.
 - O app deixa de ser preto e branco. O azul do Garmin (`#007CC3`) continua só no selo e no botão do Garmin; os dois
   azuis convivem nas telas Diário e Integrações.
 - O ícone do app vira o ensō azul (`docs/design/app-icon.svg`) e os screenshots do site foram refeitos (#241). O
-  favicon e os ícones do site ainda são os antigos.
+  favicon e os ícones do site foram trocados depois (#253).
 - Na escada de ranks, rank ainda bloqueado apaga o texto, não o selo: a letra colorida perderia o contraste.
 - Só a paleta lembra o anime: nenhuma arte, nome de personagem ou marca.
