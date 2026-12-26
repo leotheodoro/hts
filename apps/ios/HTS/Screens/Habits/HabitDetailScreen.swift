@@ -53,7 +53,8 @@ struct HabitDetailScreen: View {
     }
 
     private func statsCard(_ summary: HabitSummary) -> some View {
-        let multiplierDay = Progression().rules.habit.multiplierFromDay
+        let rules = Progression().rules.habit
+        let multiplierDay = rules.multiplierFromDay
         let next = summary.daysToNextXP
         return HTSCard {
             VStack(alignment: .leading, spacing: HTSSpacing.space3) {
@@ -66,6 +67,11 @@ struct HabitDetailScreen: View {
                 statRow("Próximo XP") {
                     Text(next == 1 ? LocalizedStringKey("em 1 dia") : LocalizedStringKey("em \(next) dias"))
                 }
+                // Where the XP goes: the athlete's level and Vitalidade (docs/decisions/0046).
+                Text(
+                    "Cada \(rules.cycleDays) dias seguidos dão \(rules.athleteXp) XP e \(rules.vitalityXp) de Vitalidade."
+                )
+                .htsTextStyle(.caption).foregroundStyle(Color.hts.secondary)
             }
         }
     }
@@ -139,13 +145,12 @@ struct HabitDetailScreen: View {
         saving = true
         defer { saving = false }
         do {
-            let result = try await LevelUpTracker(database: database, athleteId: athlete.id).around {
-                try await HabitRepository(database).setDone(habitId: habitId, on: day, done: done, today: today)
-            }
+            let change = try await ProgressService(database).markHabit(
+                athleteId: athlete.id, habitId: habitId, on: day, done: done, today: today)
             failed = false
             app.noteLocalChange()
             // Marking can close a cycle and raise the level (docs/decisions/0048); unmarking stays silent.
-            if done, let result { levelUp = result }
+            if done, let result = LevelUp(change: change) { levelUp = result }
         } catch {
             failed = true
         }

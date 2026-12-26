@@ -31,7 +31,7 @@ extension ProgressServiceTests {
         Calendar.current.date(from: DateComponents(year: date.year, month: date.month, day: date.day))!
     }
 
-    @Test func aCycleAddsToTheTotalAndToDiscipline() async throws {
+    @Test func aCycleAddsToTheTotalAndToVitality() async throws {
         let (database, athlete, _, _) = try await setUp()
         try await habitDays(database, athlete, from: cycleFirstDay, days: 7)
         let service = ProgressService(database)

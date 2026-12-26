@@ -189,6 +189,21 @@
     },
     "Faltam %@ XP para o %@" : {
 
+    },
+    "Continuar" : {
+
+    },
+    "Nível" : {
+
+    },
+    "Nível %lld" : {
+
+    },
+    "%@, mais %lld, nível %lld" : {
+
+    },
+    "Cada %lld dias seguidos dão %lld XP e %lld de Vitalidade." : {
+
     }
   },
   "version" : "1.0"

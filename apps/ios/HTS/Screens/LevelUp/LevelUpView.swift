@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The "Sistema" window of a level-up (docs/decisions/0048): it opens from a line of light, the old level gives way to
 /// the new one, then come the new rank (if any), the attributes that gained XP and what is missing for the next rank.
-/// The only screen of the app with glow. A tap jumps to the end; "Continuar" is the only way out. Reduce Motion shows
+/// The only screen of the app with glow. The sequence takes at most about 3.5 s. A tap jumps to the end; "Continuar" is the only way out. Reduce Motion shows
 /// the end state at once.
 struct LevelUpView: View {
     let levelUp: LevelUp
@@ -49,21 +49,28 @@ struct LevelUpView: View {
         .onTapGesture { finish() }
         .sensoryFeedback(.success, trigger: step >= .level)
         .task { await play() }
+        .task {
+            // After the cover is on screen: an announcement posted while it appears is lost.
+            try? await Task.sleep(for: .milliseconds(600))
+            if !Task.isCancelled { AccessibilityNotification.Announcement(levelUp.announcement).post() }
+        }
         .preferredColorScheme(.dark)
     }
 
     private var window: some View {
         VStack(alignment: .leading, spacing: HTSSpacing.space4) {
             VStack(alignment: .leading, spacing: HTSSpacing.space1) {
-                Text("Sistema").htsTextStyle(.label).foregroundStyle(accent)
-                    .shadow(color: glow, radius: HTSRadius.glow / 2)
+                // Always blue: the colour of a rank stays on its mark, the border and the light.
+                Text("Sistema").htsTextStyle(.label).foregroundStyle(Color.hts.primary)
+                    .shadow(color: Color.hts.primary.opacity(HTSOpacity.glow), radius: HTSRadius.glowInner)
                 Text(verbatim: levelUp.title).htsTextStyle(.uiSection)
             }
             .shown(step >= .title)
             levelRow
             if let rank = levelUp.newRank {
                 HStack(spacing: HTSSpacing.space3) {
-                    RankBadge(rank: rank)
+                    // The text beside it already says "Rank D".
+                    RankBadge(rank: rank).accessibilityHidden(true)
                     Text(verbatim: rank.label).htsTextStyle(.uiSection)
                 }
                 .shown(step >= .rank)
@@ -89,7 +96,7 @@ struct LevelUpView: View {
         .background(Color.hts.window, in: shape)
         .overlay {
             // The light of the border spilling inside.
-            shape.stroke(glow, lineWidth: HTSStroke.bar).blur(radius: HTSRadius.glow / 2).clipShape(shape)
+            shape.stroke(glow, lineWidth: HTSStroke.bar).blur(radius: HTSRadius.glowInner).clipShape(shape)
                 .allowsHitTesting(false)
         }
         .overlay(shape.strokeBorder(accent, lineWidth: HTSStroke.hair))
@@ -108,7 +115,7 @@ struct LevelUpView: View {
                 Image(systemName: "arrow.right").font(.hts(.label)).foregroundStyle(Color.hts.secondary)
                 Text(verbatim: "\(levelUp.level)").htsTextStyle(.uiMark)
                     .fixedSize()
-                    .shadow(color: glow, radius: HTSRadius.glow / 2)
+                    .shadow(color: glow, radius: HTSRadius.glowInner)
                     .scaleEffect(step >= .level ? 1 : 0.4, anchor: .leading)
                     .opacity(step >= .level ? 1 : 0)
             }
@@ -134,36 +141,35 @@ struct LevelUpView: View {
 
     // MARK: - Sequence
 
-    /// About 3.5 s from the line of light to the button.
+    /// From the line of light to the button.
     private func play() async {
-        AccessibilityNotification.Announcement(levelUp.announcement).post()
         guard !reduceMotion else { return finish() }
         advance(.line, .easeOut(duration: 0.27))
         guard await pause(270) else { return }
         advance(.open, .easeOut(duration: 0.33))
         guard await pause(450) else { return }
         advance(.title, .easeOut(duration: 0.4))
-        guard await pause(400) else { return }
+        guard await pause(350) else { return }
         advance(.level, .spring(response: 0.45, dampingFraction: 0.55))
         withAnimation(.easeOut(duration: 0.3)) { flash = HTSOpacity.glow }
-        guard await pause(350) else { return }
+        guard await pause(300) else { return }
         withAnimation(.easeOut(duration: 0.8)) { flash = HTSOpacity.glowSoft }
-        guard await pause(200) else { return }
+        guard await pause(150) else { return }
         if levelUp.newRank != nil {
             advance(.rank, .easeOut(duration: 0.4))
-            guard await pause(400) else { return }
+            guard await pause(300) else { return }
         }
         advance(.attributes, .easeOut(duration: 0.3))
-        // Five attributes (a jiu-jitsu class) take the same time as two.
-        let each = min(400, 1500 / max(levelUp.attributes.count, 1))
+        // Five attributes (a jiu-jitsu class) take little more than two: the whole stage stays within 1.2 s.
+        let each = min(400, 1200 / max(levelUp.attributes.count, 1))
         for _ in levelUp.attributes {
             withAnimation(.easeOut(duration: 0.3)) { revealed += 1 }
             withAnimation(.easeOut(duration: 0.7).delay(0.1)) { filled += 1 }
             guard await pause(each) else { return }
         }
-        guard await pause(250) else { return }
+        guard await pause(200) else { return }
         advance(.next, .easeOut(duration: 0.4))
-        guard await pause(350) else { return }
+        guard await pause(300) else { return }
         advance(.done, .easeOut(duration: 0.3))
         continueFocused = true
     }
@@ -190,7 +196,6 @@ struct LevelUpView: View {
             flash = HTSOpacity.glowSoft
         }
         if reduceMotion { end() } else { withAnimation(.easeOut(duration: 0.2), end) }
-        continueFocused = true
     }
 }
 

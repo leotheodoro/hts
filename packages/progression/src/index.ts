@@ -403,7 +403,7 @@ export function stimulusWeights(stimuli: Stimulus[], r: ProgressionRules = rules
     for (const attribute of ATTRIBUTES) {
       weights[attribute] = Math.max(
         weights[attribute],
-        r.attributes.stimulus[stimulus][attribute] ?? 0,
+        r.attributes.stimulus[stimulus]?.[attribute] ?? 0,
       );
     }
   }
