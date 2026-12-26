@@ -56,12 +56,21 @@ extension Attribute {
 }
 
 extension [Attribute: Int] {
-    /// "PER +120 · FOR +30": the attributes that got something, in the FOR, AGI, PER, VIT, INT order.
+    /// The attributes that got something, in the FOR, AGI, PER, VIT, INT order.
     var gains: [(attribute: Attribute, xp: Int)] {
         Attribute.allCases.compactMap { attribute in
             guard let xp = self[attribute], xp > 0 else { return nil }
             return (attribute, xp)
         }
+    }
+
+    /// "PER +120 · FOR, AGI, VIT, INT +30": the biggest gain first, and attributes with the same gain together.
+    var summary: String {
+        let groups = [Int: [(attribute: Attribute, xp: Int)]](grouping: gains) { $0.xp }
+        return groups.keys.sorted(by: >).map { xp in
+            "\((groups[xp] ?? []).map(\.attribute.abbreviation).joined(separator: ", ")) +\(xp)"
+        }
+        .joined(separator: " · ")
     }
 }
 

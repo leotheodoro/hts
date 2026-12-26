@@ -85,31 +85,38 @@ public struct HabitRepository: Sendable {
 
     /// Marks or unmarks `day`, which must be `today` or the day before.
     public func setDone(habitId: UUID, on day: LocalDate, done: Bool, today: LocalDate, now: Date = .now) async throws {
+        try await database.writer.write { db in
+            try Self.setDone(habitId: habitId, on: day, done: done, today: today, now: now, db)
+        }
+    }
+
+    /// The write of `setDone`, inside a transaction the caller owns.
+    static func setDone(
+        habitId: UUID, on day: LocalDate, done: Bool, today: LocalDate, now: Date, _ db: Database
+    ) throws {
         guard day == today || day == today.adding(days: -1) else { throw HabitError.notMarkable }
         let stamp = now.roundedToMilliseconds
-        try await database.writer.write { db in
-            guard let habit = try Self.live(habitId, db) else { throw HabitError.notMarkable }
-            let rows = try HabitCheck.filter(Column("habit_id") == habitId.sql)
-                .filter(Column("local_date") == day.description).order(Columns.createdAt, Columns.id).fetchAll(db)
-            let live = rows.filter { $0.deletedAt == nil }
-            if done {
-                guard live.isEmpty else { return }
-                if var row = rows.first {
-                    row.deletedAt = nil
-                    row.updatedAt = stamp
-                    try row.update(db)
-                } else {
-                    try HabitCheck(
-                        id: UUIDv7.make(at: now), athleteId: habit.athleteId, habitId: habitId, localDate: day,
-                        createdAt: now
-                    ).insert(db)
-                }
+        guard let habit = try Self.live(habitId, db) else { throw HabitError.notMarkable }
+        let rows = try HabitCheck.filter(Column("habit_id") == habitId.sql)
+            .filter(Column("local_date") == day.description).order(Columns.createdAt, Columns.id).fetchAll(db)
+        let live = rows.filter { $0.deletedAt == nil }
+        if done {
+            guard live.isEmpty else { return }
+            if var row = rows.first {
+                row.deletedAt = nil
+                row.updatedAt = stamp
+                try row.update(db)
             } else {
-                for var row in live {
-                    row.deletedAt = stamp
-                    row.updatedAt = stamp
-                    try row.update(db)
-                }
+                try HabitCheck(
+                    id: UUIDv7.make(at: now), athleteId: habit.athleteId, habitId: habitId, localDate: day,
+                    createdAt: now
+                ).insert(db)
+            }
+        } else {
+            for var row in live {
+                row.deletedAt = stamp
+                row.updatedAt = stamp
+                try row.update(db)
             }
         }
     }

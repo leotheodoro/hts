@@ -105,9 +105,8 @@ import Testing
     @Test func theNextRankLineNamesTheRankAndTheXp() throws {
         let xp = progression.xpToComplete(level: 5)
         let line = try #require(try levelUp(xp - 1, xp).nextRankLine)
-        #expect(line.hasPrefix("Faltam "))
-        #expect(line.hasSuffix(" XP para o Rank C"))
-        #expect(line.filter(\.isNumber) == String(progression.xpToComplete(level: 9) - xp))
+        // Level 5 ends at 1207 XP and rank C starts when level 9 ends, at 2916 XP.
+        #expect(line == "Faltam 1.709 XP para o Rank C")
     }
 
     @Test func atRankSThereIsNoNextRankLine() throws {
@@ -119,5 +118,23 @@ import Testing
         #expect(LevelUp.demo(rank: false).newRank == nil)
         #expect(LevelUp.demo(rank: false).attributes.isEmpty == false)
         #expect(LevelUp.demo(rank: true).newRank != nil)
+    }
+
+    /// `-HTSDemoLevelUp`: YES opens the level window, `rank` the rank one, NO and no argument nothing.
+    @Test func theDemoArgumentChoosesTheWindow() {
+        #expect(LevelUp.demo(argument: nil) == nil)
+        #expect(LevelUp.demo(argument: "NO") == nil)
+        #expect(LevelUp.demo(argument: "YES")?.newRank == nil)
+        #expect(LevelUp.demo(argument: "YES")?.level == 6)
+        #expect(LevelUp.demo(argument: "rank")?.newRank?.id == .d)
+    }
+
+    /// The jiu-jitsu sheet: the biggest gain first and equal gains together, so the line stays short.
+    @Test func theGainSummaryGroupsEqualValues() {
+        let jiu: [Attribute: Int] = [
+            .perception: 720, .strength: 180, .agility: 180, .vitality: 180, .intelligence: 180,
+        ]
+        #expect(jiu.summary == "PER +720 · FOR, AGI, VIT, INT +180")
+        #expect([Attribute.strength: 10, .vitality: 6, .agility: 0].summary == "FOR +10 · VIT +6")
     }
 }

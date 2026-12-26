@@ -85,6 +85,8 @@ public enum HTSRadius {
     public static let lg: CGFloat = 26
     /// Raio do brilho. Só na janela de nível (ADR 0048).
     public static let glow: CGFloat = 24
+    /// Brilho do número, do rótulo e da borda por dentro. Só na janela de nível (ADR 0048).
+    public static let glowInner: CGFloat = 12
 }
 
 /// Espessuras de traço, em pt.
@@ -125,7 +127,7 @@ public struct HTSTextStyle: Sendable, Hashable {
 }
 
 extension HTSTextStyle {
-    /// Letra do rank na tela de novo rank.
+    /// Nível novo na janela de nível.
     public static let uiMark = HTSTextStyle(name: "ui-mark", size: 80, weight: 700, lineHeight: 80, tracking: 0)
     /// Número em destaque: descanso, nível, XP ganho.
     public static let uiDisplay = HTSTextStyle(name: "ui-display", size: 48, weight: 600, lineHeight: 50.4, tracking: -0.96)

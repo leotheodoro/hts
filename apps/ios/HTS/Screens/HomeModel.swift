@@ -69,22 +69,21 @@ final class HomeModel {
         habitError = false
         let repository = HabitRepository(database)
         let marking: Bool
-        let result: LevelUp?
+        let change: ProgressService.Change?
         do {
             let current = try await repository.active(athleteId: athleteId, today: today)
             guard let habit = current.first(where: { $0.id == habitId }) else { return false }
             marking = !habit.doneToday
-            result = try await LevelUpTracker(database: database, athleteId: athleteId).around {
-                try await repository.setDone(habitId: habitId, on: today, done: marking, today: today)
-            }
+            change = try await ProgressService(database).markHabit(
+                athleteId: athleteId, habitId: habitId, on: today, done: marking, today: today)
         } catch {
             habitError = true
             return false
         }
         await loadHabits(today: today)
         // A cycle changes the XP either way; a failed read keeps the level the Home already shows.
-        if let after = try? await ProgressService(database).history(athleteId: athleteId).history { history = after }
-        if marking, let result { levelUp = result }
+        if let change { history = change.after.history }
+        if marking, let result = LevelUp(change: change) { levelUp = result }
         return true
     }
 
@@ -95,20 +94,19 @@ final class HomeModel {
     /// nil when it did not or when the save failed (see `jiuJitsuError`). The caller shows the window.
     func recordJiuJitsu(minutes: Int, on day: LocalDate, today: LocalDate = .today) async -> LevelUp? {
         jiuJitsuError = false
-        let result: LevelUp?
+        let change: ProgressService.Change?
         do {
-            result = try await LevelUpTracker(database: database, athleteId: athleteId).around {
-                _ = try await JiuJitsuRepository(database).record(
-                    athleteId: athleteId, on: day, minutes: minutes, today: today)
-            }
+            change = try await ProgressService(database).recordJiuJitsu(
+                athleteId: athleteId, on: day, minutes: minutes, today: today
+            ).change
         } catch {
             jiuJitsuError = true
             return nil
         }
         // The log is saved; a failed read only skips the level-up.
-        if let after = try? await ProgressService(database).history(athleteId: athleteId).history { history = after }
+        if let change { history = change.after.history }
         await loadTrainedDays()
-        return result
+        return LevelUp(change: change)
     }
 
     /// The XP bar of the current level.

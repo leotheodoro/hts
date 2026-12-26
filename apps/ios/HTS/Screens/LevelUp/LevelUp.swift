@@ -1,5 +1,6 @@
 import Foundation
 import HTSDomain
+import HTSPersistence
 
 /// One rise of the athlete's level, as the "Sistema" window shows it (docs/decisions/0048). Built from the progress
 /// before and after a write; never stored.
@@ -58,6 +59,26 @@ struct LevelUp: Hashable, Identifiable {
     }
 }
 
+// MARK: - Sources
+
+extension LevelUp {
+    /// The level-up of a habit mark or a jiu-jitsu log, if it had one. The two pictures come from the same
+    /// transaction as the write, so nothing else can be taken for its effect; nil when they could not be read.
+    init?(change: ProgressService.Change?) {
+        guard let change else { return nil }
+        self.init(
+            before: change.before.history, after: change.after.history,
+            attributesBefore: change.before.attributes, attributesAfter: change.after.attributes)
+    }
+
+    /// The level-up of a finished workout, if it had one: the completion already holds both pictures.
+    init?(completion: ProgressService.Completion) {
+        self.init(
+            before: completion.before, after: completion.after, attributesBefore: completion.attributesBefore,
+            attributesAfter: completion.attributesAfter)
+    }
+}
+
 // MARK: - Words
 
 extension LevelUp {
@@ -87,9 +108,13 @@ extension LevelUp {
     extension LevelUp {
         /// `-HTSDemoLevelUp YES` opens the window over the Home with sample data; `-HTSDemoLevelUp rank` shows the
         /// variant with a new rank (screenshots).
-        static var requestedDemo: LevelUp? {
-            guard let value = UserDefaults.standard.string(forKey: "HTSDemoLevelUp") else { return nil }
-            return demo(rank: value == "rank")
+        static var requestedDemo: LevelUp? { demo(argument: UserDefaults.standard.string(forKey: "HTSDemoLevelUp")) }
+
+        /// `rank` is the rank window, any other true value the level one; NO or no argument is nothing.
+        static func demo(argument: String?) -> LevelUp? {
+            guard let argument else { return nil }
+            if argument == "rank" { return demo(rank: true) }
+            return (argument as NSString).boolValue ? demo(rank: false) : nil
         }
 
         /// Level 5 to 6 inside rank D, or level 4 to 5 reaching rank D, after a strength workout.

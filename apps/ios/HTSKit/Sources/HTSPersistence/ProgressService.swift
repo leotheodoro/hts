@@ -38,7 +38,7 @@ public struct ProgressService: Sendable {
         public var id: UUID { activity.id }
     }
 
-    private let database: AppDatabase
+    let database: AppDatabase
     private let progression: Progression
 
     public init(_ database: AppDatabase, progression: Progression = Progression()) {
@@ -49,20 +49,22 @@ public struct ProgressService: Sendable {
     /// Completed live sessions in chronological order, with their sets as progress sees them. The total also counts
     /// the imported activities that are not linked to a workout.
     public func history(athleteId: UUID) async throws -> (sessions: [Session], history: ProgressHistory) {
-        try await database.writer.read { db in
-            let sessions = try Self.completedSessions(athleteId: athleteId, db)
-            let activities = try entries(athleteId: athleteId, sessions: sessions, db)
-            let habitXP = try habitCycles(athleteId: athleteId, db).reduce(0) { $0 + $1.athleteXP }
-            let jiuXP = try JiuJitsuRepository.trainings(athleteId: athleteId, db).reduce(0) {
-                $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp
-            }
-            return (
-                sessions,
-                progression.history(
-                    try sessions.map { try Self.historySession($0, db) },
-                    activities: activities.map(Self.historyActivity), extraXP: habitXP + jiuXP)
-            )
+        try await database.writer.read { db in try history(athleteId: athleteId, db) }
+    }
+
+    func history(athleteId: UUID, _ db: Database) throws -> (sessions: [Session], history: ProgressHistory) {
+        let sessions = try Self.completedSessions(athleteId: athleteId, db)
+        let activities = try entries(athleteId: athleteId, sessions: sessions, db)
+        let habitXP = try habitCycles(athleteId: athleteId, db).reduce(0) { $0 + $1.athleteXP }
+        let jiuXP = try JiuJitsuRepository.trainings(athleteId: athleteId, db).reduce(0) {
+            $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp
         }
+        return (
+            sessions,
+            progression.history(
+                try sessions.map { try Self.historySession($0, db) },
+                activities: activities.map(Self.historyActivity), extraXP: habitXP + jiuXP)
+        )
     }
 
     /// Closed habit cycles of every live check, including those of deleted habits (the XP keeps them).
@@ -173,18 +175,20 @@ public struct ProgressService: Sendable {
     /// snapshot), unlinked activities, jiu-jitsu logs and habit cycles. With `asOf`, only the sessions and activities
     /// that started before it, and the logs and cycles of days that started before it, count (the progress page, #195).
     public func attributeLevels(athleteId: UUID, asOf: Date? = nil) async throws -> [Attribute: AttributeLevel] {
-        try await database.writer.read { db in
-            let sessions = try Self.completedSessions(athleteId: athleteId, db)
-                .filter { session in asOf.map { session.startedAt < $0 } ?? true }
-            let sets = try sessions.flatMap { try Self.attributeSets($0, db) }
-            let activities = try entries(athleteId: athleteId, sessions: sessions, db)
-                .filter { entry in asOf.map { entry.activity.startedAt < $0 } ?? true }
-            let jiu = try Self.jiuJitsu(athleteId: athleteId, before: asOf, db)
-            let cycles = try habitCycles(athleteId: athleteId, db)
-                .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
-            return progression.attributeLevels(
-                sets, extra: Self.attributeXP(activities) + attributeXP(jiu) + Self.attributeXP(cycles))
-        }
+        try await database.writer.read { db in try attributeLevels(athleteId: athleteId, asOf: asOf, db) }
+    }
+
+    func attributeLevels(athleteId: UUID, asOf: Date? = nil, _ db: Database) throws -> [Attribute: AttributeLevel] {
+        let sessions = try Self.completedSessions(athleteId: athleteId, db)
+            .filter { session in asOf.map { session.startedAt < $0 } ?? true }
+        let sets = try sessions.flatMap { try Self.attributeSets($0, db) }
+        let activities = try entries(athleteId: athleteId, sessions: sessions, db)
+            .filter { entry in asOf.map { entry.activity.startedAt < $0 } ?? true }
+        let jiu = try Self.jiuJitsu(athleteId: athleteId, before: asOf, db)
+        let cycles = try habitCycles(athleteId: athleteId, db)
+            .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
+        return progression.attributeLevels(
+            sets, extra: Self.attributeXP(activities) + attributeXP(jiu) + Self.attributeXP(cycles))
     }
 
     /// The sets of one session as the attributes see them; stimuli come from the session snapshot.

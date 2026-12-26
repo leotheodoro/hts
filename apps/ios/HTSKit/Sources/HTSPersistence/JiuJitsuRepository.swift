@@ -23,16 +23,23 @@ public struct JiuJitsuRepository: Sendable {
     public func record(
         athleteId: UUID, on day: LocalDate, minutes: Int, today: LocalDate, now: Date = .now
     ) async throws -> JiuJitsuTraining {
+        try await database.writer.write { db in
+            try Self.record(athleteId: athleteId, on: day, minutes: minutes, today: today, now: now, db)
+        }
+    }
+
+    /// The write of `record`, inside a transaction the caller owns.
+    static func record(
+        athleteId: UUID, on day: LocalDate, minutes: Int, today: LocalDate, now: Date, _ db: Database
+    ) throws -> JiuJitsuTraining {
         let rules = Progression().rules.jiuJitsu
         guard (rules.blockMinutes...rules.maxMinutes).contains(minutes), minutes % rules.blockMinutes == 0
         else { throw JiuJitsuError.invalidDuration }
         guard day <= today, day >= today.adding(days: -Self.maxDaysBack) else { throw JiuJitsuError.invalidDay }
         let training = JiuJitsuTraining(
             id: UUIDv7.make(at: now), athleteId: athleteId, localDate: day, durationMinutes: minutes, createdAt: now)
-        return try await database.writer.write { db in
-            try training.insert(db)
-            return training
-        }
+        try training.insert(db)
+        return training
     }
 
     /// Soft-deletes the log; a missing one is ignored.

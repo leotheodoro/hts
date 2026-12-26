@@ -69,8 +69,7 @@ struct JiuJitsuSheet: View {
         let xp = Progression().jiuJitsuXP(minutes: minutes)
         VStack(alignment: .leading, spacing: HTSSpacing.space1) {
             Text(verbatim: "+\(xp.xp) XP")
-            Text(
-                verbatim: xp.attributes.gains.map { "\($0.attribute.abbreviation) +\($0.xp)" }.joined(separator: " · "))
+            Text(verbatim: xp.attributes.summary)
         }
         .htsTextStyle(.dataSm).monospacedDigit().foregroundStyle(Color.hts.secondary)
         if failed {

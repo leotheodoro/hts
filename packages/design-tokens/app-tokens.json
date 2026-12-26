@@ -34,7 +34,7 @@
         "name": "App",
         "family": "system",
         "styles": [
-          { "name": "ui-mark", "fontSize": "80px", "lineHeight": 1, "fontWeight": 700, "usage": "Letra do rank na tela de novo rank." },
+          { "name": "ui-mark", "fontSize": "80px", "lineHeight": 1, "fontWeight": 700, "usage": "Nível novo na janela de nível." },
           { "name": "ui-display", "fontSize": "48px", "lineHeight": 1.05, "fontWeight": 600, "letterSpacing": "-0.02em", "usage": "Número em destaque: descanso, nível, XP ganho." },
           { "name": "ui-title", "fontSize": "32px", "lineHeight": 1.15, "fontWeight": 700, "letterSpacing": "-0.01em", "usage": "Título de tela." },
           { "name": "ui-section", "fontSize": "20px", "lineHeight": 1.2, "fontWeight": 600, "letterSpacing": "-0.01em", "usage": "Título de card e de exercício." },
@@ -66,7 +66,8 @@
       { "name": "radius-sm", "value": "8px", "usage": "Quadrado pequeno de calendário." },
       { "name": "radius-md", "value": "14px", "usage": "Campo, rank." },
       { "name": "radius-lg", "value": "26px", "usage": "Card." },
-      { "name": "radius-glow", "value": "24px", "usage": "Raio do brilho. Só na janela de nível (ADR 0048)." }
+      { "name": "radius-glow", "value": "24px", "usage": "Raio do brilho. Só na janela de nível (ADR 0048)." },
+      { "name": "radius-glow-inner", "value": "12px", "usage": "Brilho do número, do rótulo e da borda por dentro. Só na janela de nível (ADR 0048)." }
     ]
   },
   "stroke": {
