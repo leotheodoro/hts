@@ -35,6 +35,12 @@ public struct HTSColors: Sendable {
     public let garmin = Color(.sRGB, red: 0, green: 0.486, blue: 0.765) // #007CC3
     /// Texto sobre `garmin`.
     public let onGarmin = Color(.sRGB, red: 1, green: 1, blue: 1) // #FFFFFF
+    /// Borda de campeonato com ouro.
+    public let podiumGold = Color(.sRGB, red: 0.98, green: 0.8, blue: 0.082) // #FACC15
+    /// Borda de campeonato com prata.
+    public let podiumSilver = Color(.sRGB, red: 0.612, green: 0.639, blue: 0.686) // #9CA3AF
+    /// Borda de campeonato com bronze.
+    public let podiumBronze = Color(.sRGB, red: 0.804, green: 0.498, blue: 0.196) // #CD7F32
     /// Selo do rank E.
     public let rankE = Color(.sRGB, red: 0.612, green: 0.639, blue: 0.686) // #9CA3AF
     /// Selo do rank D.

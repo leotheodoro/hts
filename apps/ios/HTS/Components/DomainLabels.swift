@@ -121,6 +121,16 @@ extension BattleResult {
         case .participation: "Participação"
         }
     }
+
+    /// Border color for podium results; nil for participation (uses the default card border).
+    var borderColor: Color? {
+        switch self {
+        case .gold: Color.hts.podiumGold
+        case .silver: Color.hts.podiumSilver
+        case .bronze: Color.hts.podiumBronze
+        case .participation: nil
+        }
+    }
 }
 
 extension ImportedActivity {
