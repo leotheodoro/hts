@@ -90,7 +90,8 @@ extension Progression {
                 }
             } else if done >= 1, done == day.total - 1 {
                 rewards.append(
-                    DietReward(localDate: date, kind: .almost, athleteXP: diet.almostDayXp, vitalityXP: diet.almostDayXp)
+                    DietReward(
+                        localDate: date, kind: .almost, athleteXP: diet.almostDayXp, vitalityXP: diet.almostDayXp)
                 )
             }
         }

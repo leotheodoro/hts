@@ -164,7 +164,9 @@ public struct MealRepository: Sendable {
     static func dietDays(athleteId: UUID, _ db: Database, timeZone: TimeZone = .current) throws -> [DietDay] {
         let meals = try Meal.filter(Columns.athleteId == athleteId.sql).fetchAll(db)
         var done: [LocalDate: Set<UUID>] = [:]
-        for check in try liveChecks(athleteId: athleteId, db) { done[check.localDate, default: []].insert(check.mealId) }
+        for check in try liveChecks(athleteId: athleteId, db) {
+            done[check.localDate, default: []].insert(check.mealId)
+        }
         return done.keys.sorted().map { day in
             let marked = done[day] ?? []
             let planned = meals.filter { meal in
@@ -190,7 +192,8 @@ public struct MealRepository: Sendable {
     /// State of each marked meal on `day`. With two live rows of a meal (two devices), the first one written wins.
     private static func states(athleteId: UUID, on day: LocalDate, _ db: Database) throws -> [UUID: MealState] {
         var states: [UUID: MealState] = [:]
-        for check in try liveChecks(athleteId: athleteId, db) where check.localDate == day && states[check.mealId] == nil {
+        for check in try liveChecks(athleteId: athleteId, db)
+        where check.localDate == day && states[check.mealId] == nil {
             states[check.mealId] = check.free ? .free : .done
         }
         return states

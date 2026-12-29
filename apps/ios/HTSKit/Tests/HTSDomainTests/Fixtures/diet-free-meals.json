@@ -12,9 +12,7 @@
     {
       "name": "one used this week",
       "input": {
-        "freeDates": [
-          "2026-12-08"
-        ],
+        "freeDates": ["2026-12-08"],
         "day": "2026-12-09"
       },
       "expected": 1
@@ -22,10 +20,7 @@
     {
       "name": "two used this week",
       "input": {
-        "freeDates": [
-          "2026-12-07",
-          "2026-12-13"
-        ],
+        "freeDates": ["2026-12-07", "2026-12-13"],
         "day": "2026-12-09"
       },
       "expected": 0
@@ -33,11 +28,7 @@
     {
       "name": "three used never goes below zero",
       "input": {
-        "freeDates": [
-          "2026-12-07",
-          "2026-12-08",
-          "2026-12-08"
-        ],
+        "freeDates": ["2026-12-07", "2026-12-08", "2026-12-08"],
         "day": "2026-12-09"
       },
       "expected": 0
@@ -45,10 +36,7 @@
     {
       "name": "last week's do not count",
       "input": {
-        "freeDates": [
-          "2026-12-05",
-          "2026-12-06"
-        ],
+        "freeDates": ["2026-12-05", "2026-12-06"],
         "day": "2026-12-07"
       },
       "expected": 2
@@ -56,9 +44,7 @@
     {
       "name": "next week's do not count",
       "input": {
-        "freeDates": [
-          "2026-12-14"
-        ],
+        "freeDates": ["2026-12-14"],
         "day": "2026-12-13"
       },
       "expected": 2
@@ -66,10 +52,7 @@
     {
       "name": "two on the same day count twice",
       "input": {
-        "freeDates": [
-          "2026-12-12",
-          "2026-12-12"
-        ],
+        "freeDates": ["2026-12-12", "2026-12-12"],
         "day": "2026-12-13"
       },
       "expected": 0

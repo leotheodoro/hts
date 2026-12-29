@@ -204,6 +204,54 @@
     },
     "Cada %lld dias seguidos dão %lld XP e %lld de Vitalidade." : {
 
+    },
+    "Alimentação" : {
+
+    },
+    "Sem dieta" : {
+
+    },
+    "Sua dieta aparece aqui quando for cadastrada." : {
+
+    },
+    "%lld de %lld refeições" : {
+
+    },
+    "Livres na semana: %lld de %lld" : {
+
+    },
+    "Não foi possível salvar a refeição." : {
+
+    },
+    "Marcar como livre" : {
+
+    },
+    "Refeição livre" : {
+
+    },
+    "%lld kcal · P %lld g · C %lld g · G %lld g" : {
+
+    },
+    "Não feita" : {
+
+    },
+    "Feita" : {
+
+    },
+    "Progresso" : {
+
+    },
+    "Dias completos" : {
+
+    },
+    "Dias com uma refeição a menos" : {
+
+    },
+    "Semanas completas" : {
+
+    },
+    "Refeições livres" : {
+
     }
   },
   "version" : "1.0"

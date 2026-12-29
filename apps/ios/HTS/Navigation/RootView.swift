@@ -4,12 +4,13 @@ import SwiftUI
 import UIKit
 
 enum AppTab: String, Hashable, CaseIterable {
-    case home, arcs, journal, profile
+    case home, arcs, diet, journal, profile
 
     var title: LocalizedStringKey {
         switch self {
         case .home: "Home"
         case .arcs: "Arcos"
+        case .diet: "Alimentação"
         case .journal: "Diário"
         case .profile: "Perfil"
         }
@@ -19,6 +20,7 @@ enum AppTab: String, Hashable, CaseIterable {
         switch self {
         case .home: "square.grid.2x2"
         case .arcs: "dumbbell"
+        case .diet: "fork.knife"
         case .journal: "calendar"
         case .profile: "person"
         }
@@ -46,6 +48,9 @@ struct RootView: View {
             Tab(AppTab.arcs.title, systemImage: AppTab.arcs.symbol, value: AppTab.arcs) {
                 TabStack(path: $arcsPath) { ArcsScreen() }.scrollToTopSignal(scrollToTop[.arcs])
             }
+            Tab(AppTab.diet.title, systemImage: AppTab.diet.symbol, value: AppTab.diet) {
+                DietScreen().scrollToTopSignal(scrollToTop[.diet])
+            }
             Tab(AppTab.journal.title, systemImage: AppTab.journal.symbol, value: AppTab.journal) {
                 JournalScreen().scrollToTopSignal(scrollToTop[.journal])
             }
@@ -60,7 +65,7 @@ struct RootView: View {
             case .home: homePath = []
             case .arcs: arcsPath = []
             case .profile: profilePath = []
-            case .journal: break
+            case .diet, .journal: break
             }
         }
         .preferredColorScheme(.dark)
