@@ -31,6 +31,10 @@ public struct HTSColors: Sendable {
     public let tertiary = Color(.sRGB, red: 0.522, green: 0.522, blue: 0.569) // #858591
     /// Só erro e exclusão. Nunca destaque.
     public let danger = Color(.sRGB, red: 1, green: 0.42, blue: 0.388) // #FF6B63
+    /// Verde: só a borda e o check do card de refeição concluída (ADR 0049).
+    public let success = Color(.sRGB, red: 0.133, green: 0.773, blue: 0.369) // #22C55E
+    /// Fundo do card de refeição concluída (ADR 0049).
+    public let successSurface = Color(.sRGB, red: 0.071, green: 0.149, blue: 0.106) // #12261B
     /// Azul do Garmin: botão Conectar Garmin e selo das atividades importadas.
     public let garmin = Color(.sRGB, red: 0, green: 0.486, blue: 0.765) // #007CC3
     /// Texto sobre `garmin`.
