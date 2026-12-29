@@ -1,0 +1,521 @@
+{
+  "function": "dietXp",
+  "cases": [
+    {
+      "name": "no days",
+      "input": {
+        "days": []
+      },
+      "expected": {
+        "rewards": [],
+        "athleteXp": 0,
+        "vitalityXp": 0,
+        "fullDays": 0
+      }
+    },
+    {
+      "name": "full day",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 4,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          }
+        ],
+        "athleteXp": 100,
+        "vitalityXp": 100,
+        "fullDays": 1
+      }
+    },
+    {
+      "name": "one meal missing",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 3,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-08",
+            "kind": "almost",
+            "athleteXp": 40,
+            "vitalityXp": 40
+          }
+        ],
+        "athleteXp": 40,
+        "vitalityXp": 40,
+        "fullDays": 0
+      }
+    },
+    {
+      "name": "two meals missing give nothing",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 2,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [],
+        "athleteXp": 0,
+        "vitalityXp": 0,
+        "fullDays": 0
+      }
+    },
+    {
+      "name": "nothing done gives nothing",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 0,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [],
+        "athleteXp": 0,
+        "vitalityXp": 0,
+        "fullDays": 0
+      }
+    },
+    {
+      "name": "day without planned meals gives nothing",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 0,
+            "total": 0
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [],
+        "athleteXp": 0,
+        "vitalityXp": 0,
+        "fullDays": 0
+      }
+    },
+    {
+      "name": "one planned meal: done is full, missing is nothing",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 1,
+            "total": 1
+          },
+          {
+            "localDate": "2026-12-09",
+            "done": 0,
+            "total": 1
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          }
+        ],
+        "athleteXp": 100,
+        "vitalityXp": 100,
+        "fullDays": 1
+      }
+    },
+    {
+      "name": "more done than planned counts as full",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 5,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          }
+        ],
+        "athleteXp": 100,
+        "vitalityXp": 100,
+        "fullDays": 1
+      }
+    },
+    {
+      "name": "perfect week adds the bonus on its Sunday",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-07",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-08",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-09",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-10",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-11",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-12",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-13",
+            "done": 4,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-07",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-09",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-10",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-11",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-12",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-13",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-13",
+            "kind": "week",
+            "athleteXp": 150,
+            "vitalityXp": 0
+          }
+        ],
+        "athleteXp": 850,
+        "vitalityXp": 700,
+        "fullDays": 7
+      }
+    },
+    {
+      "name": "six full days and one almost: no bonus",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-07",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-08",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-09",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-11",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-12",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-13",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-10",
+            "done": 3,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-07",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-09",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-10",
+            "kind": "almost",
+            "athleteXp": 40,
+            "vitalityXp": 40
+          },
+          {
+            "localDate": "2026-12-11",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-12",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-13",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          }
+        ],
+        "athleteXp": 640,
+        "vitalityXp": 640,
+        "fullDays": 6
+      }
+    },
+    {
+      "name": "seven full days across two weeks: no bonus",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-10",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-11",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-12",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-13",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-14",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-15",
+            "done": 4,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-16",
+            "done": 4,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-10",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-11",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-12",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-13",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-14",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-15",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-16",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          }
+        ],
+        "athleteXp": 700,
+        "vitalityXp": 700,
+        "fullDays": 7
+      }
+    },
+    {
+      "name": "days out of order are sorted",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-09",
+            "done": 3,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-08",
+            "done": 4,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          },
+          {
+            "localDate": "2026-12-09",
+            "kind": "almost",
+            "athleteXp": 40,
+            "vitalityXp": 40
+          }
+        ],
+        "athleteXp": 140,
+        "vitalityXp": 140,
+        "fullDays": 1
+      }
+    },
+    {
+      "name": "a date given twice counts its last entry",
+      "input": {
+        "days": [
+          {
+            "localDate": "2026-12-08",
+            "done": 1,
+            "total": 4
+          },
+          {
+            "localDate": "2026-12-08",
+            "done": 4,
+            "total": 4
+          }
+        ]
+      },
+      "expected": {
+        "rewards": [
+          {
+            "localDate": "2026-12-08",
+            "kind": "full",
+            "athleteXp": 100,
+            "vitalityXp": 100
+          }
+        ],
+        "athleteXp": 100,
+        "vitalityXp": 100,
+        "fullDays": 1
+      }
+    }
+  ]
+}

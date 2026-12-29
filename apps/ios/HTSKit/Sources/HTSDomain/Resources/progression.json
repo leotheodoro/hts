@@ -102,6 +102,13 @@
       "intelligence": 30
     }
   },
+  "diet": {
+    "note": "Alimentação (ADR 0049): o dia com todas as refeições feitas dá `fullDayXp` de XP do atleta e de VIT; faltando uma só, `almostDayXp`. A semana (segunda a domingo) com os 7 dias completos dá mais `perfectWeekXp` de XP do atleta. Refeição livre conta como feita; são `freeMealsPerWeek` por semana.",
+    "fullDayXp": 100,
+    "almostDayXp": 40,
+    "perfectWeekXp": 150,
+    "freeMealsPerWeek": 2
+  },
   "ranks": [
     { "id": "E", "minLevel": 1 },
     { "id": "D", "minLevel": 5 },

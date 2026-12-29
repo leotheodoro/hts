@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import { createDb } from "../src/db/client.js";
 import { seedAccount } from "../src/seed/account.js";
+import { DietFileSchema, importDiet } from "../src/seed/diet.js";
 import { importStarterPlan, StarterPlanFileSchema } from "../src/seed/starter-plan.js";
 
-// Creates (or updates) the account from SEED_* and imports the coach's plan into it.
+// Creates (or updates) the account from SEED_* and imports the coach's plan and the diet into it.
 // Usage: pnpm --filter api db:seed. The password and DATABASE_URL come from the environment
 // (apps/api/.env locally), never from the repository.
 const env = z
@@ -18,6 +19,7 @@ const env = z
   .parse(process.env);
 
 const planFile = new URL("../seed/starter-plan.json", import.meta.url);
+const dietFile = new URL("../seed/diet.json", import.meta.url);
 const today = new Date().toLocaleDateString("en-CA");
 const { db, close } = createDb(env.DATABASE_URL);
 try {
@@ -36,6 +38,15 @@ try {
     );
   } else {
     console.log("No seed/starter-plan.json: account only.");
+  }
+  if (existsSync(dietFile)) {
+    const diet = DietFileSchema.parse(JSON.parse(readFileSync(dietFile, "utf8")));
+    const result = await importDiet(db, athleteId, diet);
+    console.log(
+      `Diet: ${result.added} meals added, ${result.updated} updated, ${result.removed} removed.`,
+    );
+  } else {
+    console.log("No seed/diet.json: no diet.");
   }
 } finally {
   await close();

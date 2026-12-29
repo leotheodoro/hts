@@ -16,4 +16,6 @@ extension ArcPause: HTSRecord { public static let databaseTableName = "arc_pause
 extension Habit: HTSRecord { public static let databaseTableName = "habit" }
 extension HabitCheck: HTSRecord { public static let databaseTableName = "habit_check" }
 extension JiuJitsuTraining: HTSRecord { public static let databaseTableName = "jiu_jitsu_training" }
+extension Meal: HTSRecord { public static let databaseTableName = "meal" }
+extension MealCheck: HTSRecord { public static let databaseTableName = "meal_check" }
 extension ImportedActivity: HTSRecord { public static let databaseTableName = "imported_activity" }

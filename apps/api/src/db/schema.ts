@@ -440,6 +440,51 @@ export const jiuJitsuTraining = pgTable(
   (t) => [index("jiu_jitsu_training_athlete_id_local_date_idx").on(t.athleteId, t.localDate)],
 );
 
+/** One food of a meal with its amount, as the diet shows it ("Ovos", "4 un."). */
+export interface MealItem {
+  name: string;
+  amount: string;
+}
+
+/**
+ * A meal of the athlete's diet (docs/decisions/0049). The diet comes from the seed (apps/api/seed/diet.json); the
+ * app only reads it.
+ */
+export const meal = pgTable("meal", {
+  ...owned(),
+  name: text("name").notNull(),
+  /** Order in the day. */
+  position: integer("position").notNull(),
+  /** A free meal can take its place (lunch and dinner). */
+  allowsFree: boolean("allows_free").notNull().default(false),
+  items: jsonb("items").$type<MealItem[]>().notNull(),
+  kcal: integer("kcal").notNull(),
+  proteinG: integer("protein_g").notNull(),
+  carbG: integer("carb_g").notNull(),
+  fatG: integer("fat_g").notNull(),
+  ...timestamps,
+});
+
+/**
+ * A meal done on a local calendar day, as planned or as a free meal. Not unique per (meal, day): two devices may
+ * mark the same day offline, and the rules count a meal once.
+ */
+export const mealCheck = pgTable(
+  "meal_check",
+  {
+    ...owned(),
+    mealId: uuid("meal_id")
+      .notNull()
+      .references(() => meal.id),
+    /** Local calendar date of the meal. */
+    localDate: date("local_date").notNull(),
+    /** The athlete ate a free meal in its place. */
+    free: boolean("free").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [index("meal_check_athlete_id_local_date_idx").on(t.athleteId, t.localDate)],
+);
+
 /**
  * An activity recorded on another platform (Garmin) and pushed to the server (docs/decisions/0033). The row is
  * born on the server, so its id is generated there; the app only reads it. XP, attributes and the link to an HTS

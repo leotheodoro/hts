@@ -59,17 +59,28 @@ public struct ProgressService: Sendable {
         let jiuXP = try JiuJitsuRepository.trainings(athleteId: athleteId, db).reduce(0) {
             $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp
         }
+        let dietXP = try dietRewards(athleteId: athleteId, db).reduce(0) { $0 + $1.athleteXP }
         return (
             sessions,
             progression.history(
                 try sessions.map { try Self.historySession($0, db) },
-                activities: activities.map(Self.historyActivity), extraXP: habitXP + jiuXP)
+                activities: activities.map(Self.historyActivity), extraXP: habitXP + jiuXP + dietXP)
         )
     }
 
     /// Closed habit cycles of every live check, including those of deleted habits (the XP keeps them).
     private func habitCycles(athleteId: UUID, _ db: Database) throws -> [HabitCycle] {
         progression.habitXP(try HabitRepository.checkDays(athleteId: athleteId, db)).cycles
+    }
+
+    /// What the diet gave: full days, days with one meal missing and perfect weeks (docs/decisions/0049).
+    private func dietRewards(athleteId: UUID, _ db: Database) throws -> [DietReward] {
+        progression.dietXP(try MealRepository.dietDays(athleteId: athleteId, db)).rewards
+    }
+
+    /// The VIT of each diet reward.
+    private static func attributeXP(_ rewards: [DietReward]) -> [[Attribute: Int]] {
+        rewards.filter { $0.vitalityXP > 0 }.map { [.vitality: $0.vitalityXP] }
     }
 
     /// The jiu-jitsu logs whose day started before `date` (all of them when nil), whenever they were written: the one
@@ -147,10 +158,14 @@ public struct ProgressService: Sendable {
             // Jiu-jitsu of days that started before this workout counts in both too.
             let jiu = try Self.jiuJitsu(athleteId: session.athleteId, before: session.startedAt, db)
             let jiuXP = jiu.reduce(0) { $0 + progression.jiuJitsuXP(minutes: $1.durationMinutes).xp }
+            // And so do the diet rewards of days that started before it.
+            let diet = try dietRewards(athleteId: session.athleteId, db)
+                .filter { $0.localDate.startOfDay() < session.startedAt }
+            let extraXP = habitXP + jiuXP + diet.reduce(0) { $0 + $1.athleteXP }
             let after = progression.history(
-                Array(sets[...index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP + jiuXP)
+                Array(sets[...index]), activities: earlier.map(Self.historyActivity), extraXP: extraXP)
             let before = progression.history(
-                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), extraXP: habitXP + jiuXP)
+                Array(sets[..<index]), activities: earlier.map(Self.historyActivity), extraXP: extraXP)
             let progress = after.sessions[index]
             let names = Dictionary(
                 session.planSnapshot.blocks.flatMap(\.exercises).map { ($0.exerciseId.sql, $0.name) },
@@ -162,7 +177,8 @@ public struct ProgressService: Sendable {
                 .filter { !titlesBefore.contains($0) }
             let attributeSets = try sessions[...index].map { try Self.attributeSets($0, db) }
             // Activities, jiu-jitsu and habit cycles are the same in both pictures: only the session's sets are gains.
-            let extra = Self.attributeXP(earlier) + attributeXP(jiu) + Self.attributeXP(cycles)
+            let extra =
+                Self.attributeXP(earlier) + attributeXP(jiu) + Self.attributeXP(cycles) + Self.attributeXP(diet)
             return Completion(
                 session: session, progress: progress, before: before, after: after,
                 recordNames: progress.records.compactMap { names[$0] }, newTitles: newTitles,
@@ -187,8 +203,12 @@ public struct ProgressService: Sendable {
         let jiu = try Self.jiuJitsu(athleteId: athleteId, before: asOf, db)
         let cycles = try habitCycles(athleteId: athleteId, db)
             .filter { cycle in asOf.map { cycle.localDate.startOfDay() < $0 } ?? true }
+        let diet = try dietRewards(athleteId: athleteId, db)
+            .filter { reward in asOf.map { reward.localDate.startOfDay() < $0 } ?? true }
         return progression.attributeLevels(
-            sets, extra: Self.attributeXP(activities) + attributeXP(jiu) + Self.attributeXP(cycles))
+            sets,
+            extra: Self.attributeXP(activities) + attributeXP(jiu) + Self.attributeXP(cycles)
+                + Self.attributeXP(diet))
     }
 
     /// The sets of one session as the attributes see them; stimuli come from the session snapshot.

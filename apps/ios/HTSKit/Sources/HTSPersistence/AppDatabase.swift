@@ -195,6 +195,30 @@ public final class AppDatabase: Sendable {
                     "CREATE INDEX jiu_jitsu_training_athlete_id_local_date_idx ON jiu_jitsu_training(athlete_id, local_date)"
             )
         }
+        // Mirrors apps/api/drizzle/0018: the diet's meals and their daily checks (#256).
+        migrator.registerMigration("v19_meals") { db in
+            try db.create(table: "meal") { t in
+                owned(t)
+                t.column("name", .text).notNull()
+                t.column("position", .integer).notNull()
+                t.column("allows_free", .boolean).notNull().defaults(to: false)
+                t.column("items", .jsonText).notNull()
+                t.column("kcal", .integer).notNull()
+                t.column("protein_g", .integer).notNull()
+                t.column("carb_g", .integer).notNull()
+                t.column("fat_g", .integer).notNull()
+                timestamps(t)
+            }
+            try db.create(table: "meal_check") { t in
+                owned(t)
+                t.column("meal_id", .text).notNull().references("meal")
+                t.column("local_date", .text).notNull()
+                t.column("free", .boolean).notNull().defaults(to: false)
+                timestamps(t)
+            }
+            try db.execute(
+                sql: "CREATE INDEX meal_check_athlete_id_local_date_idx ON meal_check(athlete_id, local_date)")
+        }
         return migrator
     }
 

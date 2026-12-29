@@ -10,15 +10,19 @@ extension Shape where Self == RoundedRectangle {
 /// Rounded surface with a hairline border. No shadow, no gradient.
 public struct HTSCard<Content: View>: View {
     private let border: Color
+    private let background: Color
     private let vertical: CGFloat
     private let content: Content
 
-    /// `border` is `line`; a stronger one marks the card in focus (the current arc). Cards of rows, which bring their
-    /// own height, use a smaller `vertical` padding.
+    /// `border` is `line`; a stronger one marks the card in focus (the current arc). `background` is `surface`; only
+    /// the done meal changes it (docs/decisions/0049). Cards of rows, which bring their own height, use a smaller
+    /// `vertical` padding.
     public init(
-        border: Color = Color.hts.line, vertical: CGFloat = HTSSpacing.space5, @ViewBuilder content: () -> Content
+        border: Color = Color.hts.line, background: Color = Color.hts.surface,
+        vertical: CGFloat = HTSSpacing.space5, @ViewBuilder content: () -> Content
     ) {
         self.border = border
+        self.background = background
         self.vertical = vertical
         self.content = content()
     }
@@ -28,7 +32,7 @@ public struct HTSCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, HTSSpacing.space5)
             .padding(.vertical, vertical)
-            .background(Color.hts.surface, in: .hts(HTSRadius.lg))
+            .background(background, in: .hts(HTSRadius.lg))
             .overlay(RoundedRectangle.hts(HTSRadius.lg).strokeBorder(border, lineWidth: HTSStroke.hair))
     }
 }

@@ -16,6 +16,8 @@
       { "name": "secondary", "value": "#A3A3AE", "usage": "Texto de apoio (6:1 ou mais sobre `surface`)." },
       { "name": "tertiary", "value": "#858591", "usage": "Placeholder, chevron e ícone discreto (4.5:1 ou mais sobre `surface`)." },
       { "name": "danger", "value": "#FF6B63", "usage": "Só erro e exclusão. Nunca destaque." },
+      { "name": "success", "value": "#22C55E", "usage": "Verde: só a borda e o check do card de refeição concluída (ADR 0049)." },
+      { "name": "success-surface", "value": "#12261B", "usage": "Fundo do card de refeição concluída (ADR 0049)." },
       { "name": "garmin", "value": "#007CC3", "usage": "Azul do Garmin: botão Conectar Garmin e selo das atividades importadas." },
       { "name": "on-garmin", "value": "#FFFFFF", "usage": "Texto sobre `garmin`." },
       { "name": "podium-gold", "value": "#FACC15", "usage": "Borda de campeonato com ouro." },

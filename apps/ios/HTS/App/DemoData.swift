@@ -21,6 +21,7 @@
         static var skipsNotificationPrompt: Bool { usesLocalSession }
 
         static func seed(_ database: AppDatabase, athleteId: UUID) async throws {
+            try await seedDiet(database, athleteId: athleteId)
             let service = ArcService(database)
             let today = LocalDate.today
             let season = try await SeasonService(database).season(named: "Jiu-Jitsu", athleteId: athleteId)
@@ -106,6 +107,44 @@
                     try await habits.setDone(habitId: habit.id, on: today.adding(days: -day), done: true, today: today)
                 }
             }
+        }
+
+        /// A sample diet of four meals, with yesterday complete and breakfast done today. Only when there is no diet.
+        private static func seedDiet(_ database: AppDatabase, athleteId: UUID) async throws {
+            guard try await MealRepository(database).day(athleteId: athleteId, .today).meals.isEmpty else { return }
+            let created = Date.now.addingTimeInterval(-10 * 86_400)
+            let rice = [
+                MealItem(name: "Arroz cozido", amount: "225 g"), MealItem(name: "Frango", amount: "120 g"),
+                MealItem(name: "Legumes e salada", amount: "à vontade"),
+            ]
+            let meals = [
+                Meal(
+                    id: UUIDv7.make(at: created), athleteId: athleteId, name: "Café da manhã", position: 0,
+                    items: [
+                        MealItem(name: "Ovos", amount: "4 un."), MealItem(name: "Pão integral", amount: "2 fatias"),
+                    ],
+                    kcal: 650, proteinG: 38, carbG: 72, fatG: 23, createdAt: created),
+                Meal(
+                    id: UUIDv7.make(at: created), athleteId: athleteId, name: "Almoço", position: 1, allowsFree: true,
+                    items: rice, kcal: 705, proteinG: 51, carbG: 78, fatG: 20, createdAt: created),
+                Meal(
+                    id: UUIDv7.make(at: created), athleteId: athleteId, name: "Lanche da tarde", position: 2,
+                    items: [
+                        MealItem(name: "Iogurte grego", amount: "2 potes"), MealItem(name: "Aveia", amount: "30 g"),
+                    ],
+                    kcal: 520, proteinG: 56, carbG: 66, fatG: 5, createdAt: created),
+                Meal(
+                    id: UUIDv7.make(at: created), athleteId: athleteId, name: "Janta", position: 3, allowsFree: true,
+                    items: rice, kcal: 705, proteinG: 51, carbG: 78, fatG: 20, createdAt: created),
+            ]
+            try await database.writer.write { db in for meal in meals { try meal.insert(db) } }
+            let repository = MealRepository(database)
+            let today = LocalDate.today
+            for meal in meals {
+                try await repository.mark(
+                    mealId: meal.id, on: today.adding(days: -1), as: meal.position == 3 ? .free : .done, today: today)
+            }
+            try await repository.mark(mealId: meals[0].id, on: today, as: .done, today: today)
         }
 
         /// A treino teste (#216) in the locked arc Forja, done twice, so EVOLUÇÃO has two columns.

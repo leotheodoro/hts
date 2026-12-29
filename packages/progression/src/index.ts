@@ -38,6 +38,12 @@ export interface ProgressionRules {
     /** Attribute XP of one block of `blockMinutes`. */
     attributes: Partial<AttributeXp>;
   };
+  diet: {
+    fullDayXp: number;
+    almostDayXp: number;
+    perfectWeekXp: number;
+    freeMealsPerWeek: number;
+  };
   /** XP one completed set gives to each attribute, by stimulus of its block (docs/decisions/0046). */
   attributes: { stimulus: Record<Stimulus, Partial<AttributeXp>> };
   ranks: Rank[];
@@ -604,4 +610,93 @@ export function jiuJitsuXp(minutes: number, r: ProgressionRules = rules): JiuJit
       ATTRIBUTES.map((k) => [k, blocks * (j.attributes[k] ?? 0)]),
     ) as AttributeXp,
   };
+}
+
+/** Meals of one day (`local_date`): how many of the `total` planned were done; a free meal counts as done. */
+export interface DietDay {
+  localDate: string;
+  done: number;
+  total: number;
+}
+
+/** What one day, or one perfect week (dated on its Sunday), gives. */
+export interface DietReward {
+  localDate: string;
+  kind: "full" | "almost" | "week";
+  athleteXp: number;
+  vitalityXp: number;
+}
+
+export interface DietXp {
+  rewards: DietReward[];
+  athleteXp: number;
+  vitalityXp: number;
+  /** Days with every meal done. */
+  fullDays: number;
+}
+
+/**
+ * XP of the diet (docs/decisions/0049). A day with every meal done gives `fullDayXp` of athlete XP and of VIT; with
+ * exactly one missing, `almostDayXp`. A Monday-to-Sunday week with its 7 days full gives `perfectWeekXp` of athlete XP
+ * more, dated on the Sunday. A day without planned meals gives nothing; a date given twice counts its last entry.
+ * Rewards are ordered by date, the day before the week.
+ */
+export function dietXp(days: DietDay[], r: ProgressionRules = rules): DietXp {
+  const byDay = new Map<number, DietDay>();
+  for (const day of days) byDay.set(dayNumber(day.localDate), day);
+  const rewards: DietReward[] = [];
+  const fullByWeek = new Map<number, number>();
+  let fullDays = 0;
+  for (const number of [...byDay.keys()].sort((a, b) => a - b)) {
+    const day = byDay.get(number) as DietDay;
+    if (day.total <= 0) continue;
+    const done = Math.min(day.done, day.total);
+    if (done === day.total) {
+      fullDays += 1;
+      rewards.push({
+        localDate: day.localDate,
+        kind: "full",
+        athleteXp: r.diet.fullDayXp,
+        vitalityXp: r.diet.fullDayXp,
+      });
+      const week = weekStart(number);
+      const count = (fullByWeek.get(week) ?? 0) + 1;
+      fullByWeek.set(week, count);
+      if (count === 7) {
+        rewards.push({
+          localDate: new Date((week + 6) * DAY_MS).toISOString().slice(0, 10),
+          kind: "week",
+          athleteXp: r.diet.perfectWeekXp,
+          vitalityXp: 0,
+        });
+      }
+    } else if (done >= 1 && done === day.total - 1) {
+      rewards.push({
+        localDate: day.localDate,
+        kind: "almost",
+        athleteXp: r.diet.almostDayXp,
+        vitalityXp: r.diet.almostDayXp,
+      });
+    }
+  }
+  return {
+    rewards,
+    athleteXp: rewards.reduce((sum, x) => sum + x.athleteXp, 0),
+    vitalityXp: rewards.reduce((sum, x) => sum + x.vitalityXp, 0),
+    fullDays,
+  };
+}
+
+/**
+ * Free meals still available in the Monday-to-Sunday week of `day`: `freeMealsPerWeek` minus the free meals already
+ * marked in that week (`freeDates`, one entry per free meal). Never below zero.
+ */
+export function dietFreeMealsLeft(
+  freeDates: string[],
+  day: string,
+  r: ProgressionRules = rules,
+): number {
+  const week = weekStart(dayNumber(day));
+  const used = freeDates.filter((date) => weekStart(dayNumber(date)) === week).length;
+  return Math.max(0, r.diet.freeMealsPerWeek - used);
 }

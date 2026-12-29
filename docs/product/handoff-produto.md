@@ -113,7 +113,7 @@ A tela de treino ativo é a mais usada e a mais crítica. A tabela de séries se
 
 ## Progressão
 
-Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de manter os hábitos. Séries concluídas geram XP, o XP define nível e rank, e o estímulo de cada bloco molda os atributos.
+Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu, de manter os hábitos e de seguir a dieta. Séries concluídas geram XP, o XP define nível e rank, e o estímulo de cada bloco molda os atributos.
 
 | Ação | XP |
 | --- | --- |
@@ -123,6 +123,8 @@ Toda a progressão vem de treinar de verdade, de registrar o jiu-jitsu e de mant
 | Volume do treino | +1 a cada 500 kg, máx. +60 |
 
 **Hábitos:** o atleta marca até 5 hábitos diários (sim ou não, como beber 4 L de água ou tomar creatina). Cada 7 dias seguidos de um hábito dão 70 de VIT (Vitalidade) e 15 de XP do atleta; a partir do dia 30 da sequência, o ciclo vale o dobro. Marcar um hábito que faz o nível subir abre a janela do Sistema (ADR 0048); desmarcar não avisa. Regras e valores na ADR 0039.
+
+**Alimentação:** a dieta tem quatro refeições por dia (café da manhã, almoço, lanche da tarde, janta), cadastradas pelo seed. O atleta marca cada refeição feita, hoje ou ontem. O dia com todas feitas dá 100 de XP e 100 de VIT; faltando uma, 40 e 40; a semana (segunda a domingo) com os 7 dias completos dá mais 150 de XP. Almoço e janta podem ser trocados por uma refeição livre, 2 por semana, que conta como feita. Marcar uma refeição que faz o nível subir abre a janela do Sistema; desmarcar não avisa. Regras e valores na ADR 0049.
 
 **Jiu-jitsu:** o botão "Registrar jiu-jitsu" da Início abre um modal com a duração (30 min a 3 h, de 30 em 30) e o dia (hoje até 7 dias atrás). Cada 30 min dão 150 XP do atleta, 120 de PER (Percepção) e 30 para cada um dos outros quatro atributos. É um extra, como a Manutenção: fica fora da meta da semana, da sequência e dos títulos. Se o registro faz o nível subir, o modal fecha e a janela do Sistema abre (ADR 0048). O registro fica no Diário e pode ser excluído. Regras e valores na ADR 0040.
 
@@ -154,6 +156,7 @@ O app só abre com login (docs/decisions/0031). Depois de entrar, tem quatro aba
 | Treino ativo | Cabeçalho (nº, nome, cronômetro, bullets), uma página por bloco, slide de finalizar, timer de descanso | Escreve sessão e séries em tempo real; lê "Anterior" |
 | Treino concluído | XP ganho, barra de nível, séries, volume, tempo, recordes, próximo treino | Calcula e grava XP, recordes, títulos |
 | Subida de nível / abertura de arco | Janela do Sistema (ADR 0048): nível antigo e novo, rank novo, atributos que subiram, XP para o próximo rank; novo arco com kanji | Lê eventos da conclusão |
+| Alimentação | Hoje ou Ontem; resumo do dia (refeições feitas, livres da semana, XP do dia); um card por refeição com macros e itens, verde quando feita, e "Marcar como livre" no almoço e na janta; Progresso: dias completos, dias com uma a menos, semanas completas, livres e dias por refeição | Lê refeições e marcações; escreve marcação de refeição |
 | Diário | Totais (treinos, séries, volume), recordes por exercício, lista de treinos mais recentes primeiro | Lê sessões, recordes |
 | Detalhe do treino | Todas as séries feitas, excluir | Lê/exclui sessão |
 | Perfil | Avatar (foto ou iniciais, até 2 letras), nome, @username · rank · nível; lista: Minha conta, Configurações de treino, A Batalha, Conquistas, Atributos, Hábitos; última sincronização e Sair por último | Lê conta, atleta e progresso |

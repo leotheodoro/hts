@@ -537,6 +537,100 @@
       ]
     },
     {
+      "name": "meal",
+      "columns": [
+        {
+          "name": "id",
+          "notNull": true
+        },
+        {
+          "name": "athlete_id",
+          "notNull": true
+        },
+        {
+          "name": "name",
+          "notNull": true
+        },
+        {
+          "name": "position",
+          "notNull": true
+        },
+        {
+          "name": "allows_free",
+          "notNull": true
+        },
+        {
+          "name": "items",
+          "notNull": true
+        },
+        {
+          "name": "kcal",
+          "notNull": true
+        },
+        {
+          "name": "protein_g",
+          "notNull": true
+        },
+        {
+          "name": "carb_g",
+          "notNull": true
+        },
+        {
+          "name": "fat_g",
+          "notNull": true
+        },
+        {
+          "name": "created_at",
+          "notNull": true
+        },
+        {
+          "name": "updated_at",
+          "notNull": true
+        },
+        {
+          "name": "deleted_at",
+          "notNull": false
+        }
+      ]
+    },
+    {
+      "name": "meal_check",
+      "columns": [
+        {
+          "name": "id",
+          "notNull": true
+        },
+        {
+          "name": "athlete_id",
+          "notNull": true
+        },
+        {
+          "name": "meal_id",
+          "notNull": true
+        },
+        {
+          "name": "local_date",
+          "notNull": true
+        },
+        {
+          "name": "free",
+          "notNull": true
+        },
+        {
+          "name": "created_at",
+          "notNull": true
+        },
+        {
+          "name": "updated_at",
+          "notNull": true
+        },
+        {
+          "name": "deleted_at",
+          "notNull": false
+        }
+      ]
+    },
+    {
       "name": "prescribed_exercise",
       "columns": [
         {

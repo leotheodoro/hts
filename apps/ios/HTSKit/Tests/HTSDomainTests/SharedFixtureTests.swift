@@ -73,7 +73,8 @@ struct RankOutput: Decodable, Sendable { let id: String }
         let names = Set(urls.map { $0.deletingPathExtension().lastPathComponent })
         #expect(
             names == [
-                "activity-link", "activity-xp", "athlete-level", "attribute-levels", "habit-streak", "habit-xp",
+                "activity-link", "activity-xp", "athlete-level", "attribute-levels", "diet-free-meals", "diet-xp",
+                "habit-streak", "habit-xp",
                 "jiu-jitsu-xp",
                 "level-for-xp",
                 "normalize-exercise-name", "progress-history", "rank-for-level",
@@ -235,6 +236,25 @@ struct HabitStreakCase: Decodable, Sendable {
     @Test(arguments: Fixture<HabitStreakCase, HabitStreak>.load("habit-streak"))
     func habitStreak(_ c: Fixture<HabitStreakCase, HabitStreak>.Case) {
         #expect(Progression().habitStreak(c.input.dates, today: c.input.today) == c.expected)
+    }
+}
+
+struct DietXPCase: Decodable, Sendable { let days: [DietDay] }
+
+struct DietFreeMealsCase: Decodable, Sendable {
+    let freeDates: [LocalDate]
+    let day: LocalDate
+}
+
+@Suite struct DietFixtureTests {
+    @Test(arguments: Fixture<DietXPCase, DietXP>.load("diet-xp"))
+    func dietXP(_ c: Fixture<DietXPCase, DietXP>.Case) {
+        #expect(Progression().dietXP(c.input.days) == c.expected)
+    }
+
+    @Test(arguments: Fixture<DietFreeMealsCase, Int>.load("diet-free-meals"))
+    func dietFreeMealsLeft(_ c: Fixture<DietFreeMealsCase, Int>.Case) {
+        #expect(Progression().dietFreeMealsLeft(c.input.freeDates, on: c.input.day) == c.expected)
     }
 }
 

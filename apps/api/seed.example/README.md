@@ -11,3 +11,7 @@ Copie esta pasta para `apps/api/seed/` (fora do git) e edite `starter-plan.json`
 - Exercícios: `sets` ("3" ou "3 a 4"), `target` na notação da planilha ("8", "6-6-3-3", "12/12", "30-45 s", "máx"), `unit` (`reps`, `seconds`, `minutes`, `meters`; padrão `reps`), `restSeconds` e `video` (link do YouTube) opcionais.
 
 Programas de preparador costumam ser licenciados: não versione o arquivo real.
+
+## Dieta
+
+`diet.json` é a dieta da aba Alimentação (docs/decisions/0049): `meals` em ordem do dia, cada uma com `name`, `items` (`name` e `amount`), `kcal`, `proteinG`, `carbG`, `fatG` e `allowsFree` (padrão `false`; `true` nas refeições que podem virar refeição livre, como almoço e janta). O seed deixa as refeições da conta iguais ao arquivo, pelo nome: cria as novas, atualiza as que mudaram e exclui (exclusão lógica) as que saíram. As marcações já feitas continuam contando.

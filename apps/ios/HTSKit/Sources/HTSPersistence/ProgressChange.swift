@@ -27,6 +27,17 @@ extension ProgressService {
         }.change
     }
 
+    /// Sets what was done with a meal on a day (`MealRepository.mark`). The change is nil when the progress could not
+    /// be read; the mark is saved all the same.
+    @discardableResult
+    public func markMeal(
+        athleteId: UUID, mealId: UUID, on day: LocalDate, as state: MealState, today: LocalDate, now: Date = .now
+    ) async throws -> Change? {
+        try await tracked(athleteId: athleteId) { db in
+            try MealRepository.mark(mealId: mealId, on: day, as: state, today: today, now: now, db)
+        }.change
+    }
+
     /// Logs a jiu-jitsu class (`JiuJitsuRepository.record`). The change is nil when the progress could not be read;
     /// the log is saved all the same.
     public func recordJiuJitsu(
