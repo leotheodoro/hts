@@ -13,6 +13,8 @@ import {
   importedActivity,
   jiuJitsuTraining,
   loggedSet,
+  meal,
+  mealCheck,
   prescribedExercise,
   season,
   session,
@@ -40,6 +42,8 @@ afterAll(async () => {
   await removeAccounts(db, athletes);
   if (athletes.length > 0) {
     for (const table of [
+      mealCheck,
+      meal,
       jiuJitsuTraining,
       habitCheck,
       habit,
@@ -295,6 +299,56 @@ describe("sync", () => {
     const theirs = await pullSince(other.token, other.athleteId);
     expect(theirs.changes.habit ?? []).toEqual([]);
     expect(theirs.changes.habit_check ?? []).toEqual([]);
+  });
+
+  it("syncs meals and their checks to the same athlete only", async () => {
+    const leo = await signedIn();
+    const other = await signedIn();
+    const t = Date.now();
+    const mealId = uuidv7();
+    const checkId = uuidv7();
+    const base = { created_at: iso(t), updated_at: iso(t), deleted_at: null };
+    const items = [{ name: "Ovos", amount: "4 un." }];
+    const changes = {
+      meal: [
+        {
+          id: mealId,
+          athlete_id: leo.athleteId,
+          name: "Almoço",
+          position: 1,
+          allows_free: true,
+          items,
+          kcal: 705,
+          protein_g: 51,
+          carb_g: 78,
+          fat_g: 20,
+          ...base,
+        },
+      ],
+      meal_check: [
+        {
+          id: checkId,
+          athlete_id: leo.athleteId,
+          meal_id: mealId,
+          local_date: "2026-12-29",
+          free: true,
+          ...base,
+        },
+      ],
+    };
+    expect((await pushChanges(leo.token, changes)).status).toBe(200);
+
+    const mine = await pullSince(leo.token, leo.athleteId);
+    expect(
+      (mine.changes.meal ?? []).map((row) => [row.id, row.name, row.allows_free, row.items]),
+    ).toEqual([[mealId, "Almoço", true, items]]);
+    expect(
+      (mine.changes.meal_check ?? []).map((row) => [row.id, row.meal_id, row.local_date, row.free]),
+    ).toEqual([[checkId, mealId, "2026-12-29", true]]);
+
+    const theirs = await pullSince(other.token, other.athleteId);
+    expect(theirs.changes.meal ?? []).toEqual([]);
+    expect(theirs.changes.meal_check ?? []).toEqual([]);
   });
 
   it("syncs jiu-jitsu trainings to the same athlete only", async () => {

@@ -23,15 +23,18 @@ public struct SyncService: Sendable {
         "prescribed_exercise",
         "session",
         "logged_set", "logged_round", "battle", "habit", "habit_check", "jiu_jitsu_training",
+        "meal", "meal_check",
     ]
     /// SQLite stores these as 0/1; the API expects booleans.
     /// Born on the server and read-only here (docs/decisions/0033): pulled, never pushed.
     static let pullOnlyTables: Set<String> = ["imported_activity"]
     /// Numeric columns that arrive as decimal strings and are kept as the shortest exact decimal.
     static let decimalColumns: Set<String> = ["weight_kg", "meters", "distance_meters"]
-    static let booleanColumns: Set<String> = ["completed", "per_side", "active", "is_test", "lower_is_better"]
+    static let booleanColumns: Set<String> = [
+        "completed", "per_side", "active", "is_test", "lower_is_better", "allows_free", "free",
+    ]
     /// SQLite stores these as JSON text; the API expects JSON.
-    static let jsonColumns: Set<String> = ["attributes", "targets", "plan_snapshot", "weights", "months"]
+    static let jsonColumns: Set<String> = ["attributes", "targets", "plan_snapshot", "weights", "months", "items"]
 
     private let database: AppDatabase
     private let transport: any SyncTransport

@@ -14,6 +14,8 @@ import {
   jiuJitsuTraining,
   loggedRound,
   loggedSet,
+  meal,
+  mealCheck,
   prescribedExercise,
   season,
   session,
@@ -42,6 +44,8 @@ const TABLES = [
   habit,
   habitCheck,
   jiuJitsuTraining,
+  meal,
+  mealCheck,
 ] as const;
 
 type SyncTable = (typeof TABLES)[number];

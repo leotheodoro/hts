@@ -180,6 +180,37 @@ actor FakeSyncServer: SyncTransport {
         #expect(pulled.first?.localDate == LocalDate("2026-11-29"))
     }
 
+    /// A meal and its check leave in the push, parent before child, with their booleans and JSON.
+    @Test func mealsAndChecksAreSentInThePush() async throws {
+        let server = FakeSyncServer()
+        let database = try AppDatabase.inMemory()
+        let athlete = try await AthleteRepository(database).ensureLocalAthlete(displayName: "Leo")
+        let meal = Meal(
+            id: UUIDv7.make(), athleteId: athlete.id, name: "Almoço", position: 1, allowsFree: true,
+            items: [MealItem(name: "Arroz", amount: "225 g")], kcal: 705, proteinG: 51, carbG: 78, fatG: 20,
+            createdAt: .now)
+        let check = MealCheck(
+            id: UUIDv7.make(), athleteId: athlete.id, mealId: meal.id, localDate: LocalDate("2026-12-29")!, free: true,
+            createdAt: .now)
+        try await database.writer.write { db in
+            try meal.insert(db)
+            try check.insert(db)
+        }
+        try await SyncService(database, transport: server).sync(athleteId: athlete.id)
+
+        let pushed = await server.pushed.flatMap { $0 }
+        #expect(pushed.first { $0.key == "meal" }?.value.count == 1)
+        #expect(pushed.first { $0.key == "meal_check" }?.value.count == 1)
+
+        let other = try AppDatabase.inMemory()
+        try await SyncService(other, transport: server).sync(athleteId: athlete.id)
+        let (meals, checks) = try await other.writer.read { db in
+            (try Meal.fetchAll(db), try MealCheck.fetchAll(db))
+        }
+        #expect(meals == [meal])
+        #expect(checks == [check])
+    }
+
     /// A jiu-jitsu training leaves in the push and comes back on another device.
     @Test func jiuJitsuTrainingsAreSentInThePush() async throws {
         let server = FakeSyncServer()
