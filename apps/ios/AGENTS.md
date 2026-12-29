@@ -36,7 +36,7 @@ A saída do `xcodebuild` é longa: mande para um arquivo e leia só as linhas co
 - Valor derivado (XP, nível, rank, atributos, sequência) nunca é coluna: vem do `ProgressService`, calculado dos
   registros (ADR 0010).
 - Quando uma gravação precisa do "antes e depois" do progresso (janela de nível, ADR 0048), as duas leituras e a
-  gravação ficam na mesma transação: `ProgressService.markHabit` e `recordJiuJitsu`. Não leia, grave e leia de novo em
+  gravação ficam na mesma transação: `ProgressService.markHabit`, `markMeal` e `recordJiuJitsu`. Não leia, grave e leia de novo em
   chamadas separadas.
 - Em consultas GRDB, compare ids com `uuid.sql`; um `UUID` cru vira blob e não casa.
 - Mudou o schema local? Ele espelha o Postgres; o `SchemaParityTests` compara com `packages/contracts/db-schema.json`.

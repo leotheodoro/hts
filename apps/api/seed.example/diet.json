@@ -1,0 +1,28 @@
+{
+  "meals": [
+    {
+      "name": "Café da manhã",
+      "items": [
+        { "name": "Ovos", "amount": "3 un." },
+        { "name": "Pão integral", "amount": "2 fatias" }
+      ],
+      "kcal": 450,
+      "proteinG": 28,
+      "carbG": 40,
+      "fatG": 18
+    },
+    {
+      "name": "Almoço",
+      "allowsFree": true,
+      "items": [
+        { "name": "Arroz cozido", "amount": "200 g" },
+        { "name": "Frango grelhado", "amount": "120 g" },
+        { "name": "Legumes e salada", "amount": "à vontade" }
+      ],
+      "kcal": 600,
+      "proteinG": 45,
+      "carbG": 70,
+      "fatG": 14
+    }
+  ]
+}

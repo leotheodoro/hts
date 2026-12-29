@@ -13,6 +13,7 @@ Tokens em `packages/design-tokens/app-tokens.json`, usados como `Color.hts.*`.
 - `text` é o texto principal. Nada que se lê como texto corrido, título ou número usa `primary` (ADR 0047).
 - `rank-e` a `rank-s` (cinza, verde, verde-água, roxo, laranja, amarelo) só no selo do rank: letra na cor, fundo com `opacity-rank-fill` e contorno fino.
 - Apoio em `secondary`; placeholder, chevron e ícone discreto em `tertiary`.
+- `success` (verde) e `success-surface` só no card de refeição feita da aba Alimentação: borda e check em `success`, fundo em `success-surface` (ADR 0049).
 - `danger` só em erro e exclusão. Recorde não tem cor própria; item atual e selecionado usam `primary`.
 - `garmin` só no botão Conectar Garmin e no selo das atividades importadas.
 - Não existe tema claro.

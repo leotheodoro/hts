@@ -3,7 +3,7 @@
 ## Produto
 
 - App iOS nativo para registrar treinos de preparação física para jiu-jitsu, série por série, com timer de descanso.
-- Camada de progressão: cada série concluída vira XP, nível, rank (E a S; S é permanente e o nível não tem teto, ADR 0045) e atributos (FOR, AGI, PER, VIT, INT, derivados do estímulo de cada bloco, ADR 0046). Hábitos diários (até 5) dão XP e VIT (ADR 0039). Treinos de jiu-jitsu registrados pela Início dão XP e PER, com um pouco dos outros quatro (ADR 0040).
+- Camada de progressão: cada série concluída vira XP, nível, rank (E a S; S é permanente e o nível não tem teto, ADR 0045) e atributos (FOR, AGI, PER, VIT, INT, derivados do estímulo de cada bloco, ADR 0046). Hábitos diários (até 5) dão XP e VIT (ADR 0039). Treinos de jiu-jitsu registrados pela Início dão XP e PER, com um pouco dos outros quatro (ADR 0040). A aba Alimentação mostra a dieta por refeição; o dia com todas as refeições feitas dá XP e VIT, com 2 refeições livres por semana (ADR 0049).
 - O atleta organiza os arcos em temporadas (uma ativa por vez; hoje só a Jiu-Jitsu, sem tela de troca, ADR 0042; arcos liberados em ordem; arcos mensais abrem juntos depois dos iniciais, ADR 0035); a Manutenção fica fora delas, sempre disponível. Cada arco tem treinos-modelo e uma duração em semanas.
 - Offline-first: o app grava no SQLite local e sincroniza com a API (Postgres) depois.
 - Só entra quem tem conta (login por username ou e-mail; contas criadas pelo seed, sem cadastro no app). Hoje é uma conta só, mas todo dado já é multiusuário (`athlete_id`) e a API só serve o atleta da sessão (ADR 0031).
@@ -34,6 +34,8 @@ Fontes de verdade: `docs/product/handoff-produto.md` (comportamento), `docs/desi
 | Hábito | `Habit` |
 | Marcação de hábito | `HabitCheck` |
 | Treino de jiu-jitsu | `JiuJitsuTraining` |
+| Refeição | `Meal` |
+| Marcação de refeição | `MealCheck` |
 
 Código, tabelas e identificadores em inglês. Textos de interface em pt-BR, no String Catalog (`apps/ios/HTS/Resources/Localizable.xcstrings`).
 
@@ -69,7 +71,7 @@ pnpm --filter api db:generate    nova migration a partir de src/db/schema.ts
 pnpm --filter api db:migrate     aplica as migrations
 pnpm --filter api contracts:generate   openapi.json + db-schema.json em packages/contracts
 docker compose up -d             Postgres local (porta 5442 no host)
-pnpm --filter api db:seed        cria/atualiza a conta (SEED_* no apps/api/.env) e importa apps/api/seed/starter-plan.json
+pnpm --filter api db:seed        cria/atualiza a conta (SEED_* no apps/api/.env) e importa apps/api/seed/starter-plan.json e diet.json
 pnpm --filter api db:reset -- --yes   apaga todos os dados (nunca no Render sem o ok do Leo)
 make ios-generate | make ios-test | make ios-build
 ```
@@ -96,7 +98,7 @@ Depois de mudar app-tokens.json, progression.json, fixtures, rotas ou schema da 
 
 - Objetivo: minimalista, sem poluição visual (ADR 0043). Na dúvida, tire.
 - Tokens como única fonte: nunca escreva cor, tamanho ou espaçamento literal; use `Color.hts.*`, `Font.hts(...)`, `HTSSpacing`, `HTSRadius`. Mudou o visual? Mude app-tokens.json e rode `pnpm sync:shared`.
-- Azul (`primary`) é a cor principal: botão, progresso, seleção. Texto usa `text`, nunca `primary`. Cor de rank (`rank-e` a `rank-s`) só no selo do rank (ADR 0047) e na borda e no brilho da janela de nível quando o rank sobe (ADR 0048). `danger` (vermelho) só em erro e exclusão.
+- Azul (`primary`) é a cor principal: botão, progresso, seleção. Texto usa `text`, nunca `primary`. Cor de rank (`rank-e` a `rank-s`) só no selo do rank (ADR 0047) e na borda e no brilho da janela de nível quando o rank sobe (ADR 0048). `danger` (vermelho) só em erro e exclusão. `success` (verde) só no card de refeição feita (ADR 0049).
 - Cantos arredondados (`HTSCard`, `.hts(HTSRadius.lg)`), botões em cápsula, barra de abas e botão voltar do sistema. Sem sombra, gradiente ou glow, exceto na janela de subida de nível (ADR 0048).
 - Fonte do sistema, sem caixa alta e sem zero à esquerda. Números com `.monospacedDigit()`.
 - Voz: sem emoji, sem exclamação, botões começam por verbo ("Iniciar treino").
