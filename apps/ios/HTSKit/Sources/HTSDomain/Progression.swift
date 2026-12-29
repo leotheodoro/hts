@@ -53,11 +53,20 @@ public struct ProgressionRules: Sendable, Decodable {
         public let attributes: [Attribute: Int]
     }
 
+    /// Diet (docs/decisions/0049): XP of a full day, of a day with one meal missing and of a perfect week.
+    public struct Diet: Sendable, Decodable {
+        public let fullDayXp: Int
+        public let almostDayXp: Int
+        public let perfectWeekXp: Int
+        public let freeMealsPerWeek: Int
+    }
+
     public let xp: XP
     public let level: Level
     public let activity: Activity
     public let habit: Habit
     public let jiuJitsu: JiuJitsu
+    public let diet: Diet
     public let attributes: Attributes
     public let ranks: [Rank]
 

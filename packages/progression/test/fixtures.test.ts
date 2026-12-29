@@ -8,6 +8,10 @@ import {
   activityXp,
   athleteLevel,
   attributeLevels,
+  type DietDay,
+  type DietXp,
+  dietFreeMealsLeft,
+  dietXp,
   type HabitCheckDay,
   type HabitStreak,
   type HabitXp,
@@ -146,6 +150,20 @@ describe("habitStreak", () => {
   const fixture = load<{ dates: string[]; today: string }, HabitStreak>("habit-streak.json");
   it.each(fixture.cases)("$name", ({ input, expected }) => {
     expect(habitStreak(input.dates, input.today)).toEqual(expected);
+  });
+});
+
+describe("dietXp", () => {
+  const fixture = load<{ days: DietDay[] }, DietXp>("diet-xp.json");
+  it.each(fixture.cases)("$name", ({ input, expected }) => {
+    expect(dietXp(input.days)).toEqual(expected);
+  });
+});
+
+describe("dietFreeMealsLeft", () => {
+  const fixture = load<{ freeDates: string[]; day: string }, number>("diet-free-meals.json");
+  it.each(fixture.cases)("$name", ({ input, expected }) => {
+    expect(dietFreeMealsLeft(input.freeDates, input.day)).toEqual(expected);
   });
 });
 
